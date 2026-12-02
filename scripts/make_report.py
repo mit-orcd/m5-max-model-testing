@@ -48,7 +48,7 @@ TARGETS = ["gptoss", "gptoss-vllm", "gptoss120", "gemma", "coder-next", "devstra
            "llama33", "qwen3-30b",
            "qwen35-122b", "qwen35-27b", "laguna-s", "nemotron3", "katcoder", "katcoder-reap",
            "ling", "seed-oss", "deepseek-v4", "nex25-mini", "kimi-k3", "flint", "lfm3-1.7b", "inkling2-mini"]
-NAMES = {"gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
+NAMES = {"nemotron35-super-vl": "NVIDIA Nemotron 3.5 Super VL 120B-A12B", "gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
          "gptoss120": "gpt-oss-120b", "gemma": "gemma-4-26b", "coder-next": "qwen3-coder-next 80B",
          "devstral": "devstral-2 24b", "devstral2": "devstral-2 24b (rerun)",
          "mistral-small4": "mistral-small-4 119B",
