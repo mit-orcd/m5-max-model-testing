@@ -13,6 +13,6 @@ Exact Hugging Face revisions, file SHA256 values, server commands and runtime fi
 | coder-next | complete: 48 cases completed |
 | gptoss120 | complete: 48 cases completed |
 | laguna | complete: 48 cases completed |
-| laguna-s | failed: RuntimeError: server exited 1; see server log |
-| nemotron3 | failed: RuntimeError: server exited 1; see server log |
-| qwen38flash | failed: CalledProcessError: Command '['curl', '--http1.1', '--retry-all-errors', '-fL', '--retry', '5', '--retry-delay', '5', '--connect-timeout', '30', '-C', '-', '-o', '/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/qwen38flash/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.partial', 'https://huggingface.co/unsloth/qwen3.8-flash-next-GGUF/resolve/f5d175de2cf7f720d45d6064019a81fcf056e986/UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf']' returned non-zero exit status 6. |
+| laguna-s | complete: 48 cases completed |
+| nemotron3 | complete: 48 cases completed |
+| qwen38flash | failed: RuntimeError: insufficient disk space with 20 GiB reserve |
