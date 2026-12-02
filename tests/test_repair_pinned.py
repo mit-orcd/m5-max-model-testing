@@ -42,3 +42,27 @@ class RepairPinnedTests(unittest.TestCase):
                 row = next(csv.DictReader(stream))
             self.assertEqual((row["coding_passed"], row["coding_total"]), ("2", "3"))
             self.assertEqual(row["brutal-c_total"], "6")
+
+    def test_repair_evidence_report_renders_and_escapes(self):
+        import json, shutil, subprocess, tempfile
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ['scripts', 'data']:
+                shutil.copytree(source / folder, root / folder)
+            results = root / 'docs/results-strix'
+            (results / 'pinned').mkdir(parents=True)
+            row = {'target': 'gptoss', 'tasks': 1, 'one_shot': 1, 'repaired': 0,
+                   'never': 0, 'harness': {'pinned': True, 'seed': 42, 'c_std': 'gnu11',
+                       'server': {'total_slots': 1, 'n_ctx_per_slot': 16384}},
+                   'per_task': {'sample': {'passed_round': 1, 'rounds': [
+                       {'round': 1, 'status': 'pass', 'prompt': '<script>unsafe</script>',
+                        'response': 'return 1;', 'code': 'return 1;', 'note': ''}]}}}
+            (results / 'pinned/gptoss-repair.json').write_text(json.dumps([row], indent=2))
+            proc = subprocess.run([sys.executable, str(root / 'scripts/make_report.py'),
+                                   '--results', str(results)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            page = (results / 'repair.html').read_text()
+            self.assertIn('&lt;script&gt;unsafe&lt;/script&gt;', page)
+            self.assertIn('pinned/gptoss-repair.json', page)
+            self.assertIn('repair.html#gptoss-c', (results / 'analysis.html').read_text())
