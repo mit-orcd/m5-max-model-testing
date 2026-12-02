@@ -89,6 +89,21 @@ write("models.csv",
          "quality_passed", "quality_total", "ppl_wikitext", "ppl_tulu"],
       rows)
 
+def aligned_trial_values(values, statuses):
+    """Preserve new aligned arrays; recover legacy compact arrays only if unique.
+
+    Legacy HTTP failures omitted both metrics. Legacy missing/zero token counts
+    also omitted token entries, so shorter ambiguous arrays must stay blank.
+    """
+    if len(values) == len(statuses):
+        return values
+    successful = sum(status != "http_error" for status in statuses)
+    if len(values) == successful:
+        remaining = iter(values)
+        return [None if status == "http_error" else next(remaining) for status in statuses]
+    return [None] * len(statuses)
+
+
 # ---- trials.csv: every single generation, one row each ----------------------
 rows = []
 for t in TARGETS:
@@ -96,13 +111,14 @@ for t in TARGETS:
         v = (load(f"{t}-{s}") or [None])[0]
         if not v:
             continue
+        all_temp0 = v.get("all_temp0") or (v.get("harness") or {}).get("pinned")
         for task, statuses in v["results"].items():
-            times = v.get("time_s", {}).get(task, [])
-            toks = v.get("tokens", {}).get(task, [])
+            times = aligned_trial_values(v.get("time_s", {}).get(task, []), statuses)
+            toks = aligned_trial_values(v.get("tokens", {}).get(task, []), statuses)
             note = v.get("notes", {}).get(task, "")
             for trial, status in enumerate(statuses):
                 rows.append([
-                    t, s, task, trial, 0.0 if trial == 0 else 0.7, status,
+                    t, s, task, trial, 0.0 if all_temp0 or trial == 0 else 0.7, status,
                     times[trial] if trial < len(times) else "",
                     toks[trial] if trial < len(toks) else "", note,
                 ])

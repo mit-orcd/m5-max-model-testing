@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -434,7 +435,7 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None,
     results: dict[str, list[str]] = {}
     notes: dict[str, str] = {}
     times: dict[str, list[float]] = {}
-    tokens: dict[str, list[int]] = {}
+    tokens: dict[str, list[int | None]] = {}
     for task in tasks:
         func = (task["sig"].split("(")[0].replace("def ", "")
                 .replace("class ", "").rstrip(":").strip())
@@ -445,7 +446,10 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None,
             # brutal tasks need room to reason; the normal caps truncate mid-answer
             # and we'd be scoring the cut-off, not the model
             max_tok = MAX_TOKENS_BRUTAL_HARMONY if max_tok > MAX_TOKENS else MAX_TOKENS_BRUTAL
+        times[task["name"]] = [0.0] * trials
+        tokens[task["name"]] = [None] * trials
         for trial in range(trials):
+            started = time.perf_counter()
             temp = pinned_temperature(trial, 0.0 if trial == 0 else 0.7)
             try:
                 resp = complete_openai_full(
@@ -453,10 +457,10 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None,
                     max_tokens=max_tok, timeout=timeout, temperature=temp,
                 )
                 reply = resp["text"]
-                times.setdefault(task["name"], []).append(round(resp["elapsed_s"], 2))
-                if resp["completion_tokens"]:
-                    tokens.setdefault(task["name"], []).append(resp["completion_tokens"])
+                times[task["name"]][trial] = round(resp["elapsed_s"], 2)
+                tokens[task["name"]][trial] = resp.get("completion_tokens")
             except Exception as exc:  # noqa: BLE001
+                times[task["name"]][trial] = round(time.perf_counter() - started, 2)
                 outcomes.append("http_error")
                 notes[task["name"]] = str(exc)[:100]
                 continue
@@ -467,7 +471,7 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None,
             code = extract_python(reply, func)
             with tempfile.TemporaryDirectory() as td:
                 status, note = grade(task, code, Path(td), py)
-            if status != "pass" and resp.get("completion_tokens", 0) >= max_tok:
+            if status != "pass" and (resp.get("completion_tokens") or 0) >= max_tok:
                 # ran out of budget mid-answer; report that rather than the
                 # syntax error the truncation happens to produce
                 status, note = "truncated", f"hit the {max_tok}-token cap"
@@ -489,7 +493,7 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None,
         "results": results, "notes": notes,
         "time_s": times, "tokens": tokens,
         "total_time_s": round(sum(sum(v) for v in times.values()), 1),
-        "total_tokens": sum(sum(v) for v in tokens.values()),
+        "total_tokens": sum(n for values in tokens.values() for n in values if n is not None),
     }
 
 

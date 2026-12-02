@@ -15,6 +15,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -73,9 +74,10 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None) ->
     prompt = PROMPT.format(doc=doc)
     outcomes: list[str] = []
     notes: dict[str, str] = {}
-    times: list[float] = []
-    tokens: list[int] = []
+    times: list[float] = [0.0] * trials
+    tokens: list[int | None] = [None] * trials
     for trial in range(trials):
+        started = time.perf_counter()
         temp = pinned_temperature(trial, 0.0 if trial == 0 else 0.7)
         try:
             resp = complete_openai_full(
@@ -83,10 +85,10 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None) ->
                 max_tokens=MAX_TOKENS, timeout=timeout, temperature=temp,
             )
             reply = resp["text"]
-            times.append(round(resp["elapsed_s"], 2))
-            if resp["completion_tokens"]:
-                tokens.append(resp["completion_tokens"])
+            times[trial] = round(resp["elapsed_s"], 2)
+            tokens[trial] = resp.get("completion_tokens")
         except Exception as exc:  # noqa: BLE001
+            times[trial] = round(time.perf_counter() - started, 2)
             outcomes.append("http_error")
             notes["rhel10_nfs"] = str(exc)[:100]
             continue
@@ -109,7 +111,7 @@ def eval_target(name: str, timeout: float, trials: int, dump_dir: str | None) ->
         "harness": harness_fingerprint(cfg["port"]),
         "results": {"rhel10_nfs": outcomes}, "notes": notes,
         "time_s": {"rhel10_nfs": times}, "tokens": {"rhel10_nfs": tokens},
-        "total_time_s": round(sum(times), 1), "total_tokens": sum(tokens),
+        "total_time_s": round(sum(times), 1), "total_tokens": sum(n for n in tokens if n is not None),
     }
 
 

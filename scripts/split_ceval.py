@@ -44,7 +44,7 @@ def _subset(row: dict, names: set[str], trials: int) -> dict:
         "passed": passed,
         "total": total,
         "total_time_s": round(sum(sum(v) for v in times.values()), 1) if times else row.get("total_time_s"),
-        "total_tokens": sum(sum(v) for v in tokens.values()) if tokens else row.get("total_tokens"),
+        "total_tokens": sum(n for values in tokens.values() for n in values if n is not None) if tokens else row.get("total_tokens"),
     })
     return out
 

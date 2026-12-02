@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Operations benchmark on AMD</title>
+<style>
+body {font: 16px system-ui; max-width: 75rem; margin: 3rem auto; padding: 0 1rem; color: #172536}
+table {border-collapse: collapse; width: 100%; margin: 1rem 0 2rem}
+td, th {text-align: left; padding: .6rem; border-bottom: 1px solid #ccd5df}
+.scroll {overflow-x: auto}
+</style>
+<h1>Operations benchmark on AMD</h1>
+<p>December 1, 2026 · Radeon 8060S (Vulkan/RADV) · llama.cpp b12900 · 48 cases per model</p>
+<p>Each request allowed 4,096 completion tokens with one 16,384-token slot, temperature 0, and seed 42.
+All models received the same prompts and chat-template options. The effect of those options depends on the model's template.</p>
+<p><a href="comparison.csv">Comparison CSV</a> · Raw runs: <a href="lfm3-1.7b.json">LiquidAI LFM3-1.7B</a>, <a href="flint.json">Recursive Flint</a>, <a href="inkling2-mini.json">Inkling 2 Mini</a></p>
+<div class="scroll"><table><tr><th>Model</th><th>Mean score / 100</th><th>Passes / 48</th><th>Valid status / 48</th><th>Truncated / 48</th><th>Schema errors / 48</th><th>Request or response errors</th><th>Incident recall</th><th>False alerts</th><th>Abstention on incomplete</th><th>Median seconds / case</th></tr><tr><td><a href="inkling2-mini.html">Inkling 2 Mini</a></td><td>87.42</td><td>31</td><td>48</td><td>0</td><td>0</td><td>0</td><td>100.0%</td><td>0</td><td>6.2%</td><td>33.40</td></tr><tr><td><a href="flint.html">Recursive Flint</a></td><td>28.63</td><td>12</td><td>15</td><td>33</td><td>33</td><td>0</td><td>56.2%</td><td>0</td><td>12.5%</td><td>76.18</td></tr><tr><td><a href="lfm3-1.7b.html">LiquidAI LFM3-1.7B</a></td><td>4.14</td><td>0</td><td>5</td><td>5</td><td>43</td><td>0</td><td>6.2%</td><td>0</td><td>0.0%</td><td>3.58</td></tr></table></div>
+<h2>Scores by capability</h2>
+<div class="scroll"><table><tr><th>Capability</th><th>Inkling 2 Mini</th><th>Recursive Flint</th><th>LiquidAI LFM3-1.7B</th></tr><tr><td>Acute</td><td>89.58/100 · 10/15 pass</td><td>19.01/100 · 3/15 pass</td><td>2.67/100 · 0/15 pass</td></tr><tr><td>Resilience</td><td>85.68/100 · 9/12 pass</td><td>35.28/100 · 4/12 pass</td><td>6.72/100 · 0/12 pass</td></tr><tr><td>Security</td><td>87.13/100 · 8/12 pass</td><td>40.08/100 · 5/12 pass</td><td>6.53/100 · 0/12 pass</td></tr><tr><td>Trends</td><td>86.56/100 · 4/9 pass</td><td>20.56/100 · 0/9 pass</td><td>0.00/100 · 0/9 pass</td></tr></table></div>
+<p>Scoring uses synthetic fixed-evidence cases and public grading keys. Latency is wall-clock time per case
+and includes generation and prompt processing. It also reflects how many tokens a model emits. A truncated response can also have schema errors.</p>
+</html>

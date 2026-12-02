@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import logging
 import os
@@ -70,28 +71,40 @@ class HarmonySseFilter:
     """Hold gpt-oss analysis tokens until the final channel, then pass the answer."""
 
     def __init__(self) -> None:
+        self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self.linebuf = ""
+        self.event_open = False
         self.pending = ""
         self.mode = "unknown"  # unknown | analysis | final | passthrough
 
     def feed(self, chunk: bytes) -> bytes:
-        self.linebuf += chunk.decode("utf-8", errors="replace")
+        self.linebuf += self.decoder.decode(chunk)
         out: list[str] = []
         while "\n" in self.linebuf:
             line, self.linebuf = self.linebuf.split("\n", 1)
             rewritten = self._line(line)
             if rewritten is not None:
                 out.append(rewritten + "\n")
+                self.event_open = bool(rewritten.strip("\r"))
         return "".join(out).encode()
 
     def flush(self) -> bytes:
-        tail = ""
+        self.linebuf += self.decoder.decode(b"", final=True)
+        tail = "\n" if self.event_open else ""
         if self.linebuf:
             rewritten = self._line(self.linebuf)
             self.linebuf = ""
             if rewritten is not None:
-                tail = rewritten + "\n"
-        return tail.encode()
+                tail = rewritten + "\n\n"
+        self.event_open = False
+        return (tail + self._flush_pending()).encode()
+
+    def _flush_pending(self) -> str:
+        if self.mode != "unknown" or not self.pending:
+            return ""
+        data = {"choices": [{"index": 0, "delta": {"content": self.pending}}]}
+        self.pending = ""
+        return "data: " + json.dumps(data, ensure_ascii=False) + "\n\n"
 
     def _release(self, piece: str) -> str | None:
         if self.mode in ("passthrough", "final"):
@@ -117,17 +130,12 @@ class HarmonySseFilter:
             return line
         payload = line[5:].strip()
         if payload == "[DONE]":
-            if self.mode == "unknown" and self.pending:
-                synthetic = "data: " + json.dumps(
-                    {"choices": [{"index": 0, "delta": {"content": self.pending}}]},
-                    ensure_ascii=False,
-                )
-                self.pending = ""
-                return synthetic + "\n" + line
-            return line
+            return self._flush_pending() + line
         try:
             data = json.loads(payload)
         except json.JSONDecodeError:
+            return line
+        if not isinstance(data, dict):
             return line
         choices = data.get("choices")
         if not isinstance(choices, list) or not choices:
@@ -145,11 +153,14 @@ class HarmonySseFilter:
             released = self._release(content)
             if released is None:
                 block["content"] = ""
-                if key == "delta" and not any(block.get(k) for k in block if k != "content"):
+                if (key == "delta" and choice.get("finish_reason") is None
+                        and data.get("usage") is None
+                        and not any(block.get(k) for k in block if k != "content")):
                     return None
             else:
                 block["content"] = released
-        return "data: " + json.dumps(data, ensure_ascii=False)
+        prefix = self._flush_pending() if choice.get("finish_reason") is not None else ""
+        return prefix + "data: " + json.dumps(data, ensure_ascii=False)
 
 
 def _has_tools(body: dict[str, Any]) -> bool:

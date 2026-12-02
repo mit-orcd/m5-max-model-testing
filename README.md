@@ -20,7 +20,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ```bash
 .venv/bin/pip install mlx-lm mlx-vlm
-scripts/serve-mlx.sh &          # gpt-oss-20b on :8080
+.venv/bin/python scripts/serve.py exec gptoss &  # benchmark endpoint on :8083
 .venv/bin/python scripts/bench.py --target gptoss --case both --trials 2
 .venv/bin/python scripts/eval_code.py --target gptoss --trials 1 --json
 # full sweep: scripts/run-all-benchmarks.sh
@@ -33,7 +33,7 @@ export MODELS_DIR=$HOME/models HF_HOME=$HOME/hf
 scripts/linux-setup.sh                 # add --with-vllm for vLLM pairs; scripts/linux-sglang-setup.sh for SGLang
 scripts/download-models.sh scripts/models-linux.txt   # ~200 GB; or edit the list down to gpt-oss
 export LLAMA_SERVER_BIN=$HOME/llama.cpp/build/bin/llama-server   # wherever it built
-scripts/serve-llamacpp.sh &
+.venv/bin/python scripts/serve.py exec gptoss &  # benchmark endpoint on :8083
 .venv/bin/python scripts/bench.py --target gptoss --case both --trials 2
 .venv/bin/python scripts/eval_code.py --target gptoss --trials 1 --json
 # full sweep: scripts/run-all-benchmarks.sh
@@ -43,6 +43,7 @@ Set `HF_TOKEN` or Hugging Face downloads crawl. Linux tok/s is not comparable to
 
 ## Docs
 
+- [`docs/operations-benchmark.md`](docs/operations-benchmark.md) — log analysis, vulnerabilities, resilience and reliability: 48 synthetic evidence cases with deterministic scoring
 - [`docs/index.html`](docs/index.html) — hub: machines first
 - [`docs/compare.html`](docs/compare.html) — same model + same tests across machines
 - `docs/results/report.html` — M5 Max report · `docs/results-linux/report.html` — RTX 6000 Pro Workstation

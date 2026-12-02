@@ -138,10 +138,18 @@ def field(name: str, key: str) -> str:
 
 
 def main() -> None:
-    if len(sys.argv) < 3:
-        print(__doc__.strip())
+    cmd, *args = sys.argv[1:] or [""]
+    if cmd == "list" and not args:
+        print("\n".join(TARGETS))
+        return
+    arity = {"exec": 1, "print": 1, "field": 2}
+    if cmd not in arity or len(args) != arity[cmd]:
+        print(__doc__.strip(), file=sys.stderr)
         raise SystemExit(2)
-    cmd, name = sys.argv[1], sys.argv[2]
+    name = args[0]
+    if name not in TARGETS:
+        print(f"unknown target {name!r}; see serve.py list", file=sys.stderr)
+        raise SystemExit(2)
     if cmd == "exec":
         argv = serve_argv(name)
         bindir = os.path.dirname(os.path.abspath(argv[0]))
@@ -152,14 +160,8 @@ def main() -> None:
         os.execvp(argv[0], argv)
     elif cmd == "print":
         print(" ".join(shlex.quote(a) for a in serve_argv(name)))
-    elif cmd == "field" and len(sys.argv) == 4:
-        print(field(name, sys.argv[3]))
-    elif cmd == "list":
-        for tname in TARGETS:
-            print(tname)
     else:
-        print(__doc__.strip())
-        raise SystemExit(2)
+        print(field(name, args[1]))
 
 
 if __name__ == "__main__":

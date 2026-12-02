@@ -3,7 +3,8 @@
 #
 # Everything the harness controls is held fixed, and identical on the Mac,
 # the RTX PRO 6000 and Strix Halo:
-#   - the office001 GGUF, same llama.cpp fork build (llama-k2 10671)
+#   - the selected GGUF and server build (default: the llama-k2 fork;
+#     PINNED_SERVER_BIN can select another build, recorded in the results)
 #   - -c 16384 --parallel 1 so the whole context is one slot, flash attention on
 #   - every trial temperature 0, seed 42 (BENCH_PINNED=1 in bench.py)
 #   - C compiled -std=gnu11 so strdup exists on glibc and Apple libc alike
@@ -32,30 +33,33 @@ port_of()  { "$PY" -c "import sys; sys.path.insert(0,'$ROOT/scripts'); from benc
 
 MODELS_DIR="${MODELS_DIR:-$HOME/models}"
 export MODELS_DIR
-shard="$("$PY" - "$t" "$MODELS_DIR" <<'PY'
-import glob, os, sys
+shard="$("$PY" - "$t" <<'RESOLVE'
+import glob
+import os
+import sys
 sys.path.insert(0, "scripts")
-from bench import LINUX
-name, models = sys.argv[1], sys.argv[2]
-hits = sorted(glob.glob(os.path.join(models, LINUX[name]["model"])))
-first = [h for h in hits if "00001" in os.path.basename(h)]
-print((first or hits)[0] if hits else "")
-PY
-)"
-[[ -n "$shard" ]] || { echo "$t: no GGUF under $MODELS_DIR"; exit 1; }
-bin="${LLAMA_K2_SERVER_BIN:-$HOME/llama-k2/build/bin/llama-server}"
-[[ -x "$bin" ]] || { echo "$t: no llama-k2 at $bin"; exit 1; }
+from bench import LINUX, MODELS_DIR, TARGETS
+name = sys.argv[1]
+pattern = LINUX[name]["model"] if name in LINUX else TARGETS[name]["linux_model"]
+hits = sorted(glob.glob(os.path.join(MODELS_DIR, pattern)))
+first = [path for path in hits if "00001" in os.path.basename(path)]
+print((first or hits or [""])[0])
+RESOLVE
+)" || exit $?
+[[ -f "$shard" ]] || { echo "$t: no GGUF at $shard"; exit 1; }
+bin="${PINNED_SERVER_BIN:-${LLAMA_K2_SERVER_BIN:-$HOME/llama-k2/build/bin/llama-server}}"
+[[ -x "$bin" ]] || { echo "$t: no server at $bin"; exit 1; }
 port="$(port_of "$t")"
-alias="$("$PY" -c "import sys; sys.path.insert(0,'scripts'); from bench import LINUX; print(LINUX['$t'].get('alias','$t'))")"
+alias="$("$PY" -c "import sys; sys.path.insert(0,'$ROOT/scripts'); from bench import pinned_model, TARGETS; print(pinned_model('$t', TARGETS['$t']['model']))")" || exit $?
 extra=()
-# mistral's kwargs are applied in bench.py per request. Other models (laguna)
-# carry a template file on LINUX.extra_args; --jinja is already on the command.
-if [[ "$t" == "mistral-small4" ]]; then
+# Mistral and Inkling also set reasoning_effort per request in bench.py.
+# Other models can supply a template file in extra_args.
+if [[ "$t" == "mistral-small4" || "$t" == "inkling2-mini" ]]; then
   extra=(--chat-template-kwargs '{"reasoning_effort":"none"}')
 else
   while IFS= read -r arg; do
     [[ -n "$arg" && "$arg" != "--jinja" ]] && extra+=("$arg")
-  done < <("$PY" -c "import shlex,sys; sys.path.insert(0,'scripts'); from bench import LINUX; print('\n'.join(shlex.split(LINUX['$t'].get('extra_args',''))))")
+  done < <("$PY" -c "import shlex,sys; sys.path.insert(0,'scripts'); from bench import LINUX, TARGETS; print('\n'.join(shlex.split(LINUX.get('$t', TARGETS['$t']).get('extra_args',''))))")
 fi
 
 echo "===== pinned $t ($(date +%H:%M:%S))"
@@ -64,14 +68,23 @@ echo "  server: $bin"
 echo "  gguf:   $shard"
 echo "  cc:     $(cc --version | head -1)"
 
-kill_port "$port"
+if [[ -n "$(lsof -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null)" ]]; then
+  echo "  port $port already has a listener" >&2
+  exit 1
+fi
 "$bin" -m "$shard" --alias "$alias" \
   --host 127.0.0.1 --port "$port" -ngl 99 -c 16384 --parallel 1 --flash-attn on \
   --jinja "${extra[@]}" \
   >"/tmp/pinned-$t.log" 2>&1 &
 server_pid=$!
-trap 'kill $server_pid 2>/dev/null || true' EXIT
+profile=""
+trap 'kill $server_pid 2>/dev/null || true; [[ -z "$profile" ]] || rm -f -- "$profile"' EXIT
 wait_http "http://127.0.0.1:$port/v1/models" 1800 "$server_pid" || { echo "  $t FAILED to serve"; exit 1; }
+
+# Match saved results to the server that is actually running, including seed,
+# compiler/runtime versions, model path, build, context, slots and template.
+profile="$(mktemp "$OUT/.profile.XXXXXXXX")" || exit $?
+"$PY" "$ROOT/scripts/check-pinned-result.py" capture "$port" "$profile" || exit $?
 
 # The first Metal decode compiles kernels and can emit an empty special token.
 # A plain completion finishes that compile before the smoke check.
@@ -86,56 +99,44 @@ reply="$(curl -sf --max-time 300 "http://127.0.0.1:$port/v1/chat/completions" \
 printf '%s' "$reply" | grep -qE '"content"[[:space:]]*:[[:space:]]*"[^"]|"reasoning_content"[[:space:]]*:[[:space:]]*"[^"]|"reasoning"[[:space:]]*:[[:space:]]*"[^"]' \
   || { echo "$t EMPTY reply — refusing to score a runtime bug"; echo "$reply" | head -c 400; exit 1; }
 
-run() {  # run <suite-file> <script> <args...>
-  local f="$OUT/$t-$1.json"; shift
-  [[ -s "$f" ]] && { echo "  $t $f already done"; return 0; }
+run() (  # run <suite-file> <script> <args...>
+  local suite="$1" script="$2" f="$OUT/$t-$1.json" tmp status trials=3
+  shift 2
+  if "$PY" "$ROOT/scripts/check-pinned-result.py" "$f" "$t" "$suite" "$trials" --profile "$profile"; then
+    echo "  $t $f already done"
+    return 0
+  fi
   echo "  ##### $(basename "$f" .json) ($(date +%H:%M:%S))"
-  "$PY" "$ROOT/scripts/$1.py" --target "$t" "${@:2}" --trials 3 \
-    --dump-failures "$OUT/failures" --json > "$f" || true
-  [[ -s "$f" ]] || rm -f "$f"
-}
+  tmp="$(mktemp "$f.tmp.XXXXXXXX")" || return
+  trap 'rm -f -- "$tmp"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  "$PY" "$ROOT/scripts/$script.py" --target "$t" "$@" --trials "$trials" --json > "$tmp" || {
+    status=$?
+    echo "  $t $suite evaluator failed (exit $status)" >&2
+    return "$status"
+  }
+  if ! "$PY" "$ROOT/scripts/check-pinned-result.py" "$tmp" "$t" "$suite" "$trials" --profile "$profile"; then
+    echo "  $t $suite produced incomplete or invalid results" >&2
+    return 1
+  fi
+  mv -f -- "$tmp" "$f"
+)
 
 if [[ "${BENCH_SPEED_ONLY:-}" != "1" ]]; then
-  run ceval   eval_code   --set easy --timeout 600
-  run chard   eval_code   --set hard --timeout 900
-  run python  eval_python --set easy --timeout 600
-  run pyhard  eval_python --set hard --timeout 900
-  run bash    eval_bash   --set easy --timeout 600
-  run shhard  eval_bash   --set hard --timeout 900
-  run research eval_research --timeout 600
+  failures=(--dump-failures "$OUT/failures")
+  run ceval   eval_code   --set easy --timeout 600 "${failures[@]}" || exit $?
+  run chard   eval_code   --set hard --timeout 900 "${failures[@]}" || exit $?
+  run python  eval_python --set easy --timeout 600 "${failures[@]}" || exit $?
+  run pyhard  eval_python --set hard --timeout 900 "${failures[@]}" || exit $?
+  run bash    eval_bash   --set easy --timeout 600 "${failures[@]}" || exit $?
+  run shhard  eval_bash   --set hard --timeout 900 "${failures[@]}" || exit $?
+  run research eval_research --timeout 600 "${failures[@]}" || exit $?
 fi
 
 # Same server, same request pin. 2048-token MIT essay, 3 trials, plus prefill.
 # 1200s covers a slow decode; the old default of 180s cut the run short.
-speed="$OUT/$t-speed.json"
-if "$PY" - "$speed" <<'PY'
-import json, re, sys
-p = sys.argv[1]
-try:
-    txt = open(p).read()
-    m = re.search(r"^\[$", txt, re.M)
-    rows = json.loads(txt[m.start():]) if m else None
-except Exception:
-    sys.exit(1)
-ok = isinstance(rows, list) and any(
-    r.get("case") == "decode" and (r.get("harness") or {}).get("pinned") is True
-    and r.get("tok_s") is not None for r in rows)
-sys.exit(0 if ok else 1)
-PY
-then
-  echo "  $t speed already done"
-else
-  echo "  ##### $t-speed ($(date +%H:%M:%S))"
-  "$PY" "$ROOT/scripts/bench.py" --target "$t" --case both --trials 3 --timeout 1200 --json > "$speed" || true
-  "$PY" - "$speed" <<'PY' || rm -f "$speed"
-import json, re, sys
-p = sys.argv[1]
-txt = open(p).read()
-m = re.search(r"^\[$", txt, re.M)
-rows = json.loads(txt[m.start():])
-assert any(r.get("case") == "decode" and r.get("tok_s") is not None for r in rows)
-PY
-fi
+run speed bench --case both --timeout 1200 || exit $?
 
 kill "$server_pid" 2>/dev/null || true
 echo "PINNED DONE $t ($(date +%H:%M:%S))"

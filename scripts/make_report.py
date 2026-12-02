@@ -47,7 +47,7 @@ TARGETS = ["gptoss", "gptoss-vllm", "gptoss120", "gemma", "coder-next", "devstra
            "glm-flash", "north", "laguna", "laguna-mlx", "laguna21", "qwen38flash", "k2horizon", "ollama",
            "llama33", "qwen3-30b",
            "qwen35-122b", "qwen35-27b", "laguna-s", "nemotron3", "katcoder", "katcoder-reap",
-           "ling", "seed-oss", "deepseek-v4", "nex25-mini", "kimi-k3"]
+           "ling", "seed-oss", "deepseek-v4", "nex25-mini", "kimi-k3", "flint", "lfm3-1.7b", "inkling2-mini"]
 NAMES = {"gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
          "gptoss120": "gpt-oss-120b", "gemma": "gemma-4-26b", "coder-next": "qwen3-coder-next 80B",
          "devstral": "devstral-2 24b", "devstral2": "devstral-2 24b (rerun)",
@@ -70,12 +70,19 @@ NAMES = {"gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
          "katcoder": "kat-coder v2.5 35B", "katcoder-reap": "kat-coder v2.5 REAP-18B",
          "ling": "ling-2.6-flash 104B", "seed-oss": "seed-oss 36b",
          "deepseek-v4": "deepseek-v4-flash 284B", "nex25-mini": "nex-n2.5-mini 35B",
-         "kimi-k3": "kimi-k3 (referee)"}
+         "kimi-k3": "kimi-k3 (referee)",
+         "flint": "Recursive Flint",
+         "lfm3-1.7b": "LiquidAI LFM3-1.7B",
+         "inkling2-mini": "Inkling 2 Mini",
+}
 
 # Architecture: dense models activate every parameter each token; MoE models route to a
 # few experts, so "active" is the per-token compute footprint and the reason a 125B model
 # can decode like a 6B one. Active params and expert counts from the model cards.
 ARCH = {
+    "flint": ("MoE", "39.8B", "2.5B", "—"),
+    "lfm3-1.7b": ("dense", "1.7B", "1.7B", "—"),
+    "inkling2-mini": ("MoE", "26.4B", "—", "128, top-8"),
     "qwen38flash": ("MoE", "125B", "6B", "512, top-10 +1"),
     "gptoss120": ("MoE", "117B", "5.1B", "128, top-4"),
     "gptoss": ("MoE", "21B", "3.6B", "32, top-4"),
@@ -145,7 +152,9 @@ STACK = {"north": "Ollama", "ollama": "Ollama",
          "gptoss-vllm": "vLLM", "qwen27-vllm": "vLLM", "qwen35-vllm": "vLLM",
          "qwen27-sglang": "SGLang",
          "qwen27-llamacpp": "llama.cpp Metal", "qwen27-ollama": "Ollama",
-         "mistral-small4": "llama.cpp Metal"}
+         "mistral-small4": "llama.cpp Metal",
+         "flint": "llama.cpp Vulkan", "lfm3-1.7b": "llama.cpp Vulkan",
+         "inkling2-mini": "llama.cpp Vulkan"}
 
 # Cross-machine join key: same weights, not the same target id. vLLM/Ollama are
 # extra stacks of the family. Laguna is the exception — the id means XS.2 on

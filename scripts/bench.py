@@ -452,6 +452,21 @@ LINUX: dict[str, dict[str, Any]] = {
 # The Ollama-vs-vLLM-vs-SGLang pin is Qwen3.8-27B (qwen27-vllm / qwen27-sglang
 # / ollama); Ollama is Q4 GGUF, the other two are the same HF bf16 tree.
 LINUX_ONLY: dict[str, dict[str, Any]] = {
+    "flint": {
+        "base": "http://127.0.0.1:18083/v1",
+        "model": "flint", "linux_model": "Flint-Q4_K_M.gguf",
+        "port": 18083, "other": 8080, "kind": "openai", "runtime": "llamacpp",
+    },
+    "lfm3-1.7b": {
+        "base": "http://127.0.0.1:18083/v1",
+        "model": "lfm3-1.7b", "linux_model": "LFM3-1.7B-Q4_K_M.gguf",
+        "port": 18083, "other": 8080, "kind": "openai", "runtime": "llamacpp",
+    },
+    "inkling2-mini": {
+        "base": "http://127.0.0.1:18083/v1",
+        "model": "inkling2-mini", "linux_model": "Inkling-2-Mini-IQ4_NL.gguf",
+        "port": 18083, "other": 8080, "kind": "openai", "runtime": "llamacpp",
+    },
     "gptoss-vllm": {
         "base": "http://127.0.0.1:8083/v1",
         "model": "gpt-oss-20b-vllm",
@@ -819,7 +834,7 @@ def stream_mlx(
     kwargs: dict[str, Any] = {"enable_thinking": False if PINNED else thinking}
     if PINNED and "Seed-OSS" in model:
         kwargs["thinking_budget"] = 0
-    if PINNED and "mistral-small-4" in model:
+    if PINNED and ("mistral-small-4" in model or model == "inkling2-mini"):
         kwargs["reasoning_effort"] = "none"
     body: dict[str, Any] = {
         "model": model,
@@ -993,7 +1008,7 @@ def complete_openai_full(
         ),
         **request_sampling(),
     }
-    if "mistral-small-4" in model:
+    if "mistral-small-4" in model or (PINNED and model == "inkling2-mini"):
         # The request's chat_template_kwargs replaces the server's
         # --chat-template-kwargs, so the reasoning_effort pin must ride along
         # or Mistral falls back to its template default.
