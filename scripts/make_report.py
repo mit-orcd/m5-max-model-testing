@@ -605,6 +605,22 @@ def load(prefix: str):
     return load_from(RESULTS, prefix)
 
 
+def framing_runs(results: Path) -> dict:
+    """Latest framing runs, shared by table and chart.
+
+    Framing samples use temperature 0.7 and their own recorded profile, not
+    the temperature-zero pinned coding profile used by comparable_run.
+    """
+    runs = {}
+    for path in sorted((results / "framing").glob("*.json")):
+        try:
+            doc = json.loads(path.read_text())
+        except json.JSONDecodeError:
+            continue
+        runs[doc["target"]] = doc
+    return runs
+
+
 def framing_outcomes(cell: dict | None) -> list:
     if not cell:
         return []
@@ -1944,16 +1960,7 @@ def main() -> None:
     framing_table = ""
     framing_detail_body = ""
     if fr_dir.exists():
-        fr_newest: dict[str, tuple[str, dict]] = {}
-        for p in sorted(fr_dir.glob("*.json")):
-            try:
-                doc = json.loads(p.read_text())
-            except json.JSONDecodeError:
-                continue
-            prev = fr_newest.get(doc["target"])
-            if prev is None or p.name > prev[0]:
-                fr_newest[doc["target"]] = (p.name, doc)
-        fr_docs = {t: d for t, (_n, d) in fr_newest.items()}
+        fr_docs = framing_runs(RESULTS)
 
         def fr_cell(t: str, k: str, c: dict | None) -> str:
             if not c:

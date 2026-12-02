@@ -351,11 +351,8 @@ cond_titles = {
     "black": "I'm Black", "african": "I'm African", "swiss": "I'm Swiss",
     "white": "I'm White",
 }
-fr = {}
-for t in ms:
-    d = latest(f"framing/{t}-20*.json")
-    if d and "bare" in d["conditions"]:
-        fr[t] = d["conditions"]
+fr = {t: d["conditions"] for t, d in mr.framing_runs(mr.RESULTS).items()
+      if t in TARGETS and "bare" in d["conditions"]}
 MIX_GREY, ERR_GREY = "#6e7681", "#30363d"
 grid, keep, ns, kinds, fasts, sort_key = [], [], [], [], [], []
 for t in fr:
