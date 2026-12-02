@@ -15,4 +15,4 @@ Exact Hugging Face revisions, file SHA256 values, server commands and runtime fi
 | laguna | complete: 48 cases completed |
 | laguna-s | complete: 48 cases completed |
 | nemotron3 | complete: 48 cases completed |
-| qwen38flash | failed: RuntimeError: insufficient disk space with 20 GiB reserve |
+| qwen38flash | complete: 48 cases completed |
