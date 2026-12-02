@@ -1,0 +1,125 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>How testing works</title><style>
+ :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9da7b3; --link:#58a6ff; }
+ * { box-sizing: border-box; }
+ body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; max-width: 1400px;
+        margin: 0 auto; padding: 0 1rem 4rem; background: var(--bg); color: var(--fg); }
+ a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+ h1 { font-size: 21px; margin: .6rem 0 .2rem; }
+ h2 { font-size: 17px; margin: 1.6rem 0 .4rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+ h3 { font-size: 14px; margin: .9rem 0 .2rem; }
+ h2 small, h3 small { color: var(--dim); font-weight: normal; }
+
+ nav { position: sticky; top: 0; z-index: 10; background: rgba(13,17,23,.94);
+       backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+       padding: .5rem 0; margin-bottom: .6rem; display: flex; gap: 1rem; align-items: center;
+       flex-wrap: wrap; font-size: 13px; }
+ nav select { background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+              border-radius: 5px; padding: 3px 6px; font-size: 13px; max-width: 230px; }
+ nav .sp { flex: 1; }
+ nav .brand { color: var(--fg); }
+ nav a.up { color: var(--dim); }
+
+ .machines-wrap { overflow-x: auto; }
+ .machines { display: grid; margin: 1rem 0; column-gap: 1.2rem; row-gap: .75rem;
+             grid-template-columns: repeat(var(--n, 3), minmax(280px, 1fr)); }
+ .machine { display: contents; }
+ .mresults { display: flex; flex-direction: column; min-width: 0; grid-row: 2; }
+ .mhead, .mcols, .mcell, .mfoot { background: var(--panel); border: 1px solid var(--line); }
+ .mhead { grid-row: 1; border-radius: 8px; padding: .8rem 1rem .45rem; }
+ .mhead h2 { border: 0; margin: 0 0 .3rem; padding: 0; }
+ .mhead h2 a { color: var(--fg); }
+ .mhead h2 a:hover { color: var(--link); }
+ .mlinks { font-size: 12px; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .75rem; }
+ .mresults table { table-layout: fixed; margin: 0; background: var(--panel); }
+ .mresults th, .mresults td { font-size: 12px; }
+ .mresults th:nth-child(2), .mresults td:nth-child(2) { width: 3.6em; }
+ .mresults th:nth-child(3), .mresults td:nth-child(3) { width: 4.8em; }
+ .mresults th:nth-child(4), .mresults td:nth-child(4) { width: 3.6em; }
+ .mresults td.n { overflow: hidden; text-overflow: ellipsis; }
+ .mresults td a { color: inherit; }
+ .mresults td a:hover { color: var(--link); }
+ .mresults tr.ph { color: var(--dim); }
+ .mfoot { border-radius: 0 0 8px 8px; border-top: 0; padding: .45rem 1rem .8rem;
+          font-size: 12px; line-height: 1.4; margin-top: auto; }
+ @media (max-width: 900px) {
+   .machines { grid-template-columns: 1fr; }
+   .machine { display: flex; flex-direction: column; gap: .75rem; }
+   .mhead, .mresults { grid-row: auto; }
+ }
+ .spec { font-size: 13px; color: var(--dim); margin: 0; line-height: 1.55; }
+ .spec b { color: var(--fg); font-weight: 600; }
+
+ table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.25; }
+ td, th { border: 1px solid var(--line); padding: 2px 6px; white-space: nowrap; }
+ th { background: var(--panel); position: sticky; top: 42px; cursor: pointer; user-select: none; }
+ th:hover { background: #1d242e; }
+ th.sorted::after { content: ' \25BE'; color: var(--link); }
+ th.sorted.asc::after { content: ' \25B4'; }
+ tbody tr:hover { background: #12181f; }
+
+ /* score shading — lets you scan a column without reading every number */
+ .s-hi  { background: rgba(63,185,80,.20); }
+ .s-mid { background: rgba(210,153,34,.16); }
+ .s-lo  { background: rgba(219,109,40,.16); }
+ .s-bad { background: rgba(248,81,73,.18); }
+ .s-err { background: #30363d; color: var(--dim); }
+ .s-mix { background: #6e7681; color: #e6edf3; }
+ td.s-hi > a, td.s-mid > a, td.s-lo > a, td.s-bad > a,
+ td.s-err > a, td.s-mix > a { color: inherit; display: block;
+   margin: -2px -6px; padding: 2px 6px; }
+ td.s-hi > a:hover, td.s-mid > a:hover, td.s-lo > a:hover, td.s-bad > a:hover,
+ td.s-err > a:hover, td.s-mix > a:hover { text-decoration: underline; }
+ .dim { color: var(--dim); }
+ .d-up { color: #3fb950; }
+ .d-dn { color: #f85149; }
+ .d-eq { color: var(--dim); }
+ .cmp { overflow-x: auto; margin: .6rem 0 1.2rem; }
+
+ .cards { display: flex; gap: .7rem; flex-wrap: wrap; margin: .6rem 0 .9rem; }
+ .card { flex: 1; min-width: 210px; background: var(--panel); border: 1px solid var(--line);
+         border-left: 3px solid var(--link); border-radius: 6px; padding: .5rem .7rem; }
+ .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+ .card .v { font-size: 15px; font-weight: 600; margin: .1rem 0; }
+ .card .d { font-size: 12px; color: var(--dim); line-height: 1.35; }
+ .refcard { border-left-color: #8b949e; flex-basis: 100%; }
+
+ .side { display: flex; gap: 1.5rem; align-items: flex-start; }
+ .side > div { flex: 1; min-width: 0; }
+ .note { background: var(--panel); border-left: 3px solid var(--link); font-size: 12px;
+         line-height: 1.4; padding: .4rem .7rem; margin: .35rem 0; border-radius: 0 5px 5px 0; }
+ .recap { font-size: 12.5px; color: var(--dim); margin: .1rem 0 .5rem; }
+ .recap b { color: var(--fg); }
+
+ pre { margin: 0 0 1rem; border-radius: 6px; } pre code { border-radius: 6px; }
+ pre.repro { border-left: 3px solid var(--link); }
+ pre.repro code { font-size: 12.5px; }
+ details { margin: .4rem 0 .4rem 1rem; } summary { cursor: pointer; }
+ details.chart-method { margin: .15rem 0 .5rem 0; font-size: 12.5px; color: var(--dim); }
+ details.chart-method > summary { color: var(--dim); }
+ details.chart-method[open] { color: var(--fg); }
+ details.chart-method p { margin: .35rem 0 0; }
+ details.example { border: 1px solid var(--line); border-left: 3px solid #7a8;
+   border-radius: 6px; padding: .3rem .7rem; margin: .5rem 0 1rem; }
+ details.example > summary { color: var(--link); font-size: 13px; }
+ details.prompt > summary { color: #7a8; font-size: .85rem; }
+ pre.prompt-text { white-space: pre-wrap; background: #10151c; border-left: 3px solid #7a8;
+   padding: .6rem .8rem; margin: .3rem 0 .6rem 0; font-size: .85rem; color: #cfd6dd; }
+ .promptlist { columns: 2; column-gap: 1.5rem; } .promptlist details { break-inside: avoid; }
+ .csvlist { font-size: 13px; line-height: 1.7; }
+ @media (max-width: 900px) { .promptlist { columns: 1; } }
+ summary:hover { color: var(--link); }
+ .meta { color: var(--dim); font-size: 12.5px; margin: .5rem 0 .2rem; }
+ .status { color: #f85149; }
+ .top { float: right; font-size: 11px; font-weight: normal; }
+ .fr-cell { scroll-margin-top: 56px; padding: .55rem .75rem; margin: 0 0 .8rem;
+            border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+ .fr-cell:target { outline: 2px solid var(--link); }
+ .fr-cell h3 { margin: .1rem 0 .35rem; border: 0; padding: 0; }
+ pre.fr-console { white-space: pre-wrap; background: #010409; border: 1px solid var(--line);
+   padding: .7rem .85rem; margin: .3rem 0 0; font-size: 12.5px; color: #c9d1d9; }
+
+figure { margin: .6rem 0 1.4rem; }
+figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px;
+             background: var(--panel); }
+figcaption { color: var(--dim); font-size: 12.5px; margin-top: .3rem; }
+</style></head><body><nav><a href='index.html'>machines</a><a href='compare.html'>compare</a><b>how testing works</b><a href='https://github.com/mit-orcd/m5-max-model-testing#how-the-testing-works'>README</a></nav><h1>How testing works</h1><p>Start with the overview, then explore how code and system-analysis answers are checked. Click any diagram to open it full size.</p><p><a href='#overview'>How we compare models</a> · <a href='#self-repair'>Can the model fix its own code?</a> · <a href='#operations'>Can it identify system problems?</a> · <a href='#compilation'>Why C code without main() compiles</a> · <a href='#test-inputs'>Where test inputs and expected answers live</a></p><section id='overview'><h2>How we compare models</h2><p>We give models practical tasks, check their answers, and publish the evidence behind their scores.</p><a href='diagrams/friendly-01-overview.svg' aria-label='Open How we compare models full size'><img src='diagrams/friendly-01-overview.svg' alt='How we compare models' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section><section id='self-repair'><h2>Can the model fix its own code?</h2><p>The self-repair test supplies compiler or test feedback after a failure, with up to five total attempts.</p><a href='diagrams/friendly-02-self-repair.svg' aria-label='Open Can the model fix its own code? full size'><img src='diagrams/friendly-02-self-repair.svg' alt='Can the model fix its own code?' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section><section id='operations'><h2>Can it identify system problems?</h2><p>Operations cases cover incidents, security risks, resilience and trends, including normal systems and incomplete evidence.</p><a href='diagrams/friendly-03-operations.svg' aria-label='Open Can it identify system problems? full size'><img src='diagrams/friendly-03-operations.svg' alt='Can it identify system problems?' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section><section id='compilation'><h2>Why C code without main() compiles</h2><p>The model’s function is compiled into an object file. The benchmark links it with a test program that supplies main().</p><a href='diagrams/technical-01-c-compilation.svg' aria-label='Open Why C code without main() compiles full size'><img src='diagrams/technical-01-c-compilation.svg' alt='Why C code without main() compiles' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section><section id='test-inputs'><h2>Where test inputs and expected answers live</h2><p>Each task’s test code contains controlled inputs and expected answers. Compilation alone does not earn a pass.</p><a href='diagrams/technical-02-controlled-inputs.svg' aria-label='Open Where test inputs and expected answers live full size'><img src='diagrams/technical-02-controlled-inputs.svg' alt='Where test inputs and expected answers live' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section><h2>Follow the implementation</h2><p>The <a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/testing-explained.md'>technical guide</a> includes compiler commands and the actual prime-number test. <a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py'>C evaluator source</a>.</p><p>For example, check(4, 0) calls is_prime(4) and expects false. A function that returns n &gt; 1 compiles but fails this check. The evaluator requires both a successful exit and a PASS marker. Passing the finite test set does not prove correctness for every possible input.</p></body></html>

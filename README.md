@@ -12,6 +12,8 @@ Local LLM benchmarking for agentic coding. Scores are machine-verified (compile 
 
 ## How the testing works
 
+[View all workflow diagrams on GitHub Pages](https://mit-orcd.github.io/m5-max-model-testing/how-testing-works.html).
+
 We give models the same tasks, check their answers, and publish the evidence behind their scores.
 
 ![How we compare AI models](docs/diagrams/friendly-01-overview.svg)

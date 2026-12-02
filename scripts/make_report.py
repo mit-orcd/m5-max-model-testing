@@ -1173,7 +1173,7 @@ def write_compare() -> None:
 <html><head><meta charset='utf-8'><title>Compare across machines</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
+<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='how-testing-works.html'>how testing works</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
 <h1>Same model, same tests, different machines</h1>
 <p class='note'>Join key is the <b>model family</b> (weights), not the target id.
 vLLM is the same family as llama.cpp on Linux, extra column — not a different model.
@@ -1357,6 +1357,41 @@ def _pinned_section() -> str:
         + "".join(blocks))
 
 
+def write_testing_guide() -> None:
+    diagrams = [
+        ("overview", "How we compare models", "friendly-01-overview.svg",
+         "We give models practical tasks, check their answers, and publish the evidence behind their scores."),
+        ("self-repair", "Can the model fix its own code?", "friendly-02-self-repair.svg",
+         "The self-repair test supplies compiler or test feedback after a failure, with up to five total attempts."),
+        ("operations", "Can it identify system problems?", "friendly-03-operations.svg",
+         "Operations cases cover incidents, security risks, resilience and trends, including normal systems and incomplete evidence."),
+        ("compilation", "Why C code without main() compiles", "technical-01-c-compilation.svg",
+         "The model’s function is compiled into an object file. The benchmark links it with a test program that supplies main()."),
+        ("test-inputs", "Where test inputs and expected answers live", "technical-02-controlled-inputs.svg",
+         "Each task’s test code contains controlled inputs and expected answers. Compilation alone does not earn a pass."),
+    ]
+    sections = "".join(
+        f"<section id='{anchor}'><h2>{title}</h2><p>{body}</p>"
+        f"<a href='diagrams/{filename}' aria-label='Open {title} full size'>"
+        f"<img src='diagrams/{filename}' alt='{title}' loading='lazy' style='width:100%;height:auto;border-radius:12px'></a></section>"
+        for anchor, title, filename, body in diagrams)
+    jumps = " · ".join(f"<a href='#{anchor}'>{title}</a>" for anchor, title, _, _ in diagrams)
+    page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>How testing works</title><style>{CSS}{FIGCSS}</style></head><body>"
+            "<nav><a href='index.html'>machines</a><a href='compare.html'>compare</a><b>how testing works</b>"
+            "<a href='https://github.com/mit-orcd/m5-max-model-testing#how-the-testing-works'>README</a></nav>"
+            "<h1>How testing works</h1><p>Start with the overview, then explore how code and system-analysis answers are checked. Click any diagram to open it full size.</p>"
+            f"<p>{jumps}</p>{sections}"
+            "<h2>Follow the implementation</h2><p>The "
+            "<a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/testing-explained.md'>technical guide</a> "
+            "includes compiler commands and the actual prime-number test. "
+            "<a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py'>C evaluator source</a>.</p>"
+            "<p>For example, check(4, 0) calls is_prime(4) and expects false. A function that returns n &gt; 1 compiles but fails this check. "
+            "The evaluator requires both a successful exit and a PASS marker. Passing the finite test set does not prove correctness for every possible input.</p></body></html>")
+    (DOCS / "how-testing-works.html").write_text(page)
+
+
 def write_hub() -> None:
     """Repo-root index: one column per machine, linking into that box's tests."""
     specs = []
@@ -1411,7 +1446,7 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='compare.html'>compare</a>
+<nav id='top'><b>machines</b> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals</h1>
 <p class='note'>Each column is one machine. The title and the links under it open
@@ -1429,6 +1464,7 @@ Generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')}.</p>
     dest.write_text(page)
     print(f"wrote {dest} ({len(page) // 1024} KB)")
     write_compare()
+    write_testing_guide()
 
 
 def main() -> None:
@@ -2363,6 +2399,7 @@ def main() -> None:
             f"<b>{l}</b>" if h == cur else f"<a href='{h}'>{l}</a>" for h, l in links)
         return (f"<nav id='top'><a class='up' href='{hub_href()}'>machines</a> "
                 f"<a class='up' href='{sibling_href('compare.html')}'>compare</a> "
+                f"<a href='{sibling_href('how-testing-works.html')}'>how testing works</a> "
                 f"<b class='brand'>{html.escape(MACHINE.get('short', 'report'))}</b> {out}"
                 f"<span class='sp'></span>{extra}</nav>")
 
