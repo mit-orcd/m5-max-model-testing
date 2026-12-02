@@ -64,7 +64,9 @@ class OperationsReportTests(unittest.TestCase):
         parsed = Links()
         parsed.feed(page)
         self.assertIn('resilience', parsed.ids)
-        self.assertEqual(page.count('Exact prompt sent to the model'), 144)
+        expected_attempts = sum(len(json.loads(p.read_text())['attempts'])
+                                for p in (self.results / 'operations').glob('*/*.json'))
+        self.assertEqual(page.count('Exact prompt sent to the model'), expected_attempts)
         for href in parsed.links:
             if href.startswith('#') and href != '#top':
                 self.assertIn(href[1:], parsed.ids)
