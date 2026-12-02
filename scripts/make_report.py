@@ -1612,6 +1612,7 @@ def main() -> None:
 
     # Self-repair section: results/<t>-repair[-lang].json from scripts/eval_repair.py
     rep_rows = []
+    repair_details = []
     ref_repair = load("kimi-k3-repair")
     for t in TARGETS:
         if t == "kimi-k3":
@@ -1637,11 +1638,30 @@ def main() -> None:
             if not r:
                 cells += "<td class='dim'>—</td>"
                 continue
+            detail_id = f"{t}-{lang.lower()}"
+            has_rounds = any(task.get("rounds") for task in r.get("per_task", {}).values())
+            if has_rounds:
+                suffix = {"C": "repair", "Py": "repair-python", "Sh": "repair-bash"}[lang]
+                raw = f"pinned/{t}-{suffix}.json" if (RESULTS / "pinned" / f"{t}-{suffix}.json").exists() else f"{t}-{suffix}.json"
+                blocks = [f"<section id='{html.escape(detail_id)}'><h2>{html.escape(name)} — {lang}</h2>",
+                          f"<p><a href='{html.escape(raw)}'>Raw result JSON</a></p>",
+                          "<details><summary>Execution profile</summary><pre>" + html.escape(json.dumps({"harness": r.get("harness"), "execution": r.get("execution")}, indent=2)) + "</pre></details>"]
+                for task_name, task in r["per_task"].items():
+                    blocks.append(f"<details><summary>{html.escape(task_name)} — passed round {task['passed_round'] or 'never'}</summary>")
+                    for rnd in task.get("rounds", []):
+                        blocks.append(f"<h3>Round {rnd['round']} — {html.escape(rnd['status'])}</h3>")
+                        for field in ("prompt", "response", "code", "note", "error"):
+                            if field in rnd:
+                                blocks.append(f"<h4>{field}</h4><pre>{html.escape(str(rnd[field]))}</pre>")
+                    blocks.append("</details>")
+                blocks.append("</section>")
+                repair_details.append("".join(blocks))
             rep = f" <small class='dim'>+{r['repaired']}</small>" if r["repaired"] else ""
             nev = f" <small class='status'>✗{r['never']}</small>" if r["never"] else ""
             cells += (f"<td data-v='{r['one_shot'] / r['tasks']}' "
                       f"class='{shade(r['one_shot'], r['tasks'])}'>"
-                      f"<b>{r['one_shot']}</b>/{r['tasks']}{rep}{nev}</td>")
+                      f"<b>{r['one_shot']}</b>/{r['tasks']}{rep}{nev}"
+                      + (f" <a href='repair.html#{detail_id}'>details</a>" if has_rounds else "") + "</td>")
             tot_one += r["one_shot"]; tot_tasks += r["tasks"]; tot_never += r["never"]
             tot_secs += r.get("total_time_s") or 0
             tot_waste += r.get("waste_tokens") or 0
@@ -1681,6 +1701,14 @@ def main() -> None:
             "compiling and testing is not counted.'>gen time (min)</th>"
             "<th title='tokens spent on tasks that needed more than one round'>waste (k tok)</th></tr>"
             + "".join(rep_rows) + "</table></div>")
+
+    if repair_details:
+        (RESULTS / "repair.html").write_text(
+            HEAD + nav("repair.html") + "<h1>Self-repair — prompts, feedback and responses</h1>"
+            "<p>Comparable runs use temperature 0 and seed 42 on every round, up to five rounds per task. "
+            "All recorded attempts, including failures, appear below. "
+            "<a href='analysis.html#repair'>Comparison table</a>.</p>"
+            + "".join(repair_details) + f"<script>{SCRIPT}</script></body></html>")
 
     # C error-category pivot: what kind of failure, per model (ceval + chard notes)
     CATS = [("linker", "no main() emitted — helper function only"),
@@ -2879,8 +2907,9 @@ for i in 1 2 3; do ./bench_bin; done | awk '/^MS/{print $2}' | sort -n | head -1
 {nav(fname, jump)}
 <h1>{html.escape(title)} — per-model detail</h1>
 <p class='note'>Every failing sample below is {tech_notes[tech]}.
-Trial 0 runs at temperature 0, trials 1 and 2 at 0.7 — so a task passing
-1/3 is a sampling-luck pass, not a reliable one. Models are ordered best first.
+Pinned runs use temperature 0 and seed 42 on every trial. Legacy runs used
+temperature 0 for trial 0 and 0.7 afterward; consult each result’s execution profile.
+Models are ordered best first.
 Other technologies:
 <a href='models-c.html'>C</a> · <a href='models-python.html'>Python</a> ·
 <a href='models-bash.html'>Bash</a> · <a href='models-research.html'>research</a> ·
