@@ -67,8 +67,8 @@ for t in TARGETS:
     row = [
         t, NAMES.get(t, t), (ARCH.get(t) or ("",))[0], STACK.get(t, "MLX"),
         "yes" if t in SIDELINED else "no",
-        sum(v["passed"] for v in suites.values() if v),
-        sum(v["total"] for v in suites.values() if v),
+        sum(suites[s]["passed"] for s, *_ in SUITES if suites[s]),
+        sum(suites[s]["total"] for s, *_ in SUITES if suites[s]),
     ]
     for s in ALL_SUITES:
         v = suites[s]

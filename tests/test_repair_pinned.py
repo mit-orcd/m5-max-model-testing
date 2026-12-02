@@ -25,3 +25,20 @@ class RepairPinnedTests(unittest.TestCase):
         self.assertEqual(result["harness"]["seed"], 42)
         self.assertEqual(result["repaired"], 1)
         self.assertEqual(len(result["per_task"]["sample"]["rounds"]), 2)
+
+    def test_csv_keeps_brutal_out_of_headline_coding_score(self):
+        import csv, json, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            profile = {"pinned": True, "seed": 42, "c_std": "gnu11",
+                       "server": {"total_slots": 1, "n_ctx_per_slot": 16384}}
+            for suite, passed, total in [("ceval", 2, 3), ("brutal-c", 1, 6)]:
+                row = {"target": "gptoss", "passed": passed, "total": total,
+                       "harness": profile, "results": {}}
+                (root / f"gptoss-{suite}.json").write_text(json.dumps([row], indent=2))
+            subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/make_csv.py"),
+                            "--results", str(root)], check=True, capture_output=True)
+            with (root / "csv/models.csv").open() as stream:
+                row = next(csv.DictReader(stream))
+            self.assertEqual((row["coding_passed"], row["coding_total"]), ("2", "3"))
+            self.assertEqual(row["brutal-c_total"], "6")
