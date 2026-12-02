@@ -10,6 +10,23 @@ Local LLM benchmarking for agentic coding. Scores are machine-verified (compile 
 **Mac deployed:** gpt-oss-20b — 83.3 tok/s, 43/48 C, 11.7 GB, 19/19 one-shot self-repair.
 **Mac most accurate:** qwen3.8-flash-next 125B — 46/48 C, 24/24 Python, 19/19 self-repair, 33.5 tok/s.
 
+## How the testing works
+
+We give models the same tasks, check their answers, and publish the evidence behind their scores.
+
+![How we compare AI models](docs/diagrams/friendly-01-overview.svg)
+
+### Can a model fix its own mistakes?
+
+![How self-repair testing works](docs/diagrams/friendly-02-self-repair.svg)
+
+### Can it identify system problems?
+
+![How system analysis testing works](docs/diagrams/friendly-03-operations.svg)
+
+For the implementation details, see [how code is compiled and checked](docs/testing-explained.md):
+where `main()` comes from, where controlled inputs and expected answers live, and why compiling successfully is only the first step.
+
 ## Quick start
 
 ```bash
