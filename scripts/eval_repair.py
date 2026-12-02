@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from bench import TARGETS, complete_openai_full  # noqa: E402
+from bench import TARGETS, complete_openai_full, harness_fingerprint, pinned_model, pinned_temperature  # noqa: E402
 import eval_bash  # noqa: E402
 import eval_code  # noqa: E402
 import eval_python  # noqa: E402
@@ -97,19 +97,21 @@ def repair_target(name: str, timeout: float, max_rounds: int,
         time_sum = 0.0
         first_status = ""
         last_status = ""
+        round_details = []
         for rnd in range(1, max_rounds + 1):
             rounds_used = rnd
             try:
                 resp = complete_openai_full(
-                    port=cfg["port"], model=cfg["model"], prompt=prompt,
+                    port=cfg["port"], model=pinned_model(name, cfg["model"]), prompt=prompt,
                     max_tokens=max_tok, timeout=timeout,
-                    temperature=0.0 if rnd == 1 else 0.3,
+                    temperature=pinned_temperature(rnd - 1, 0.0 if rnd == 1 else 0.3),
                 )
                 reply = resp["text"]
                 time_sum += resp["elapsed_s"]
                 if resp["completion_tokens"]:
                     tok_sum += resp["completion_tokens"]
             except Exception as exc:  # noqa: BLE001
+                round_details.append({"round": rnd, "prompt": prompt, "status": "http_error", "error": str(exc)})
                 last_status = f"http_error ({exc})"
                 if rnd == 1:
                     first_status = "http_error"
@@ -121,6 +123,9 @@ def repair_target(name: str, timeout: float, max_rounds: int,
             # Bash tasks can leave files/pids in td; don't let cleanup kill --json.
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
                 status, note = spec["grade"](task, code, Path(td))
+            round_details.append({"round": rnd, "prompt": prompt, "response": resp["text"],
+                                  "code": code, "status": status, "note": note,
+                                  "tokens": resp.get("completion_tokens"), "time_s": resp["elapsed_s"]})
             if rnd == 1:
                 first_status = status
             last_status = status
@@ -132,6 +137,7 @@ def repair_target(name: str, timeout: float, max_rounds: int,
                 code=code[:4000], note=(note or "no diagnostics")[:1200],
             )
         per_task[task["name"]] = {
+            "rounds": round_details,
             "passed_round": passed_round,
             "rounds_used": rounds_used,
             "tokens": tok_sum,
@@ -152,6 +158,8 @@ def repair_target(name: str, timeout: float, max_rounds: int,
         "target": name,
         "model": cfg["model"],
         "lang": lang,
+        "max_rounds": max_rounds,
+        "harness": harness_fingerprint(cfg["port"]),
         "tasks": len(tasks),
         "one_shot": one_shot,
         "repaired": repaired,
