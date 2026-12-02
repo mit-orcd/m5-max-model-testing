@@ -27,6 +27,10 @@ def case_details(result, keys, cases=None, catalog=None, prefix="case"):
         text = re.sub(r" +(?=\n)", lambda m: "&#32;" * len(m.group()), text)
         return "<pre style='white-space:pre-wrap;overflow-wrap:anywhere'>" + text + "</pre>"
     out=[]
+    offload_note=result.get("fingerprint", {}).get("offload_note")
+    if offload_note:
+        out.append("<p class='note'><b>Execution profile:</b> " + esc(offload_note)
+                   + ". Latency is not directly comparable with fully GPU-offloaded runs.</p>")
     for category in sorted({keys[a["case_id"]]["category"] for a in result["attempts"]}):
         out.append(f"<h3 id='{esc(prefix)}-{esc(category)}'>{esc(category.title())}</h3>")
         for i,a in enumerate(result["attempts"]):
