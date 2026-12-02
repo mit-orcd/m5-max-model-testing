@@ -1702,14 +1702,6 @@ def main() -> None:
             "<th title='tokens spent on tasks that needed more than one round'>waste (k tok)</th></tr>"
             + "".join(rep_rows) + "</table></div>")
 
-    if repair_details:
-        (RESULTS / "repair.html").write_text(
-            HEAD + nav("repair.html") + "<h1>Self-repair — prompts, feedback and responses</h1>"
-            "<p>Comparable runs use temperature 0 and seed 42 on every round, up to five rounds per task. "
-            "All recorded attempts, including failures, appear below. "
-            "<a href='analysis.html#repair'>Comparison table</a>.</p>"
-            + "".join(repair_details) + f"<script>{SCRIPT}</script></body></html>")
-
     # C error-category pivot: what kind of failure, per model (ceval + chard notes)
     CATS = [("linker", "no main() emitted — helper function only"),
             ("undeclared", "undeclared identifier, usually a missing #include"),
@@ -2655,6 +2647,14 @@ without reading every number. {ppl_note}</p>
 {sidelined_table}
 <script>{SCRIPT}</script>
 </body></html>"""
+
+    if repair_details:
+        (RESULTS / "repair.html").write_text(
+            HEAD + nav("repair.html") + "<h1>Self-repair — prompts, feedback and responses</h1>"
+            "<p>Comparable runs use temperature 0 and seed 42 on every round, up to five rounds per task. "
+            "All recorded attempts, including failures, appear below. "
+            "<a href='analysis.html#repair'>Comparison table</a>.</p>"
+            + "".join(repair_details) + f"<script>{SCRIPT}</script></body></html>")
 
     supplemental_links = " ".join(
         f"<a href='{html.escape(p.relative_to(RESULTS).as_posix())}'>{html.escape(p.parent.name)} run evidence</a>"
