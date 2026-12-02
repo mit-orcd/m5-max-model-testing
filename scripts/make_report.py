@@ -1440,7 +1440,7 @@ def write_hub() -> None:
         body = (f"<div class='machines-wrap'><div class='machines' style='--n:{n}'>"
                 + "".join(columns) + "</div></div>")
         jumps = " ".join(
-            f"<a href='#{html.escape(s['id'])}'>{html.escape(s.get('short', s['id']))}</a>"
+            f"<a href='{html.escape(from_docs(machine_href(s)))}'>{html.escape(s.get('short', s['id']))}</a>"
             for s in specs)
     page = f"""<!doctype html>
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
