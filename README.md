@@ -24,6 +24,18 @@ We give models the same tasks, check their answers, and publish the evidence beh
 
 ![How system analysis testing works](docs/diagrams/friendly-03-operations.svg)
 
+### How does C code without `main()` run?
+
+The model writes the function. The benchmark compiles it into an object file, then links it with a test program that supplies `main()`.
+
+![How C functions compile and link with the test program](docs/diagrams/technical-01-c-compilation.svg)
+
+### How do we check the answers?
+
+The test program calls the function with controlled inputs and compares its output with known answers. Compiling successfully is only the first step.
+
+![How controlled inputs and expected answers are checked](docs/diagrams/technical-02-controlled-inputs.svg)
+
 For the implementation details, see [how code is compiled and checked](docs/testing-explained.md):
 where `main()` comes from, where controlled inputs and expected answers live, and why compiling successfully is only the first step.
 
