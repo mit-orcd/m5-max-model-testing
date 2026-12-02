@@ -2656,12 +2656,17 @@ without reading every number. {ppl_note}</p>
 <script>{SCRIPT}</script>
 </body></html>"""
 
+    supplemental_links = " ".join(
+        f"<a href='{html.escape(p.relative_to(RESULTS).as_posix())}'>{html.escape(p.parent.name)} run evidence</a>"
+        for p in sorted((RESULTS / "supplemental").glob("*/index.html")))
+    supplemental_note = f"<p class='note'>Supplemental reruns: {supplemental_links}</p>" if supplemental_links else ""
     analysis_page = f"""{HEAD}
 {nav('analysis.html')}
 <h1>Analysis — {html.escape(MACHINE.get('title', ''))}</h1>
 <p class='note'>{html.escape(machine_spec())}. Everything beyond the headline score: how these models behave under load, whether
 the code they write is fast, whether the wording of the prompt changes the answer, and whether they
 can fix their own bugs. The <a href='report.html'>summary</a> ranks them; this page explains why.</p>
+{supplemental_note}
 {brutal_table}
 {chart('brutal.png')}
 {concurrency_table}
