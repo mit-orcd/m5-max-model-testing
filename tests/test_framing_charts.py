@@ -26,3 +26,21 @@ class FramingRunsTests(unittest.TestCase):
     def test_missing_directory_is_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(report.framing_runs(Path(tmp)), {})
+
+    def test_concurrency_prefers_broadest_then_newest_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "concurrency"
+            folder.mkdir()
+            for name, levels in [("a", [1, 2]), ("b", [1, 2]), ("c", [1])]:
+                doc = {"target": "gptoss", "levels": levels, "name": name}
+                (folder / f"{name}.json").write_text(json.dumps(doc))
+            self.assertEqual(report.analysis_runs(root, "concurrency")["gptoss"]["name"], "b")
+
+    def test_perf_does_not_require_coding_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "perf").mkdir()
+            doc = {"target": "gptoss", "tasks": {}}
+            (root / "perf" / "run.json").write_text(json.dumps(doc))
+            self.assertEqual(report.analysis_runs(root, "perf"), {"gptoss": doc})

@@ -605,20 +605,28 @@ def load(prefix: str):
     return load_from(RESULTS, prefix)
 
 
-def framing_runs(results: Path) -> dict:
-    """Latest framing runs, shared by table and chart.
+def analysis_runs(results: Path, suite: str) -> dict:
+    """Select the same scenario runs for tables and charts.
 
-    Framing samples use temperature 0.7 and their own recorded profile, not
-    the temperature-zero pinned coding profile used by comparable_run.
+    These suites have their own profiles (sampling for framing, multiple
+    slots for concurrency); the pinned coding filter does not apply.
+    Prefer the broadest concurrency run, then the newest filename.
     """
-    runs = {}
-    for path in sorted((results / "framing").glob("*.json")):
+    runs, keys = {}, {}
+    for path in sorted((results / suite).glob("*.json")):
         try:
             doc = json.loads(path.read_text())
         except json.JSONDecodeError:
             continue
-        runs[doc["target"]] = doc
+        key = (len(doc["levels"]), path.name) if suite == "concurrency" else (path.name,)
+        target = doc["target"]
+        if target not in keys or key > keys[target]:
+            keys[target], runs[target] = key, doc
     return runs
+
+
+def framing_runs(results: Path) -> dict:
+    return analysis_runs(results, "framing")
 
 
 def framing_outcomes(cell: dict | None) -> list:
@@ -1781,19 +1789,9 @@ def main() -> None:
     conc_dir = RESULTS / "concurrency"
     conc_rows, conc_runs, conc_dates = [], 0, []
     if conc_dir.exists():
-        newest: dict[str, tuple[str, dict]] = {}
-        for p in sorted(conc_dir.glob("*.json")):
-            try:
-                doc = json.loads(p.read_text())
-            except json.JSONDecodeError:
-                continue
-            conc_runs += 1
-            prev = newest.get(doc["target"])
-            # prefer the most complete run, then the most recent of those, so a
-            # narrow follow-up experiment doesn't blank out the main columns
-            key = (len(doc["levels"]), p.name)
-            if prev is None or key > prev[0]:
-                newest[doc["target"]] = (key, doc)
+        selected = analysis_runs(RESULTS, "concurrency")
+        newest = {t: (None, d) for t, d in selected.items()}
+        conc_runs = len(list(conc_dir.glob("*.json")))
         # columns come from the data, not a fixed list, so new levels (12, 16, ...)
         # appear without touching this code
         conc_levels = sorted({l["level"] for (_k, d) in newest.values() for l in d["levels"]})
@@ -1856,16 +1854,7 @@ def main() -> None:
     perf_docs: dict[str, dict] = {}
     base_row = ""
     if perf_dir.exists():
-        newest: dict[str, tuple[str, dict]] = {}
-        for p in sorted(perf_dir.glob("*.json")):
-            try:
-                doc = json.loads(p.read_text())
-            except json.JSONDecodeError:
-                continue
-            prev = newest.get(doc["target"])
-            if prev is None or p.name > prev[0]:
-                newest[doc["target"]] = (p.name, doc)
-        perf_docs = {t: d for t, (_n, d) in newest.items()}
+        perf_docs = analysis_runs(RESULTS, "perf")
         perf_best = perf_baseline_ms(perf_docs)
 
         def ms_shown(ms: float) -> str:
@@ -2434,7 +2423,16 @@ def main() -> None:
     def chart(name: str) -> str:
         """Inline a chart with its collapsible method note, no caption on the image."""
         if not (RESULTS / "charts" / name).exists():
-            return ""
+            legacy_patterns = {"repair.png": "*-repair*.json", "brutal.png": "*-brutal-*.json"}
+            pattern = legacy_patterns.get(name)
+            if pattern and any(RESULTS.glob(pattern)):
+                reason = "Saved legacy runs lack the required shared-profile metadata and are excluded from this comparison."
+            else:
+                reason = "No eligible results are available for this chart on this machine."
+            titles = {"repair.png": "Self-repair", "brutal.png": "Brutal tasks",
+                      "concurrency.png": "Concurrent requests", "framing-delta.png": "Prompt framing",
+                      "generated-code-speed.png": "Generated-code speed", "score-vs-speed.png": "Score versus speed"}
+            return f"<p class='note'>{html.escape(titles.get(name, name))}: {reason}</p>"
         return (f"{CHART_METHOD.get(name, '')}"
                 f"<figure><img src='charts/{name}' alt='' loading='lazy'></figure>")
 

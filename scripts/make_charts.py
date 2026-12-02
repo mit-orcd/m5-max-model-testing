@@ -118,16 +118,6 @@ def decode_std(t):
     return float(np.std(runs)) if len(runs) > 1 else 0.0
 
 
-def latest(globpat):
-    fs = sorted(mr.RESULTS.glob(globpat))
-    if not fs:
-        return None
-    doc = json.loads(fs[-1].read_text())
-    # Same rule as the tables: a chart may only show a run from the shared profile.
-    if isinstance(doc, dict) and not mr.comparable_run(doc):
-        return None
-    return doc
-
 
 ms = models()
 
@@ -288,9 +278,8 @@ else:
 # ties each name back to its last point.
 from matplotlib.transforms import blended_transform_factory
 plotted = []
-for t in ms:
-    d = latest(f"concurrency/{t}-20*.json")
-    if d and d.get("levels"):
+for t, d in mr.analysis_runs(mr.RESULTS, "concurrency").items():
+    if t in TARGETS and d.get("levels"):
         plotted.append((t, d))
 plotted.sort(key=lambda td: -(td[1]["levels"][-1]["aggregate_tok_s"]))
 if not plotted:
@@ -476,11 +465,8 @@ else:
 # is in C (silent nested loop vs told prefix sum); Python and Bash sit ~1x.
 # Bars are slowdown vs kimi-k3 (the referee baseline = 1.0x), grey = silent,
 # green = told. A missing bar means that slot never produced working code.
-docs = {}
-for t in ms:
-    d = latest(f"perf/{t}-20*.json")
-    if d:
-        docs[t] = d
+docs = {t: d for t, d in mr.analysis_runs(mr.RESULTS, "perf").items()
+        if t in TARGETS}
 best = perf_baseline_ms(docs)
 
 
@@ -521,7 +507,8 @@ else:
         ax.grid(axis="x", alpha=.3)
         ax.invert_yaxis()
         xmax = max([v for v in s_vals + t_vals if not np.isnan(v)] + [2])
-        ax.set_xlim(0.3, xmax * 8)
+        xmin = min([v for v in s_vals + t_vals if not np.isnan(v) and v > 0] + [1])
+        ax.set_xlim(min(0.3, xmin / 2), xmax * 8)
         for i, r in enumerate(rows):
             for v, yy in ((r[1][(name, "silent")], i + h / 2),
                           (r[1][(name, "told")], i - h / 2)):
