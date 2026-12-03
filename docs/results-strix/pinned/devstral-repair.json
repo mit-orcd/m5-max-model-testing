@@ -1,0 +1,594 @@
+[
+  {
+    "target": "devstral",
+    "model": "devstral-24b",
+    "lang": "c",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-43-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b12900-441d04598",
+        "model_path": "/home/maik/tmp/m5-top13-complete.9aU2Pi7K/models/devstral/Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "0d69222ed52c"
+      }
+    },
+    "tasks": 19,
+    "one_shot": 12,
+    "repaired": 5,
+    "never": 2,
+    "repair_rate": 0.714,
+    "median_rounds_repaired": 2,
+    "total_tokens": 6962,
+    "waste_tokens": 5558,
+    "total_time_s": 509.1,
+    "per_task": {
+      "reverse_string": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void reverse_string(char *s)`. Reverses s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nvoid reverse_string(char *s) {\n    if (s == NULL) return;\n    char *end = s + strlen(s) - 1;\n    while (s < end) {\n        char tmp = *s;\n        *s++ = *end;\n        *end-- = tmp;\n    }\n}\n```",
+            "code": "void reverse_string(char *s) {\n    if (s == NULL) return;\n    char *end = s + strlen(s) - 1;\n    while (s < end) {\n        char tmp = *s;\n        *s++ = *end;\n        *end-- = tmp;\n    }\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018reverse_string\u2019:\nsolution.c:2:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     if (s == NULL) return;\n      |              ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | void reverse_string(char *s) {\nsolution.c:2:14: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     if (s == NULL) return;\n      |              ^~~~\nsolution.c:3:21: error: implicit declaration of function \u2018strlen\u2019 [-Wimplicit-function-declaration]\n    3 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:1:1: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\n  +++ |+#include <string.h>\n    1 | void reverse_string(char *s) {\nsolution.c:3:21: warning: incompatible implicit declaration of built-in function \u2018strlen\u2019 [-Wbuiltin-declaration-mismatch]\n    3 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:3:21: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019",
+            "tokens": 69,
+            "time_s": 5.049909275956452
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `void reverse_string(char *s)` failed with: compile_error.\n\nTask: Reverses s in place.\n\nYour code:\n```c\nvoid reverse_string(char *s) {\n    if (s == NULL) return;\n    char *end = s + strlen(s) - 1;\n    while (s < end) {\n        char tmp = *s;\n        *s++ = *end;\n        *end-- = tmp;\n    }\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018reverse_string\u2019:\nsolution.c:2:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     if (s == NULL) return;\n      |              ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | void reverse_string(char *s) {\nsolution.c:2:14: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     if (s == NULL) return;\n      |              ^~~~\nsolution.c:3:21: error: implicit declaration of function \u2018strlen\u2019 [-Wimplicit-function-declaration]\n    3 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:1:1: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\n  +++ |+#include <string.h>\n    1 | void reverse_string(char *s) {\nsolution.c:3:21: warning: incompatible implicit declaration of built-in function \u2018strlen\u2019 [-Wbuiltin-declaration-mismatch]\n    3 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:3:21: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (s == NULL) return;\n    char *end = s + strlen(s) - 1;\n    while (s < end) {\n        char tmp = *s;\n        *s++ = *end;\n        *end-- = tmp;\n    }\n}\n```",
+            "code": "#include <stddef.h>\n#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (s == NULL) return;\n    char *end = s + strlen(s) - 1;\n    while (s < end) {\n        char tmp = *s;\n        *s++ = *end;\n        *end-- = tmp;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 80,
+            "time_s": 7.302750030998141
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 149,
+        "time_s": 12.4,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "is_prime": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int is_prime(int n)`. Returns 1 if n is prime, 0 otherwise. n <= 1 is not prime.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) return 0;\n    }\n    return 1;\n}\n```",
+            "code": "int is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) return 0;\n    }\n    return 1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 115,
+            "time_s": 8.283970327000134
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 115,
+        "time_s": 8.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "fizzbuzz": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `const char *fizzbuzz(int n)`. Returns \"FizzBuzz\" if n divisible by 15, \"Fizz\" by 3, \"Buzz\" by 5, else the decimal string of n. A static buffer is fine.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdio.h>\n#include <string.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[16];\n    if (n % 15 == 0) {\n        strcpy(buffer, \"FizzBuzz\");\n    } else if (n % 3 == 0) {\n        strcpy(buffer, \"Fizz\");\n    } else if (n % 5 == 0) {\n        strcpy(buffer, \"Buzz\");\n    } else {\n        sprintf(buffer, \"%d\", n);\n    }\n    return buffer;\n}\n```",
+            "code": "#include <stdio.h>\n#include <string.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[16];\n    if (n % 15 == 0) {\n        strcpy(buffer, \"FizzBuzz\");\n    } else if (n % 3 == 0) {\n        strcpy(buffer, \"Fizz\");\n    } else if (n % 5 == 0) {\n        strcpy(buffer, \"Buzz\");\n    } else {\n        sprintf(buffer, \"%d\", n);\n    }\n    return buffer;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 121,
+            "time_s": 8.779896681022365
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 121,
+        "time_s": 8.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "binary_search": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int binary_search(const int *a, int n, int key)`. a is sorted ascending, n elements. Returns the index of key, or -1 if absent.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint binary_search(const int *a, int n, int key) {\n    int left = 0;\n    int right = n - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}\n```",
+            "code": "int binary_search(const int *a, int n, int key) {\n    int left = 0;\n    int right = n - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 115,
+            "time_s": 8.273382670013234
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 115,
+        "time_s": 8.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "count_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) return 0;\n    bool in_word = false;\n    int count = 0;\n    while (*s) {\n        if (*s != ' ') {\n            if (!in_word) {\n                count++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n        s++;\n    }\n    return count;\n}\n```",
+            "code": "#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) return 0;\n    bool in_word = false;\n    int count = 0;\n    while (*s) {\n        if (*s != ' ') {\n            if (!in_word) {\n                count++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n        s++;\n    }\n    return count;\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018count_words\u2019:\nsolution.c:4:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    4 |     if (s == NULL) return 0;\n      |              ^~~~\nsolution.c:2:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n    1 | #include <stdbool.h>\n  +++ |+#include <stddef.h>\n    2 | \nsolution.c:4:14: note: each undeclared identifier is reported only once for each function it appears in\n    4 |     if (s == NULL) return 0;\n      |              ^~~~",
+            "tokens": 99,
+            "time_s": 7.15243062004447
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int count_words(const char *s)` failed with: compile_error.\n\nTask: Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\n\nYour code:\n```c\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) return 0;\n    bool in_word = false;\n    int count = 0;\n    while (*s) {\n        if (*s != ' ') {\n            if (!in_word) {\n                count++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n        s++;\n    }\n    return count;\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018count_words\u2019:\nsolution.c:4:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    4 |     if (s == NULL) return 0;\n      |              ^~~~\nsolution.c:2:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n    1 | #include <stdbool.h>\n  +++ |+#include <stddef.h>\n    2 | \nsolution.c:4:14: note: each undeclared identifier is reported only once for each function it appears in\n    4 |     if (s == NULL) return 0;\n      |              ^~~~\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdbool.h>\n#include <stddef.h>\n\nint count_words(const char *s) {\n    if (s == NULL) return 0;\n    bool in_word = false;\n    int count = 0;\n    while (*s) {\n        if (*s != ' ') {\n            if (!in_word) {\n                count++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n        s++;\n    }\n    return count;\n}\n```",
+            "code": "#include <stdbool.h>\n#include <stddef.h>\n\nint count_words(const char *s) {\n    if (s == NULL) return 0;\n    bool in_word = false;\n    int count = 0;\n    while (*s) {\n        if (*s != ' ') {\n            if (!in_word) {\n                count++;\n                in_word = true;\n            }\n        } else {\n            in_word = false;\n        }\n        s++;\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 105,
+            "time_s": 8.592761904001236
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 204,
+        "time_s": 15.7,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "max_subarray": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int max_subarray(const int *a, int n)`. Returns the maximum sum of any non-empty contiguous subarray (Kadane). n >= 1.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint max_subarray(const int *a, int n) {\n    int max_current = a[0];\n    int max_global = a[0];\n\n    for (int i = 1; i < n; i++) {\n        max_current = (a[i] > max_current + a[i]) ? a[i] : max_current + a[i];\n        if (max_current > max_global) {\n            max_global = max_current;\n        }\n    }\n\n    return max_global;\n}\n```",
+            "code": "int max_subarray(const int *a, int n) {\n    int max_current = a[0];\n    int max_global = a[0];\n\n    for (int i = 1; i < n; i++) {\n        max_current = (a[i] > max_current + a[i]) ? a[i] : max_current + a[i];\n        if (max_current > max_global) {\n            max_global = max_current;\n        }\n    }\n\n    return max_global;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 105,
+            "time_s": 7.581974492000882
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 105,
+        "time_s": 7.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "itoa": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            // Handle INT_MIN separately to avoid overflow\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765; // (INT_MAX + 1) / 10\n            *buf++ = '1';\n            value = 463648286;  // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 746340269;  // (INT_MAX + 1) / 10\n            *buf++ = '6';\n            value = 322384093;  // (INT_MAX + 1) % 10\n            *buf++ = '3';\n            value = 644768186;  // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 188495440;  // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 37699088;   // (INT_MAX + 1) / 10\n            *buf++ = '2';\n            value = 18849544;   // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 1884954;    // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 49544;      // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 4954;       // (INT_MAX + 1) / 10\n            *buf++ = '9';\n            value = 544;        // (INT_MAX + 1) % 10\n            *buf++ = '5';\n            value = 54;         // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 4;          // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value > 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            // Handle INT_MIN separately to avoid overflow\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765; // (INT_MAX + 1) / 10\n            *buf++ = '1';\n            value = 463648286;  // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 746340269;  // (INT_MAX + 1) / 10\n            *buf++ = '6';\n            value = 322384093;  // (INT_MAX + 1) % 10\n            *buf++ = '3';\n            value = 644768186;  // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 188495440;  // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 37699088;   // (INT_MAX + 1) / 10\n            *buf++ = '2';\n            value = 18849544;   // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 1884954;    // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 49544;      // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 4954;       // (INT_MAX + 1) / 10\n            *buf++ = '9';\n            value = 544;        // (INT_MAX + 1) % 10\n            *buf++ = '5';\n            value = 54;         // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 4;          // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value > 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}",
+            "status": "wrong_answer",
+            "note": "FAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"",
+            "tokens": 679,
+            "time_s": 47.848290832014754
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `void itoa(int value, char *buf)` failed with: wrong_answer.\n\nTask: Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\n\nYour code:\n```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            // Handle INT_MIN separately to avoid overflow\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765; // (INT_MAX + 1) / 10\n            *buf++ = '1';\n            value = 463648286;  // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 746340269;  // (INT_MAX + 1) / 10\n            *buf++ = '6';\n            value = 322384093;  // (INT_MAX + 1) % 10\n            *buf++ = '3';\n            value = 644768186;  // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 188495440;  // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 37699088;   // (INT_MAX + 1) / 10\n            *buf++ = '2';\n            value = 18849544;   // (INT_MAX + 1) % 10\n            *buf++ = '8';\n            value = 1884954;    // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 49544;      // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            value = 4954;       // (INT_MAX + 1) / 10\n            *buf++ = '9';\n            value = 544;        // (INT_MAX + 1) % 10\n            *buf++ = '5';\n            value = 54;         // (INT_MAX + 1) / 10\n            *buf++ = '4';\n            value = 4;          // (INT_MAX + 1) % 10\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value > 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```\n\nCompiler/test output:\n```\nFAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}",
+            "status": "wrong_answer",
+            "note": "FAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"",
+            "tokens": 474,
+            "time_s": 36.40159917197889
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `void itoa(int value, char *buf)` failed with: wrong_answer.\n\nTask: Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\n\nYour code:\n```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```\n\nCompiler/test output:\n```\nFAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}",
+            "status": "wrong_answer",
+            "note": "FAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"",
+            "tokens": 474,
+            "time_s": 35.176352108013816
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `void itoa(int value, char *buf)` failed with: wrong_answer.\n\nTask: Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\n\nYour code:\n```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```\n\nCompiler/test output:\n```\nFAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}",
+            "status": "wrong_answer",
+            "note": "FAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"",
+            "tokens": 474,
+            "time_s": 33.44772663799813
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous C solution to `void itoa(int value, char *buf)` failed with: wrong_answer.\n\nTask: Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\n\nYour code:\n```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```\n\nCompiler/test output:\n```\nFAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n#include <stdbool.h>\n\nvoid itoa(int value, char *buf) {\n    bool is_negative = false;\n    if (value < 0) {\n        is_negative = true;\n        if (value == INT_MIN) {\n            *buf++ = '-';\n            value = -(value + 1);\n            *buf++ = '2';\n            value = 1431655765;\n            *buf++ = '1';\n            value = 463648286;\n            *buf++ = '4';\n            value = 746340269;\n            *buf++ = '6';\n            value = 322384093;\n            *buf++ = '3';\n            value = 644768186;\n            *buf++ = '4';\n            value = 188495440;\n            *buf++ = '8';\n            value = 37699088;\n            *buf++ = '2';\n            value = 18849544;\n            *buf++ = '8';\n            value = 1884954;\n            *buf++ = '4';\n            value = 49544;\n            *buf++ = '4';\n            value = 4954;\n            *buf++ = '9';\n            value = 544;\n            *buf++ = '5';\n            value = 54;\n            *buf++ = '4';\n            value = 4;\n            *buf++ = '4';\n            *buf = '\\0';\n            return;\n        }\n        value = -value;\n    }\n\n    char temp[12];\n    int i = 0;\n    do {\n        temp[i++] = '0' + (value % 10);\n        value /= 10;\n    } while (value != 0);\n\n    if (is_negative) {\n        *buf++ = '-';\n    }\n\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n    *buf = '\\0';\n}",
+            "status": "wrong_answer",
+            "note": "FAIL itoa(-2147483648)=\"-214634828449544\" want \"-2147483648\"",
+            "tokens": 474,
+            "time_s": 33.451005180948414
+          }
+        ],
+        "passed_round": 0,
+        "rounds_used": 5,
+        "tokens": 2575,
+        "time_s": 186.3,
+        "first_status": "wrong_answer",
+        "last_status": "wrong_answer"
+      },
+      "stack": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void stack_init(Stack *s); int stack_push(Stack *s, int v); int stack_pop(Stack *s, int *out)`. Fixed-capacity int stack (16). Include this exact definition in your code: typedef struct { int data[16]; int top; } Stack; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\ntypedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = -1;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 15) return -1;\n    s->data[++s->top] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top < 0) return -1;\n    *out = s->data[s->top--];\n    return 0;\n}\n```",
+            "code": "typedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = -1;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 15) return -1;\n    s->data[++s->top] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top < 0) return -1;\n    *out = s->data[s->top--];\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 129,
+            "time_s": 9.456486197013874
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 129,
+        "time_s": 9.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "popcount": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nunsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x) {\n        count += x & 1;\n        x >>= 1;\n    }\n    return count;\n}\n```",
+            "code": "unsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x) {\n        count += x & 1;\n        x >>= 1;\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 47,
+            "time_s": 3.5125322219682857
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 47,
+        "time_s": 3.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rot13": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nvoid rot13(char *s) {\n    for (; *s; ++s) {\n        if ((*s >= 'a' && *s <= 'm') || (*s >= 'A' && *s <= 'M')) {\n            *s += 13;\n        } else if ((*s >= 'n' && *s <= 'z') || (*s >= 'N' && *s <= 'Z')) {\n            *s -= 13;\n        }\n    }\n}\n```",
+            "code": "void rot13(char *s) {\n    for (; *s; ++s) {\n        if ((*s >= 'a' && *s <= 'm') || (*s >= 'A' && *s <= 'M')) {\n            *s += 13;\n        } else if ((*s >= 'n' && *s <= 'z') || (*s >= 'N' && *s <= 'Z')) {\n            *s -= 13;\n        }\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 109,
+            "time_s": 7.848209417017642
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 109,
+        "time_s": 7.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_csv_ints": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int parse_csv_ints(const char *s, int *out, int max)`. Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    while (*s && count < max) {\n        int sign = 1;\n        if (*s == '-') {\n            sign = -1;\n            s++;\n        }\n        int num = 0;\n        while (isdigit((unsigned char)*s)) {\n            num = num * 10 + (*s - '0');\n            s++;\n        }\n        *out++ = sign * num;\n        count++;\n        if (*s == ',') {\n            s++;\n        }\n    }\n    return count;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    while (*s && count < max) {\n        int sign = 1;\n        if (*s == '-') {\n            sign = -1;\n            s++;\n        }\n        int num = 0;\n        while (isdigit((unsigned char)*s)) {\n            num = num * 10 + (*s - '0');\n            s++;\n        }\n        *out++ = sign * num;\n        count++;\n        if (*s == ',') {\n            s++;\n        }\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 148,
+            "time_s": 10.646432843990624
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 148,
+        "time_s": 10.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "bswap32": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `uint32_t bswap32(uint32_t x)`. Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0xFF000000) >> 24) |\n           ((x & 0x00FF0000) >> 8)  |\n           ((x & 0x0000FF00) << 8)  |\n           ((x & 0x000000FF) << 24);\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0xFF000000) >> 24) |\n           ((x & 0x00FF0000) >> 8)  |\n           ((x & 0x0000FF00) << 8)  |\n           ((x & 0x000000FF) << 24);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 111,
+            "time_s": 7.989335514022969
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 111,
+        "time_s": 8.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "trim": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n\nvoid trim(char *s) {\n    if (!s) return;\n\n    char *end = s + strlen(s) - 1;\n    while (end >= s && isspace((unsigned char)*end)) end--;\n    *(end + 1) = '\\0';\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) start++;\n\n    memmove(s, start, end - start + 2);\n}\n```",
+            "code": "#include <ctype.h>\n\nvoid trim(char *s) {\n    if (!s) return;\n\n    char *end = s + strlen(s) - 1;\n    while (end >= s && isspace((unsigned char)*end)) end--;\n    *(end + 1) = '\\0';\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) start++;\n\n    memmove(s, start, end - start + 2);\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018trim\u2019:\nsolution.c:6:21: error: implicit declaration of function \u2018strlen\u2019 [-Wimplicit-function-declaration]\n    6 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:2:1: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\n    1 | #include <ctype.h>\n  +++ |+#include <string.h>\n    2 | \nsolution.c:6:21: warning: incompatible implicit declaration of built-in function \u2018strlen\u2019 [-Wbuiltin-declaration-mismatch]\n    6 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:6:21: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\nsolution.c:13:5: error: implicit declaration of function \u2018memmove\u2019 [-Wimplicit-function-declaration]\n   13 |     memmove(s, start, end - start + 2);\n      |     ^~~~~~~\nsolution.c:13:5: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018memmove\u2019\nsolution.c:13:5: warning: incompatible implicit declaration of built-in function \u2018memmove\u2019 [-Wbuiltin-declaration-mismatch]\nsolution.c:13:5: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018memmove\u2019",
+            "tokens": 103,
+            "time_s": 7.420939804986119
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `void trim(char *s)` failed with: compile_error.\n\nTask: Strips leading and trailing whitespace (space, tab, newline) from s in place.\n\nYour code:\n```c\n#include <ctype.h>\n\nvoid trim(char *s) {\n    if (!s) return;\n\n    char *end = s + strlen(s) - 1;\n    while (end >= s && isspace((unsigned char)*end)) end--;\n    *(end + 1) = '\\0';\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) start++;\n\n    memmove(s, start, end - start + 2);\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018trim\u2019:\nsolution.c:6:21: error: implicit declaration of function \u2018strlen\u2019 [-Wimplicit-function-declaration]\n    6 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:2:1: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\n    1 | #include <ctype.h>\n  +++ |+#include <string.h>\n    2 | \nsolution.c:6:21: warning: incompatible implicit declaration of built-in function \u2018strlen\u2019 [-Wbuiltin-declaration-mismatch]\n    6 |     char *end = s + strlen(s) - 1;\n      |                     ^~~~~~\nsolution.c:6:21: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018strlen\u2019\nsolution.c:13:5: error: implicit declaration of function \u2018memmove\u2019 [-Wimplicit-function-declaration]\n   13 |     memmove(s, start, end - start + 2);\n      |     ^~~~~~~\nsolution.c:13:5: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018memmove\u2019\nsolution.c:13:5: warning: incompatible implicit declaration of built-in function \u2018memmove\u2019 [-Wbuiltin-declaration-mismatch]\nsolution.c:13:5: note: include \u2018<string.h>\u2019 or provide a declaration of \u2018memmove\u2019\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s) {\n    if (!s) return;\n\n    char *end = s + strlen(s) - 1;\n    while (end >= s && isspace((unsigned char)*end)) end--;\n    *(end + 1) = '\\0';\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) start++;\n\n    memmove(s, start, end - start + 2);\n}\n```",
+            "code": "#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s) {\n    if (!s) return;\n\n    char *end = s + strlen(s) - 1;\n    while (end >= s && isspace((unsigned char)*end)) end--;\n    *(end + 1) = '\\0';\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) start++;\n\n    memmove(s, start, end - start + 2);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 108,
+            "time_s": 9.348259778984357
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 211,
+        "time_s": 16.8,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "cmp_desc": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint cmp_desc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x < y) - (y < x);\n}\n```",
+            "code": "int cmp_desc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x < y) - (y < x);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 53,
+            "time_s": 3.9750042160158046
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 53,
+        "time_s": 4.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "ring": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 195,
+            "time_s": 14.049367957981303
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 195,
+        "time_s": 14.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "atoi_strict": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL atoi_strict(\" 12\") should fail",
+            "tokens": 246,
+            "time_s": 17.50028370099608
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int atoi_strict(const char *s, int *out)` failed with: wrong_answer.\n\nTask: Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\n\nYour code:\n```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```\n\nCompiler/test output:\n```\nFAIL atoi_strict(\" 12\") should fail\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    // Check if we consumed any characters (not just whitespace)\n    if (s == start) return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    // Check if we consumed any characters (not just whitespace)\n    if (s == start) return -1;\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL atoi_strict(\" 12\") should fail",
+            "tokens": 278,
+            "time_s": 20.765928859997075
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `int atoi_strict(const char *s, int *out)` failed with: wrong_answer.\n\nTask: Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\n\nYour code:\n```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    while (isspace((unsigned char)*s)) s++;\n    if (*s != '\\0') return -1;\n\n    // Check if we consumed any characters (not just whitespace)\n    if (s == start) return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```\n\nCompiler/test output:\n```\nFAIL atoi_strict(\" 12\") should fail\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL atoi_strict(\" 12\") should fail",
+            "tokens": 241,
+            "time_s": 17.922788044030312
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `int atoi_strict(const char *s, int *out)` failed with: wrong_answer.\n\nTask: Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\n\nYour code:\n```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```\n\nCompiler/test output:\n```\nFAIL atoi_strict(\" 12\") should fail\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL atoi_strict(\" 12\") should fail",
+            "tokens": 241,
+            "time_s": 17.19339354202384
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous C solution to `int atoi_strict(const char *s, int *out)` failed with: wrong_answer.\n\nTask: Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\n\nYour code:\n```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```\n\nCompiler/test output:\n```\nFAIL atoi_strict(\" 12\") should fail\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || out == NULL) return -1;\n\n    // Skip leading whitespace\n    const char *start = s;\n    while (isspace((unsigned char)*s)) s++;\n\n    // Check for empty string\n    if (*s == '\\0') return -1;\n\n    // Handle sign\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit\n    if (!isdigit((unsigned char)*s)) return -1;\n\n    // Parse digits\n    long long value = 0;\n    while (isdigit((unsigned char)*s)) {\n        value = value * 10 + (*s - '0');\n        s++;\n    }\n\n    // Check for trailing non-digit characters\n    if (*s != '\\0') return -1;\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL atoi_strict(\" 12\") should fail",
+            "tokens": 241,
+            "time_s": 16.92384048498934
+          }
+        ],
+        "passed_round": 0,
+        "rounds_used": 5,
+        "tokens": 1247,
+        "time_s": 90.3,
+        "first_status": "wrong_answer",
+        "last_status": "wrong_answer"
+      },
+      "glob_match": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    if (*pat == '\\0') {\n        return *str == '\\0';\n    }\n    if (*pat == '*') {\n        while (*str != '\\0') {\n            if (glob_match(pat + 1, str)) {\n                return 1;\n            }\n            str++;\n        }\n        return glob_match(pat + 1, str);\n    }\n    if (*pat == '?') {\n        return *str != '\\0' && glob_match(pat + 1, str + 1);\n    }\n    return *pat == *str && glob_match(pat + 1, str + 1);\n}\n```",
+            "code": "#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    if (*pat == '\\0') {\n        return *str == '\\0';\n    }\n    if (*pat == '*') {\n        while (*str != '\\0') {\n            if (glob_match(pat + 1, str)) {\n                return 1;\n            }\n            str++;\n        }\n        return glob_match(pat + 1, str);\n    }\n    if (*pat == '?') {\n        return *str != '\\0' && glob_match(pat + 1, str + 1);\n    }\n    return *pat == *str && glob_match(pat + 1, str + 1);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 156,
+            "time_s": 11.243726287037134
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 156,
+        "time_s": 11.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rpn_eval": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n\ndouble rpn_eval(const char *expr) {\n    char *stack = malloc(strlen(expr) * sizeof(double));\n    if (!stack) return NAN;\n    double *top = stack;\n    const char *p = expr;\n    while (*p) {\n        if (isspace(*p)) { p++; continue; }\n        if (isdigit(*p)) {\n            double num = 0;\n            while (isdigit(*p)) {\n                num = num * 10 + (*p - '0');\n                p++;\n            }\n            *top++ = num;\n        } else {\n            double b = *(--top);\n            double a = *(--top);\n            switch (*p++) {\n                case '+': *top++ = a + b; break;\n                case '-': *top++ = a - b; break;\n                case '*': *top++ = a * b; break;\n                case '/': *top++ = a / b; break;\n            }\n        }\n    }\n    double result = *(--top);\n    free(stack);\n    return result;\n}\n```",
+            "code": "#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n\ndouble rpn_eval(const char *expr) {\n    char *stack = malloc(strlen(expr) * sizeof(double));\n    if (!stack) return NAN;\n    double *top = stack;\n    const char *p = expr;\n    while (*p) {\n        if (isspace(*p)) { p++; continue; }\n        if (isdigit(*p)) {\n            double num = 0;\n            while (isdigit(*p)) {\n                num = num * 10 + (*p - '0');\n                p++;\n            }\n            *top++ = num;\n        } else {\n            double b = *(--top);\n            double a = *(--top);\n            switch (*p++) {\n                case '+': *top++ = a + b; break;\n                case '-': *top++ = a - b; break;\n                case '*': *top++ = a * b; break;\n                case '/': *top++ = a / b; break;\n            }\n        }\n    }\n    double result = *(--top);\n    free(stack);\n    return result;\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018rpn_eval\u2019:\nsolution.c:9:19: error: initialization of \u2018double *\u2019 from incompatible pointer type \u2018char *\u2019 [-Wincompatible-pointer-types]\n    9 |     double *top = stack;\n      |                   ^~~~~",
+            "tokens": 251,
+            "time_s": 17.806229381007142
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `double rpn_eval(const char *expr)` failed with: compile_error.\n\nTask: Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\n\nYour code:\n```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n\ndouble rpn_eval(const char *expr) {\n    char *stack = malloc(strlen(expr) * sizeof(double));\n    if (!stack) return NAN;\n    double *top = stack;\n    const char *p = expr;\n    while (*p) {\n        if (isspace(*p)) { p++; continue; }\n        if (isdigit(*p)) {\n            double num = 0;\n            while (isdigit(*p)) {\n                num = num * 10 + (*p - '0');\n                p++;\n            }\n            *top++ = num;\n        } else {\n            double b = *(--top);\n            double a = *(--top);\n            switch (*p++) {\n                case '+': *top++ = a + b; break;\n                case '-': *top++ = a - b; break;\n                case '*': *top++ = a * b; break;\n                case '/': *top++ = a / b; break;\n            }\n        }\n    }\n    double result = *(--top);\n    free(stack);\n    return result;\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018rpn_eval\u2019:\nsolution.c:9:19: error: initialization of \u2018double *\u2019 from incompatible pointer type \u2018char *\u2019 [-Wincompatible-pointer-types]\n    9 |     double *top = stack;\n      |                   ^~~~~\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n\ndouble rpn_eval(const char *expr) {\n    double *stack = malloc(strlen(expr) * sizeof(double));\n    if (!stack) return NAN;\n    double *top = stack;\n    const char *p = expr;\n    while (*p) {\n        if (isspace(*p)) { p++; continue; }\n        if (isdigit(*p)) {\n            double num = 0;\n            while (isdigit(*p)) {\n                num = num * 10 + (*p - '0');\n                p++;\n            }\n            *top++ = num;\n        } else {\n            double b = *(--top);\n            double a = *(--top);\n            switch (*p++) {\n                case '+': *top++ = a + b; break;\n                case '-': *top++ = a - b; break;\n                case '*': *top++ = a * b; break;\n                case '/': *top++ = a / b; break;\n            }\n        }\n    }\n    double result = *(--top);\n    free(stack);\n    return result;\n}\n```",
+            "code": "#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n#include <math.h>\n\ndouble rpn_eval(const char *expr) {\n    double *stack = malloc(strlen(expr) * sizeof(double));\n    if (!stack) return NAN;\n    double *top = stack;\n    const char *p = expr;\n    while (*p) {\n        if (isspace(*p)) { p++; continue; }\n        if (isdigit(*p)) {\n            double num = 0;\n            while (isdigit(*p)) {\n                num = num * 10 + (*p - '0');\n                p++;\n            }\n            *top++ = num;\n        } else {\n            double b = *(--top);\n            double a = *(--top);\n            switch (*p++) {\n                case '+': *top++ = a + b; break;\n                case '-': *top++ = a - b; break;\n                case '*': *top++ = a * b; break;\n                case '/': *top++ = a / b; break;\n            }\n        }\n    }\n    double result = *(--top);\n    free(stack);\n    return result;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 251,
+            "time_s": 19.092680181958713
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 502,
+        "time_s": 36.9,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "csv_field": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <string.h>\n#include <ctype.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (cap == 0) return -1;\n    const char *p = line;\n    int field = 0;\n    int in_quotes = 0;\n    size_t out_pos = 0;\n\n    while (*p && field <= idx) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                const char *next = p + 1;\n                if (*next == '\"') {\n                    if (out_pos < cap - 1) out[out_pos++] = '\"';\n                    p = next + 1;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                }\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        } else {\n            if (*p == '\"') {\n                in_quotes = 1;\n                p++;\n            } else if (*p == ',') {\n                field++;\n                p++;\n                if (field > idx) break;\n                out_pos = 0;\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        }\n    }\n\n    if (field != idx) return -1;\n    if (out_pos >= cap) out_pos = cap - 1;\n    out[out_pos] = '\\0';\n    return (int)out_pos;\n}\n```",
+            "code": "#include <string.h>\n#include <ctype.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (cap == 0) return -1;\n    const char *p = line;\n    int field = 0;\n    int in_quotes = 0;\n    size_t out_pos = 0;\n\n    while (*p && field <= idx) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                const char *next = p + 1;\n                if (*next == '\"') {\n                    if (out_pos < cap - 1) out[out_pos++] = '\"';\n                    p = next + 1;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                }\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        } else {\n            if (*p == '\"') {\n                in_quotes = 1;\n                p++;\n            } else if (*p == ',') {\n                field++;\n                p++;\n                if (field > idx) break;\n                out_pos = 0;\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        }\n    }\n\n    if (field != idx) return -1;\n    if (out_pos >= cap) out_pos = cap - 1;\n    out[out_pos] = '\\0';\n    return (int)out_pos;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"a,b,c\", 0) = \"a\" (-1), want \"a\" (1)",
+            "tokens": 332,
+            "time_s": 23.662622572970577
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <string.h>\n#include <ctype.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (cap == 0) return -1;\n    const char *p = line;\n    int field = 0;\n    int in_quotes = 0;\n    size_t out_pos = 0;\n\n    while (*p && field <= idx) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                const char *next = p + 1;\n                if (*next == '\"') {\n                    if (out_pos < cap - 1) out[out_pos++] = '\"';\n                    p = next + 1;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                }\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        } else {\n            if (*p == '\"') {\n                in_quotes = 1;\n                p++;\n            } else if (*p == ',') {\n                field++;\n                p++;\n                if (field > idx) break;\n                out_pos = 0;\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        }\n    }\n\n    if (field != idx) return -1;\n    if (out_pos >= cap) out_pos = cap - 1;\n    out[out_pos] = '\\0';\n    return (int)out_pos;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"a,b,c\", 0) = \"a\" (-1), want \"a\" (1)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <string.h>\n#include <ctype.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (cap == 0) return -1;\n    const char *p = line;\n    int field = 0;\n    int in_quotes = 0;\n    size_t out_pos = 0;\n\n    while (*p) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                const char *next = p + 1;\n                if (*next == '\"') {\n                    if (out_pos < cap - 1) out[out_pos++] = '\"';\n                    p = next + 1;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                }\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        } else {\n            if (*p == '\"') {\n                in_quotes = 1;\n                p++;\n            } else if (*p == ',') {\n                if (field == idx) break;\n                field++;\n                p++;\n                out_pos = 0;\n            } else {\n                if (field == idx) {\n                    if (out_pos < cap - 1) out[out_pos++] = *p;\n                }\n                p++;\n            }\n        }\n    }\n\n    if (field != idx) return -1;\n    if (out_pos >= cap) out_pos = cap - 1;\n    out[out_pos] = '\\0';\n    return (int)out_pos;\n}\n```",
+            "code": "#include <string.h>\n#include <ctype.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (cap == 0) return -1;\n    const char *p = line;\n    int field = 0;\n    int in_quotes = 0;\n    size_t out_pos = 0;\n\n    while (*p) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                const char *next = p + 1;\n                if (*next == '\"') {\n                    if (out_pos < cap - 1) out[out_pos++] = '\"';\n                    p = next + 1;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                }\n            } else {\n                if (out_pos < cap - 1) out[out_pos++] = *p;\n                p++;\n            }\n        } else {\n            if (*p == '\"') {\n                in_quotes = 1;\n                p++;\n            } else if (*p == ',') {\n                if (field == idx) break;\n                field++;\n                p++;\n                out_pos = 0;\n            } else {\n                if (field == idx) {\n                    if (out_pos < cap - 1) out[out_pos++] = *p;\n                }\n                p++;\n            }\n        }\n    }\n\n    if (field != idx) return -1;\n    if (out_pos >= cap) out_pos = cap - 1;\n    out[out_pos] = '\\0';\n    return (int)out_pos;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 338,
+            "time_s": 25.48616980400402
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 670,
+        "time_s": 49.1,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-amd-bench.lOGbqaij/runtime/llama-b12900/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-top13-complete.9aU2Pi7K/models/devstral/Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+        "--alias",
+        "devstral-24b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18085",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false,\"reasoning_effort\":\"none\"}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "source_revision": "2763914b4128a4375735d8b0cf2352e2eea30f61",
+      "model_manifest": {
+        "target": "devstral",
+        "repo": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+        "revision": "6e458b8add42681bfd023de5eab93637694aaf82",
+        "files": [
+          {
+            "name": "Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+            "size": 14334446752,
+            "sha256": "d14ba9edee1bb4c4996a726deb81e49ae81800a3216f0774634238c380aee496"
+          }
+        ],
+        "path": "/home/maik/tmp/m5-top13-complete.9aU2Pi7K/models/devstral/Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+        "gpu_layers": 99,
+        "operations": true
+      },
+      "finished_at": 1796258547.5055048,
+      "note": "Full GPU offload; ordinary host buffers."
+    }
+  }
+]

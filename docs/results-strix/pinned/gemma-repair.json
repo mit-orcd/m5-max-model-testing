@@ -1,0 +1,524 @@
+[
+  {
+    "target": "gemma",
+    "model": "gemma-4-26b",
+    "lang": "c",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-43-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b12900-441d04598",
+        "model_path": "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gemma/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "83b040a055e4"
+      }
+    },
+    "tasks": 19,
+    "one_shot": 16,
+    "repaired": 2,
+    "never": 1,
+    "repair_rate": 0.667,
+    "median_rounds_repaired": 2.0,
+    "total_tokens": 6654,
+    "waste_tokens": 3766,
+    "total_time_s": 153.1,
+    "per_task": {
+      "reverse_string": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void reverse_string(char *s)`. Reverses s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (s == NULL) {\n        return;\n    }\n\n    size_t len = strlen(s);\n    if (len <= 1) {\n        return;\n    }\n\n    char *start = s;\n    char *end = s + len - 1;\n\n    while (start < end) {\n        char temp = *start;\n        *start = *end;\n        *end = temp;\n        start++;\n        end--;\n    }\n}\n```",
+            "code": "#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (s == NULL) {\n        return;\n    }\n\n    size_t len = strlen(s);\n    if (len <= 1) {\n        return;\n    }\n\n    char *start = s;\n    char *end = s + len - 1;\n\n    while (start < end) {\n        char temp = *start;\n        *start = *end;\n        *end = temp;\n        start++;\n        end--;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 134,
+            "time_s": 2.980241917015519
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 134,
+        "time_s": 3.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_prime": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int is_prime(int n)`. Returns 1 if n is prime, 0 otherwise. n <= 1 is not prime.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdbool.h>\n#include <math.h>\n\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) {\n            return 0;\n        }\n    }\n\n    return 1;\n}\n```",
+            "code": "#include <stdbool.h>\n#include <math.h>\n\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) {\n            return 0;\n        }\n    }\n\n    return 1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 149,
+            "time_s": 3.294960294966586
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 149,
+        "time_s": 3.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "fizzbuzz": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `const char *fizzbuzz(int n)`. Returns \"FizzBuzz\" if n divisible by 15, \"Fizz\" by 3, \"Buzz\" by 5, else the decimal string of n. A static buffer is fine.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdio.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[32];\n    if (n % 15 == 0) {\n        return \"FizzBuzz\";\n    } else if (n % 3 == 0) {\n        return \"Fizz\";\n    } else if (n % 5 == 0) {\n        return \"Buzz\";\n    } else {\n        snprintf(buffer, sizeof(buffer), \"%d\", n);\n        return buffer;\n    }\n}\n```",
+            "code": "#include <stdio.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[32];\n    if (n % 15 == 0) {\n        return \"FizzBuzz\";\n    } else if (n % 3 == 0) {\n        return \"Fizz\";\n    } else if (n % 5 == 0) {\n        return \"Buzz\";\n    } else {\n        snprintf(buffer, sizeof(buffer), \"%d\", n);\n        return buffer;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 128,
+            "time_s": 2.9150187160121277
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 128,
+        "time_s": 2.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "binary_search": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int binary_search(const int *a, int n, int key)`. a is sorted ascending, n elements. Returns the index of key, or -1 if absent.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint binary_search(const int *a, int n, int key) {\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "int binary_search(const int *a, int n, int key) {\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 134,
+            "time_s": 3.027251855994109
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 134,
+        "time_s": 3.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "count_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) {\n        return 0;\n    }\n\n    int count = 0;\n    bool in_word = false;\n\n    while (*s != '\\0') {\n        if (isspace((unsigned char)*s)) {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) {\n        return 0;\n    }\n\n    int count = 0;\n    bool in_word = false;\n\n    while (*s != '\\0') {\n        if (isspace((unsigned char)*s)) {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018count_words\u2019:\nsolution.c:5:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    5 |     if (s == NULL) {\n      |              ^~~~\nsolution.c:3:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n    2 | #include <stdbool.h>\n  +++ |+#include <stddef.h>\n    3 | \nsolution.c:5:14: note: each undeclared identifier is reported only once for each function it appears in\n    5 |     if (s == NULL) {\n      |              ^~~~",
+            "tokens": 141,
+            "time_s": 3.1573043090174906
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int count_words(const char *s)` failed with: compile_error.\n\nTask: Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\n\nYour code:\n```c\n#include <ctype.h>\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    if (s == NULL) {\n        return 0;\n    }\n\n    int count = 0;\n    bool in_word = false;\n\n    while (*s != '\\0') {\n        if (isspace((unsigned char)*s)) {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018count_words\u2019:\nsolution.c:5:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    5 |     if (s == NULL) {\n      |              ^~~~\nsolution.c:3:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n    2 | #include <stdbool.h>\n  +++ |+#include <stddef.h>\n    3 | \nsolution.c:5:14: note: each undeclared identifier is reported only once for each function it appears in\n    5 |     if (s == NULL) {\n      |              ^~~~\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <stdbool.h>\n#include <stddef.h>\n\nint count_words(const char *s) {\n    if (s == NULL) {\n        return 0;\n    }\n\n    int count = 0;\n    bool in_word = false;\n\n    while (*s != '\\0') {\n        if (isspace((unsigned char)*s)) {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}\n```",
+            "code": "#include <ctype.h>\n#include <stdbool.h>\n#include <stddef.h>\n\nint count_words(const char *s) {\n    if (s == NULL) {\n        return 0;\n    }\n\n    int count = 0;\n    bool in_word = false;\n\n    while (*s != '\\0') {\n        if (isspace((unsigned char)*s)) {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 150,
+            "time_s": 3.8066066059982404
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 291,
+        "time_s": 7.0,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "max_subarray": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int max_subarray(const int *a, int n)`. Returns the maximum sum of any non-empty contiguous subarray (Kadane). n >= 1.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint max_subarray(const int *a, int n) {\n    int max_so_far = a[0];\n    int current_max = a[0];\n\n    for (int i = 1; i < n; i++) {\n        if (a[i] > current_max + a[i]) {\n            current_max = a[i];\n        } else {\n            current_max = current_max + a[i];\n        }\n\n        if (current_max > max_so_far) {\n            max_so_far = current_max;\n        }\n    }\n\n    return max_so_far;\n}\n```",
+            "code": "int max_subarray(const int *a, int n) {\n    int max_so_far = a[0];\n    int current_max = a[0];\n\n    for (int i = 1; i < n; i++) {\n        if (a[i] > current_max + a[i]) {\n            current_max = a[i];\n        } else {\n            current_max = current_max + a[i];\n        }\n\n        if (current_max > max_so_far) {\n            max_so_far = current_max;\n        }\n    }\n\n    return max_so_far;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 155,
+            "time_s": 3.4596651940373704
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 155,
+        "time_s": 3.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "itoa": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n\nvoid itoa(int value, char *buf) {\n    if (value == 0) {\n        *buf++ = '0';\n        *buf = '\\0';\n        return;\n    }\n\n    int neg = 0;\n    unsigned int uval;\n\n    if (value < 0) {\n        neg = 1;\n        // Use unsigned to handle INT_MIN safely\n        uval = (unsigned int)-(long long)value;\n    } else {\n        uval = (unsigned int)value;\n    }\n\n    // Temporary buffer to store digits in reverse order\n    char temp[12]; \n    int i = 0;\n\n    while (uval > 0) {\n        temp[i++] = (char)((uval % 10) + '0');\n        uval /= 10;\n    }\n\n    if (neg) {\n        *buf++ = '-';\n    }\n\n    // Copy digits to buf in correct order\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n\nvoid itoa(int value, char *buf) {\n    if (value == 0) {\n        *buf++ = '0';\n        *buf = '\\0';\n        return;\n    }\n\n    int neg = 0;\n    unsigned int uval;\n\n    if (value < 0) {\n        neg = 1;\n        // Use unsigned to handle INT_MIN safely\n        uval = (unsigned int)-(long long)value;\n    } else {\n        uval = (unsigned int)value;\n    }\n\n    // Temporary buffer to store digits in reverse order\n    char temp[12]; \n    int i = 0;\n\n    while (uval > 0) {\n        temp[i++] = (char)((uval % 10) + '0');\n        uval /= 10;\n    }\n\n    if (neg) {\n        *buf++ = '-';\n    }\n\n    // Copy digits to buf in correct order\n    while (i > 0) {\n        *buf++ = temp[--i];\n    }\n\n    *buf = '\\0';\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 270,
+            "time_s": 5.93655897496501
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 270,
+        "time_s": 5.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "stack": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void stack_init(Stack *s); int stack_push(Stack *s, int v); int stack_pop(Stack *s, int *out)`. Fixed-capacity int stack (16). Include this exact definition in your code: typedef struct { int data[16]; int top; } Stack; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\ntypedef struct {\n    int data[16];\n    int top;\n} Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = -1;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 15) {\n        return -1;\n    }\n    s->data[++(s->top)] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top < 0) {\n        return -1;\n    }\n    *out = s->data[(s->top)--];\n    return 0;\n}\n```",
+            "code": "typedef struct {\n    int data[16];\n    int top;\n} Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = -1;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 15) {\n        return -1;\n    }\n    s->data[++(s->top)] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top < 0) {\n        return -1;\n    }\n    *out = s->data[(s->top)--];\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 164,
+            "time_s": 3.745157208002638
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 164,
+        "time_s": 3.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "popcount": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n\nunsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x > 0) {\n        x &= (x - 1);\n        count++;\n    }\n    return count;\n}\n```",
+            "code": "#include <limits.h>\n\nunsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x > 0) {\n        x &= (x - 1);\n        count++;\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 64,
+            "time_s": 1.5162895409739576
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 64,
+        "time_s": 1.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rot13": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nvoid rot13(char *s) {\n    if (s == NULL) {\n        return;\n    }\n    for (char *p = s; *p != '\\0'; p++) {\n        if (*p >= 'a' && *p <= 'z') {\n            *p = (*p - 'a' + 13) % 26 + 'a';\n        } else if (*p >= 'A' && *p <= 'Z') {\n            *p = (*p - 'A' + 13) % 26 + 'A';\n        }\n    }\n}\n```",
+            "code": "#include <stddef.h>\n\nvoid rot13(char *s) {\n    if (s == NULL) {\n        return;\n    }\n    for (char *p = s; *p != '\\0'; p++) {\n        if (*p >= 'a' && *p <= 'z') {\n            *p = (*p - 'a' + 13) % 26 + 'a';\n        } else if (*p >= 'A' && *p <= 'Z') {\n            *p = (*p - 'A' + 13) % 26 + 'A';\n        }\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 152,
+            "time_s": 3.4067968619638123
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 152,
+        "time_s": 3.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_csv_ints": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int parse_csv_ints(const char *s, int *out, int max)`. Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    const char *p = s;\n\n    while (*p != '\\0' && count < max) {\n        // Skip leading commas if any (though input is well-formed)\n        while (*p == ',') p++;\n        if (*p == '\\0') break;\n\n        // strtol handles optional leading minus and digits\n        char *endptr;\n        out[count++] = (int)strtol(p, &endptr, 10);\n\n        // Move pointer to the end of the parsed number\n        p = endptr;\n\n        // If we stopped at a comma, skip it for the next iteration\n        if (*p == ',') {\n            p++;\n        }\n    }\n\n    return count;\n}\n```",
+            "code": "#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    const char *p = s;\n\n    while (*p != '\\0' && count < max) {\n        // Skip leading commas if any (though input is well-formed)\n        while (*p == ',') p++;\n        if (*p == '\\0') break;\n\n        // strtol handles optional leading minus and digits\n        char *endptr;\n        out[count++] = (int)strtol(p, &endptr, 10);\n\n        // Move pointer to the end of the parsed number\n        p = endptr;\n\n        // If we stopped at a comma, skip it for the next iteration\n        if (*p == ',') {\n            p++;\n        }\n    }\n\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 205,
+            "time_s": 4.554567636048887
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 205,
+        "time_s": 4.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "bswap32": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `uint32_t bswap32(uint32_t x)`. Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0xFF000000u) >> 24) |\n           ((x & 0x00FF0000u) >> 8)  |\n           ((x & 0x0000FF00u) << 8)  |\n           ((x & 0x000000FFu) << 24);\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0xFF000000u) >> 24) |\n           ((x & 0x00FF0000u) >> 8)  |\n           ((x & 0x0000FF00u) << 8)  |\n           ((x & 0x000000FFu) << 24);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 125,
+            "time_s": 2.818189519981388
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 125,
+        "time_s": 2.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "trim": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s) {\n    if (s == NULL || *s == '\\0') {\n        return;\n    }\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) {\n        start++;\n    }\n\n    if (*start == '\\0') {\n        *s = '\\0';\n        return;\n    }\n\n    char *end = start + strlen(start) - 1;\n    while (end > start && isspace((unsigned char)*end)) {\n        end--;\n    }\n    *(end + 1) = '\\0';\n\n    // Shift the trimmed string to the beginning of the original buffer\n    memmove(s, start, (end - start) + 2);\n}\n```",
+            "code": "#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s) {\n    if (s == NULL || *s == '\\0') {\n        return;\n    }\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) {\n        start++;\n    }\n\n    if (*start == '\\0') {\n        *s = '\\0';\n        return;\n    }\n\n    char *end = start + strlen(start) - 1;\n    while (end > start && isspace((unsigned char)*end)) {\n        end--;\n    }\n    *(end + 1) = '\\0';\n\n    // Shift the trimmed string to the beginning of the original buffer\n    memmove(s, start, (end - start) + 2);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 193,
+            "time_s": 4.24043507501483
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 193,
+        "time_s": 4.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "cmp_desc": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint cmp_desc(const void *a, const void *b) {\n    int val_a = *(const int *)a;\n    int val_b = *(const int *)b;\n\n    if (val_a > val_b) {\n        return 1;\n    } else if (val_a < val_b) {\n        return -1;\n    } else {\n        return 0;\n    }\n}\n```",
+            "code": "int cmp_desc(const void *a, const void *b) {\n    int val_a = *(const int *)a;\n    int val_b = *(const int *)b;\n\n    if (val_a > val_b) {\n        return 1;\n    } else if (val_a < val_b) {\n        return -1;\n    } else {\n        return 0;\n    }\n}",
+            "status": "wrong_answer",
+            "note": "FAIL sorted[0]=-2147483648 want 2147483647",
+            "tokens": 104,
+            "time_s": 2.3672973630018532
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int cmp_desc(const void *a, const void *b)` failed with: wrong_answer.\n\nTask: qsort comparator ordering int values descending. Must be safe against overflow.\n\nYour code:\n```c\nint cmp_desc(const void *a, const void *b) {\n    int val_a = *(const int *)a;\n    int val_b = *(const int *)b;\n\n    if (val_a > val_b) {\n        return 1;\n    } else if (val_a < val_b) {\n        return -1;\n    } else {\n        return 0;\n    }\n}\n```\n\nCompiler/test output:\n```\nFAIL sorted[0]=-2147483648 want 2147483647\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint cmp_desc(const void *a, const void *b) {\n    int val_a = *(const int *)a;\n    int val_b = *(const int *)b;\n\n    if (val_a < val_b) {\n        return 1;\n    } else if (val_a > val_b) {\n        return -1;\n    } else {\n        return 0;\n    }\n}\n```",
+            "code": "int cmp_desc(const void *a, const void *b) {\n    int val_a = *(const int *)a;\n    int val_b = *(const int *)b;\n\n    if (val_a < val_b) {\n        return 1;\n    } else if (val_a > val_b) {\n        return -1;\n    } else {\n        return 0;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 104,
+            "time_s": 2.5533600469934754
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 208,
+        "time_s": 4.9,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      },
+      "ring": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 229,
+            "time_s": 5.08137358201202
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 229,
+        "time_s": 5.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "atoi_strict": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit after the sign\n    if (*s == '\\0') {\n        return -1;\n    }\n\n    long long val = 0;\n    while (*s >= '0' && *s <= '9') {\n        val = val * 10 + (*s - '0');\n        s++;\n    }\n\n    // If we didn't consume all characters, there was junk or trailing chars\n    if (*s != '\\0') {\n        return -1;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    if (*s == '-') {\n        sign = -1;\n        s++;\n    } else if (*s == '+') {\n        s++;\n    }\n\n    // Check if there's at least one digit after the sign\n    if (*s == '\\0') {\n        return -1;\n    }\n\n    long long val = 0;\n    while (*s >= '0' && *s <= '9') {\n        val = val * 10 + (*s - '0');\n        s++;\n    }\n\n    // If we didn't consume all characters, there was junk or trailing chars\n    if (*s != '\\0') {\n        return -1;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 239,
+            "time_s": 5.277894550992642
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 239,
+        "time_s": 5.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "glob_match": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p = pat;\n    const char *s = str;\n    const char *star_p = NULL;\n    const char *star_s = NULL;\n\n    while (*s) {\n        if (*p == '?' || *p == *s) {\n            p++;\n            s++;\n        } else if (*p == '*') {\n            star_p = p++;\n            star_s = s;\n        } else if (star_p) {\n            p = star_p + 1;\n            s = ++star_s;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*p == '*') {\n        p++;\n    }\n\n    return *p == '\\0';\n}\n```",
+            "code": "#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p = pat;\n    const char *s = str;\n    const char *star_p = NULL;\n    const char *star_s = NULL;\n\n    while (*s) {\n        if (*p == '?' || *p == *s) {\n            p++;\n            s++;\n        } else if (*p == '*') {\n            star_p = p++;\n            star_s = s;\n        } else if (star_p) {\n            p = star_p + 1;\n            s = ++star_s;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*p == '*') {\n        p++;\n    }\n\n    return *p == '\\0';\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 202,
+            "time_s": 4.498779791989364
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 202,
+        "time_s": 4.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rpn_eval": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdio.h>\n#include <stdlib.h>\n#include <ctype.h>\n#include <string.h>\n\ndouble rpn_eval(const char *expr) {\n    double *stack = NULL;\n    int top = -1;\n    int capacity = 10;\n    stack = malloc(sizeof(double) * capacity);\n\n    const char *p = expr;\n    while (*p) {\n        while (*p && isspace((unsigned char)*p)) p++;\n        if (!*p) break;\n\n        if (isdigit((unsigned char)*p)) {\n            char *endptr;\n            double val = strtod(p, &endptr);\n            p = endptr;\n            \n            if (top + 1 >= capacity) {\n                capacity *= 2;\n                stack = realloc(stack, sizeof(double) * capacity);\n            }\n            stack[++top] = val;\n        } else {\n            double b = stack[top--];\n            double a = stack[top--];\n            switch (*p) {\n                case '+': stack[++top] = a + b; break;\n                case '-': stack[++top] = a - b; break;\n                case '*': stack[++top] = a * b; break;\n                case '/': stack[++top] = a / b; break;\n            }\n            p++;\n        }\n    }\n\n    double result = stack[0];\n    free(stack);\n    return result;\n}\n```",
+            "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <ctype.h>\n#include <string.h>\n\ndouble rpn_eval(const char *expr) {\n    double *stack = NULL;\n    int top = -1;\n    int capacity = 10;\n    stack = malloc(sizeof(double) * capacity);\n\n    const char *p = expr;\n    while (*p) {\n        while (*p && isspace((unsigned char)*p)) p++;\n        if (!*p) break;\n\n        if (isdigit((unsigned char)*p)) {\n            char *endptr;\n            double val = strtod(p, &endptr);\n            p = endptr;\n            \n            if (top + 1 >= capacity) {\n                capacity *= 2;\n                stack = realloc(stack, sizeof(double) * capacity);\n            }\n            stack[++top] = val;\n        } else {\n            double b = stack[top--];\n            double a = stack[top--];\n            switch (*p) {\n                case '+': stack[++top] = a + b; break;\n                case '-': stack[++top] = a - b; break;\n                case '*': stack[++top] = a * b; break;\n                case '/': stack[++top] = a / b; break;\n            }\n            p++;\n        }\n    }\n\n    double result = stack[0];\n    free(stack);\n    return result;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 345,
+            "time_s": 7.561089904978871
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 345,
+        "time_s": 7.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_field": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_idx = 0;\n    const char *p = line;\n\n    while (true) {\n        bool in_quotes = false;\n        const char *field_start = p;\n        size_t unescaped_len = 0;\n        bool field_found = false;\n\n        // Check if we are at the start of a field\n        // A field starts at p if p is start of line or follows a comma\n        \n        // We need to parse the current field to determine its boundaries\n        // and whether it is quoted.\n        \n        // Logic: A field is either:\n        // 1. Quoted: starts with \", ends with \" (handling \"\")\n        // 2. Unquoted: ends with , or \\0\n        \n        if (*p == '\"') {\n            in_quotes = true;\n            p++; // skip opening quote\n            field_found = true;\n            while (true) {\n                if (*p == '\\0') break; // Malformed\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) out[unescaped_len++] = '\"';\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                    p++;\n                }\n            }\n            // After quoted field, must be comma or end of string\n            if (*p == ',') p++;\n            else if (*p != '\\0') {\n                // Malformed: content after closing quote before comma\n                // RFC 4180 says fields are either quoted or not. \n                // We'll treat this as a parsing error or skip.\n            }\n        } else {\n            field_found = true;\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                p++;\n                unescaped_len++; // This is a bug in logic, let's fix below\n            }\n            // Re-calculating unescaped_len correctly for unquoted\n            // Actually, let's rewrite the loop for clarity.\n        }\n        // ... (See corrected implementation below)\n    }\n}\n```\n\nWait, the logic above is messy. Here is the clean, correct implementation:\n\n```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (!line || !out || cap == 0) return -1;\n\n    int target_idx = idx;\n    int current_idx = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool field_processed = false;\n\n        if (current_idx == target_idx) {\n            if (*p == '\"') {\n                p++; // skip opening quote\n                while (*p != '\\0') {\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            if (unescaped_len < cap - 1) out[unescaped_len++] = '\"';\n                            p += 2;\n                        } else {\n                            p++; // skip closing quote\n                            break;\n                        }\n                    } else {\n                        if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                        p++;\n                    }\n                }\n                // After quoted field, skip to next comma\n                while (*p != '\\0' && *p != ',') p++;\n                if (*p == ',') p++;\n            } else {\n                while (*p != '\\0' && *p != ',') {\n                    if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                    p++;\n",
+            "code": "#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_idx = 0;\n    const char *p = line;\n\n    while (true) {\n        bool in_quotes = false;\n        const char *field_start = p;\n        size_t unescaped_len = 0;\n        bool field_found = false;\n\n        // Check if we are at the start of a field\n        // A field starts at p if p is start of line or follows a comma\n        \n        // We need to parse the current field to determine its boundaries\n        // and whether it is quoted.\n        \n        // Logic: A field is either:\n        // 1. Quoted: starts with \", ends with \" (handling \"\")\n        // 2. Unquoted: ends with , or \\0\n        \n        if (*p == '\"') {\n            in_quotes = true;\n            p++; // skip opening quote\n            field_found = true;\n            while (true) {\n                if (*p == '\\0') break; // Malformed\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) out[unescaped_len++] = '\"';\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                    p++;\n                }\n            }\n            // After quoted field, must be comma or end of string\n            if (*p == ',') p++;\n            else if (*p != '\\0') {\n                // Malformed: content after closing quote before comma\n                // RFC 4180 says fields are either quoted or not. \n                // We'll treat this as a parsing error or skip.\n            }\n        } else {\n            field_found = true;\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                p++;\n                unescaped_len++; // This is a bug in logic, let's fix below\n            }\n            // Re-calculating unescaped_len correctly for unquoted\n            // Actually, let's rewrite the loop for clarity.\n        }\n        // ... (See corrected implementation below)\n    }\n}",
+            "status": "timeout",
+            "note": "",
+            "tokens": 1024,
+            "time_s": 22.90099705400644
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: timeout.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_idx = 0;\n    const char *p = line;\n\n    while (true) {\n        bool in_quotes = false;\n        const char *field_start = p;\n        size_t unescaped_len = 0;\n        bool field_found = false;\n\n        // Check if we are at the start of a field\n        // A field starts at p if p is start of line or follows a comma\n        \n        // We need to parse the current field to determine its boundaries\n        // and whether it is quoted.\n        \n        // Logic: A field is either:\n        // 1. Quoted: starts with \", ends with \" (handling \"\")\n        // 2. Unquoted: ends with , or \\0\n        \n        if (*p == '\"') {\n            in_quotes = true;\n            p++; // skip opening quote\n            field_found = true;\n            while (true) {\n                if (*p == '\\0') break; // Malformed\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) out[unescaped_len++] = '\"';\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                    p++;\n                }\n            }\n            // After quoted field, must be comma or end of string\n            if (*p == ',') p++;\n            else if (*p != '\\0') {\n                // Malformed: content after closing quote before comma\n                // RFC 4180 says fields are either quoted or not. \n                // We'll treat this as a parsing error or skip.\n            }\n        } else {\n            field_found = true;\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) out[unescaped_len++] = *p;\n                p++;\n                unescaped_len++; // This is a bug in logic, let's fix below\n            }\n            // Re-calculating unescaped_len correctly for unquoted\n            // Actually, let's rewrite the loop for clarity.\n        }\n        // ... (See corrected implementation below)\n    }\n}\n```\n\nCompiler/test output:\n```\nno diagnostics\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // After quoted field, skip to the next comma or end of line\n            // RFC 4180: if quoted, the next char should be comma or CRLF\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            if (cap > 0) out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // After quoted field, skip to the next comma or end of line\n            // RFC 4180: if quoted, the next char should be comma or CRLF\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            if (cap > 0) out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)",
+            "tokens": 526,
+            "time_s": 12.716005933005363
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // After quoted field, skip to the next comma or end of line\n            // RFC 4180: if quoted, the next char should be comma or CRLF\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            if (cap > 0) out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Check if we can move to the next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If the line ends with a comma, we must process the empty field following it\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached and we haven't found the idx\n            break;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Check if we can move to the next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If the line ends with a comma, we must process the empty field following it\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached and we haven't found the idx\n            break;\n        }\n    }\n\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)",
+            "tokens": 582,
+            "time_s": 14.08385112596443
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Check if we can move to the next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If the line ends with a comma, we must process the empty field following it\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached and we haven't found the idx\n            break;\n        }\n    }\n\n    return -1;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If line ends with comma, the next field is empty\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    if (cap > 0) out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If line ends with comma, the next field is empty\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    if (cap > 0) out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)",
+            "tokens": 571,
+            "time_s": 13.72454295301577
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If line ends with comma, the next field is empty\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    if (cap > 0) out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If line ends with comma, the next field is empty\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n#include <stdbool.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (line == NULL || out == NULL || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (true) {\n        size_t unescaped_len = 0;\n        bool is_quoted = false;\n\n        if (*p == '\"') {\n            is_quoted = true;\n            p++; // Skip opening quote\n            while (*p != '\\0') {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        // Escaped quote\n                        if (unescaped_len < cap - 1) {\n                            out[unescaped_len++] = '\"';\n                        }\n                        p += 2;\n                    } else {\n                        // End of quoted field\n                        p++;\n                        break;\n                    }\n                } else {\n                    if (unescaped_len < cap - 1) {\n                        out[unescaped_len++] = *p;\n                    }\n                    p++;\n                }\n            }\n            // Skip any trailing characters after the closing quote until comma or end\n            while (*p != '\\0' && *p != ',') {\n                p++;\n            }\n        } else {\n            // Unquoted field\n            while (*p != '\\0' && *p != ',') {\n                if (unescaped_len < cap - 1) {\n                    out[unescaped_len++] = *p;\n                }\n                p++;\n            }\n        }\n\n        if (current_field == idx) {\n            out[unescaped_len] = '\\0';\n            return (int)unescaped_len;\n        }\n\n        // Move to next field\n        if (*p == ',') {\n            p++;\n            current_field++;\n            // If line ends with comma, the next field is empty\n            if (*p == '\\0') {\n                if (current_field == idx) {\n                    out[0] = '\\0';\n                    return 0;\n                } else {\n                    return -1;\n                }\n            }\n        } else {\n            // End of line reached\n            break;\n        }\n    }\n\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"one,two\", 5) = \"two\" (-1), want \"\" (-1)",
+            "tokens": 564,
+            "time_s": 13.450866547005717
+          }
+        ],
+        "passed_round": 0,
+        "rounds_used": 5,
+        "tokens": 3267,
+        "time_s": 76.9,
+        "first_status": "timeout",
+        "last_status": "wrong_answer"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-amd-bench.lOGbqaij/runtime/llama-b12900/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gemma/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "--alias",
+        "gemma-4-26b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18085",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false,\"reasoning_effort\":\"none\"}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "source_revision": "2763914b4128a4375735d8b0cf2352e2eea30f61",
+      "model_manifest": {
+        "target": "gemma",
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+        "files": [
+          {
+            "name": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+            "size": 16947541728,
+            "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+          }
+        ],
+        "path": "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gemma/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "gpu_layers": 99,
+        "operations": false
+      },
+      "finished_at": 1796245868.2121046,
+      "note": "Full GPU offload; ordinary host buffers."
+    }
+  }
+]

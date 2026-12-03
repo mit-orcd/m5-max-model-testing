@@ -625,6 +625,13 @@ def analysis_runs(results: Path, suite: str) -> dict:
     return runs
 
 
+def escape_evidence(text: str) -> str:
+    """Preserve evidence whitespace without trailing whitespace in HTML source."""
+    return re.sub(r"[ \t]+(?=\n|$)",
+                  lambda match: "".join("&#32;" if ch == " " else "&#9;" for ch in match[0]),
+                  html.escape(text))
+
+
 def framing_runs(results: Path) -> dict:
     return analysis_runs(results, "framing")
 
@@ -846,7 +853,7 @@ def suite_sections(t: str, data: dict, label: str, lang: str, ext: str) -> str:
             name = f"{t}-{task}-t{trial}.{ext}"
             f = next((d / name for d in (RESULTS / "pinned" / "failures", RESULTS / "failures")
                       if (d / name).exists()), RESULTS / "failures" / name)
-            code = html.escape(f.read_text()) if f.exists() else "(no code extracted)"
+            code = escape_evidence(f.read_text()) if f.exists() else "(no code extracted)"
             temp = "temp 0" if data.get("all_temp0") or trial == 0 else "temp 0.7"
             samples.append(
                 f"<div class='sample'><div class='meta'>trial {trial} ({temp}) — "
@@ -1688,7 +1695,7 @@ def main() -> None:
                         blocks.append(f"<h3>Round {rnd['round']} — {html.escape(rnd['status'])}</h3>")
                         for field in ("prompt", "response", "code", "note", "error"):
                             if field in rnd:
-                                blocks.append(f"<h4>{field}</h4><pre>{html.escape(str(rnd[field]))}</pre>")
+                                blocks.append(f"<h4>{field}</h4><pre>{escape_evidence(str(rnd[field]))}</pre>")
                     blocks.append("</details>")
                 blocks.append("</section>")
                 repair_details.append("".join(blocks))

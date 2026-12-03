@@ -1,0 +1,354 @@
+[
+  {
+    "target": "gptoss120",
+    "model": "gpt-oss-120b",
+    "lang": "bash",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-43-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b12900-441d04598",
+        "model_path": "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gptoss120/gpt-oss-120b-MXFP4.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "8d326e0f4f4e"
+      }
+    },
+    "tasks": 11,
+    "one_shot": 7,
+    "repaired": 4,
+    "never": 0,
+    "repair_rate": 1.0,
+    "median_rounds_repaired": 2.0,
+    "total_tokens": 9156,
+    "waste_tokens": 6763,
+    "total_time_s": 199.5,
+    "per_task": {
+      "count_matches": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `count_matches <pattern> <file>`. Prints the number of lines in <file> matching <pattern> (fixed string). Prints 0 when nothing matches.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncount_matches() {\n    local pattern=$1\n    local file=$2\n\n    # If arguments are missing or file doesn't exist, output 0\n    if [[ -z $pattern || -z $file || ! -e $file ]]; then\n        echo 0\n        return\n    fi\n\n    # Count fixed\u2011string matches; suppress errors and fallback to 0 on failure\n    grep -F -c -- \"$pattern\" \"$file\" 2>/dev/null || echo 0\n}\n```",
+            "code": "count_matches() {\n    local pattern=$1\n    local file=$2\n\n    # If arguments are missing or file doesn't exist, output 0\n    if [[ -z $pattern || -z $file || ! -e $file ]]; then\n        echo 0\n        return\n    fi\n\n    # Count fixed\u2011string matches; suppress errors and fallback to 0 on failure\n    grep -F -c -- \"$pattern\" \"$file\" 2>/dev/null || echo 0\n}",
+            "status": "fail",
+            "note": "FAIL count zzz",
+            "tokens": 372,
+            "time_s": 8.085049552028067
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `count_matches <pattern> <file>` failed its tests.\n\nTask: Prints the number of lines in <file> matching <pattern> (fixed string). Prints 0 when nothing matches.\n\nYour code:\n```bash\ncount_matches() {\n    local pattern=$1\n    local file=$2\n\n    # If arguments are missing or file doesn't exist, output 0\n    if [[ -z $pattern || -z $file || ! -e $file ]]; then\n        echo 0\n        return\n    fi\n\n    # Count fixed\u2011string matches; suppress errors and fallback to 0 on failure\n    grep -F -c -- \"$pattern\" \"$file\" 2>/dev/null || echo 0\n}\n```\n\nTest output:\n```\nFAIL count zzz\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncount_matches() {\n    local pattern=$1\n    local file=$2\n\n    # Validate arguments\n    if [[ -z $pattern || -z $file || ! -e $file ]]; then\n        echo 0\n        return\n    fi\n\n    local count\n    count=$(grep -F -c -- \"$pattern\" \"$file\" 2>/dev/null) || count=0\n    echo \"${count:-0}\"\n}\n```",
+            "code": "count_matches() {\n    local pattern=$1\n    local file=$2\n\n    # Validate arguments\n    if [[ -z $pattern || -z $file || ! -e $file ]]; then\n        echo 0\n        return\n    fi\n\n    local count\n    count=$(grep -F -c -- \"$pattern\" \"$file\" 2>/dev/null) || count=0\n    echo \"${count:-0}\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 754,
+            "time_s": 16.21461393701611
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 1126,
+        "time_s": 24.3,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "largest_file": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `largest_file <dir>`. Prints the path of the largest regular file under <dir> (recursive). Exactly one line, the path.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nlargest_file() {\n    local dir=${1:-.}\n    find \"$dir\" -type f -printf '%s %p\\n' 2>/dev/null |\n        sort -rn |\n        head -n1 |\n        cut -d' ' -f2-\n}\n```",
+            "code": "largest_file() {\n    local dir=${1:-.}\n    find \"$dir\" -type f -printf '%s %p\\n' 2>/dev/null |\n        sort -rn |\n        head -n1 |\n        cut -d' ' -f2-\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 167,
+            "time_s": 3.9280340579571202
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 167,
+        "time_s": 3.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "retry3": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `retry3 <cmd...>`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt's exit code.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nretry3() {\n    local attempt=0\n    local status=0\n    while (( attempt < 3 )); do\n        \"$@\"\n        status=$?\n        (( status == 0 )) && return 0\n        (( attempt++ ))\n    done\n    return \"$status\"\n}\n```",
+            "code": "retry3() {\n    local attempt=0\n    local status=0\n    while (( attempt < 3 )); do\n        \"$@\"\n        status=$?\n        (( status == 0 )) && return 0\n        (( attempt++ ))\n    done\n    return \"$status\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 112,
+            "time_s": 2.871308191039134
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 112,
+        "time_s": 2.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "extract_urls": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n    # Read from stdin and output each http/https URL on its own line, preserving order.\n    # This regex matches http:// or https:// followed by any non\u2011whitespace characters.\n    while IFS= read -r line; do\n        # -o prints only the matching part, -E enables extended regex\n        # Use printf to avoid adding extra newlines beyond what grep outputs.\n        grep -oE 'https?://[^[:space:]]+' <<<\"$line\"\n    done\n}\n```",
+            "code": "extract_urls() {\n    # Read from stdin and output each http/https URL on its own line, preserving order.\n    # This regex matches http:// or https:// followed by any non\u2011whitespace characters.\n    while IFS= read -r line; do\n        # -o prints only the matching part, -E enables extended regex\n        # Use printf to avoid adding extra newlines beyond what grep outputs.\n        grep -oE 'https?://[^[:space:]]+' <<<\"$line\"\n    done\n}",
+            "status": "fail",
+            "note": "FAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net",
+            "tokens": 210,
+            "time_s": 4.768499881029129
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `extract_urls` failed its tests.\n\nTask: Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\n\nYour code:\n```bash\nextract_urls() {\n    # Read from stdin and output each http/https URL on its own line, preserving order.\n    # This regex matches http:// or https:// followed by any non\u2011whitespace characters.\n    while IFS= read -r line; do\n        # -o prints only the matching part, -E enables extended regex\n        # Use printf to avoid adding extra newlines beyond what grep outputs.\n        grep -oE 'https?://[^[:space:]]+' <<<\"$line\"\n    done\n}\n```\n\nTest output:\n```\nFAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n    perl -0777 -ne '\n        while (/(https?:\\/\\/[^\\s\"'\\''<>]+)/g) {\n            $url = $1;\n            $url =~ s/[.,;:!?)]+$//;\n            print \"$url\\n\";\n        }\n    '\n}\n```",
+            "code": "extract_urls() {\n    perl -0777 -ne '\n        while (/(https?:\\/\\/[^\\s\"'\\''<>]+)/g) {\n            $url = $1;\n            $url =~ s/[.,;:!?)]+$//;\n            print \"$url\\n\";\n        }\n    '\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 519,
+            "time_s": 11.485073468007613
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 729,
+        "time_s": 16.3,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "find_dupes": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `find_dupes <dir>`. Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n    local dir=$1\n    [[ -d $dir ]] || return 1\n\n    # temporary directory to collect paths per hash\n    local tmpdir\n    tmpdir=$(mktemp -d) || return 1\n    trap 'rm -rf \"$tmpdir\"' EXIT\n\n    # Gather files, compute MD5 (macOS `md5 -r`), store paths (NUL\u2011delimited) in a file named after the hash\n    find \"$dir\" -type f -print0 |\n    while IFS= read -r -d '' f; do\n        # md5 -r prints: \"<hash> <filename>\"\n        hash=$(md5 -r \"$f\" | awk '{print $1}')\n        printf '%s\\0' \"$f\" >> \"$tmpdir/$hash\"\n    done\n\n    # Process each hash file: output groups with \u22652 files, paths sorted, groups sorted by first path\n    {\n        for hashfile in \"$tmpdir\"/*; do\n            # skip if no files (e.g., when glob fails)\n            [[ -e $hashfile ]] || continue\n\n            # count NUL\u2011separated entries\n            if (( $(tr -cd '\\0' < \"$hashfile\" | wc -c) > 1 )); then\n                # read paths into an array\n                mapfile -d '' -t files < \"$hashfile\"\n                # sort the paths\n                IFS=$'\\n' sorted=($(printf '%s\\n' \"${files[@]}\" | sort))\n                # print space\u2011separated list\n                printf '%s ' \"${sorted[@]}\" | sed 's/ $//'\n                echo\n            fi\n        done\n    } | sort -k1,1\n}\n```",
+            "code": "find_dupes() {\n    local dir=$1\n    [[ -d $dir ]] || return 1\n\n    # temporary directory to collect paths per hash\n    local tmpdir\n    tmpdir=$(mktemp -d) || return 1\n    trap 'rm -rf \"$tmpdir\"' EXIT\n\n    # Gather files, compute MD5 (macOS `md5 -r`), store paths (NUL\u2011delimited) in a file named after the hash\n    find \"$dir\" -type f -print0 |\n    while IFS= read -r -d '' f; do\n        # md5 -r prints: \"<hash> <filename>\"\n        hash=$(md5 -r \"$f\" | awk '{print $1}')\n        printf '%s\\0' \"$f\" >> \"$tmpdir/$hash\"\n    done\n\n    # Process each hash file: output groups with \u22652 files, paths sorted, groups sorted by first path\n    {\n        for hashfile in \"$tmpdir\"/*; do\n            # skip if no files (e.g., when glob fails)\n            [[ -e $hashfile ]] || continue\n\n            # count NUL\u2011separated entries\n            if (( $(tr -cd '\\0' < \"$hashfile\" | wc -c) > 1 )); then\n                # read paths into an array\n                mapfile -d '' -t files < \"$hashfile\"\n                # sort the paths\n                IFS=$'\\n' sorted=($(printf '%s\\n' \"${files[@]}\" | sort))\n                # print space\u2011separated list\n                printf '%s ' \"${sorted[@]}\" | sed 's/ $//'\n                echo\n            fi\n        done\n    } | sort -k1,1\n}",
+            "status": "fail",
+            "note": "FAIL got:\n\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory",
+            "tokens": 1783,
+            "time_s": 37.24807640200015
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n    local dir=$1\n    [[ -d $dir ]] || return 1\n\n    # temporary directory to collect paths per hash\n    local tmpdir\n    tmpdir=$(mktemp -d) || return 1\n    trap 'rm -rf \"$tmpdir\"' EXIT\n\n    # Gather files, compute MD5 (macOS `md5 -r`), store paths (NUL\u2011delimited) in a file named after the hash\n    find \"$dir\" -type f -print0 |\n    while IFS= read -r -d '' f; do\n        # md5 -r prints: \"<hash> <filename>\"\n        hash=$(md5 -r \"$f\" | awk '{print $1}')\n        printf '%s\\0' \"$f\" >> \"$tmpdir/$hash\"\n    done\n\n    # Process each hash file: output groups with \u22652 files, paths sorted, groups sorted by first path\n    {\n        for hashfile in \"$tmpdir\"/*; do\n            # skip if no files (e.g., when glob fails)\n            [[ -e $hashfile ]] || continue\n\n            # count NUL\u2011separated entries\n            if (( $(tr -cd '\\0' < \"$hashfile\" | wc -c) > 1 )); then\n                # read paths into an array\n                mapfile -d '' -t files < \"$hashfile\"\n                # sort the paths\n                IFS=$'\\n' sorted=($(printf '%s\\n' \"${files[@]}\" | sort))\n                # print space\u2011separated list\n                printf '%s ' \"${sorted[@]}\" | sed 's/ $//'\n                echo\n            fi\n        done\n    } | sort -k1,1\n}\n```\n\nTest output:\n```\nFAIL got:\n\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\nsolution.sh: line 14: md5: command not found\nsolution.sh: line 15: /tmp/tmp.F6nYsSVotw/: Is a directory\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n    local dir=$1\n    [[ -d $dir ]] || return 1\n\n    local tmpdir\n    tmpdir=$(mktemp -d) || return 1\n    trap 'rm -rf \"$tmpdir\"' EXIT\n\n    # Choose an MD5 utility available on the system\n    local md5cmd\n    if command -v md5 >/dev/null 2>&1; then\n        md5cmd='md5 -r'          # macOS style: \"<hash> <filename>\"\n    elif command -v openssl >/dev/null 2>&1; then\n        md5cmd='openssl md5'     # OpenSSL style: \"MD5(filename)= <hash>\"\n    else\n        echo \"No MD5 utility found\" >&2\n        return 1\n    fi\n\n    # Collect file paths grouped by their MD5 hash\n    find \"$dir\" -type f -print0 |\n    while IFS= read -r -d '' f; do\n        local hash\n        if [[ $md5cmd == 'md5 -r' ]]; then\n            hash=$(md5 -r \"$f\" 2>/dev/null | awk '{print $1}')\n        else\n            hash=$(openssl md5 \"$f\" 2>/dev/null | awk -F'= ' '{print $2}')\n        fi\n        [[ -n $hash ]] || continue               # skip if hash couldn't be obtained\n        printf '%s\\0' \"$f\" >> \"$tmpdir/$hash\"\n    done\n\n    # Emit groups with \u22652 files, sorted as required\n    {\n        for hashfile in \"$tmpdir\"/*; do\n            [[ -e $hashfile ]] || continue\n            # Number of NUL\u2011separated entries\n            if (( $(tr -cd '\\0' < \"$hashfile\" | wc -c) > 1 )); then\n                mapfile -d '' -t files < \"$hashfile\"\n                IFS=$'\\n' sorted=($(printf '%s\\n' \"${files[@]}\" | sort))\n                printf '%s ' \"${sorted[@]}\" | sed 's/ $//'\n                echo\n            fi\n        done\n    } | sort -k1,1\n}\n```",
+            "code": "find_dupes() {\n    local dir=$1\n    [[ -d $dir ]] || return 1\n\n    local tmpdir\n    tmpdir=$(mktemp -d) || return 1\n    trap 'rm -rf \"$tmpdir\"' EXIT\n\n    # Choose an MD5 utility available on the system\n    local md5cmd\n    if command -v md5 >/dev/null 2>&1; then\n        md5cmd='md5 -r'          # macOS style: \"<hash> <filename>\"\n    elif command -v openssl >/dev/null 2>&1; then\n        md5cmd='openssl md5'     # OpenSSL style: \"MD5(filename)= <hash>\"\n    else\n        echo \"No MD5 utility found\" >&2\n        return 1\n    fi\n\n    # Collect file paths grouped by their MD5 hash\n    find \"$dir\" -type f -print0 |\n    while IFS= read -r -d '' f; do\n        local hash\n        if [[ $md5cmd == 'md5 -r' ]]; then\n            hash=$(md5 -r \"$f\" 2>/dev/null | awk '{print $1}')\n        else\n            hash=$(openssl md5 \"$f\" 2>/dev/null | awk -F'= ' '{print $2}')\n        fi\n        [[ -n $hash ]] || continue               # skip if hash couldn't be obtained\n        printf '%s\\0' \"$f\" >> \"$tmpdir/$hash\"\n    done\n\n    # Emit groups with \u22652 files, sorted as required\n    {\n        for hashfile in \"$tmpdir\"/*; do\n            [[ -e $hashfile ]] || continue\n            # Number of NUL\u2011separated entries\n            if (( $(tr -cd '\\0' < \"$hashfile\" | wc -c) > 1 )); then\n                mapfile -d '' -t files < \"$hashfile\"\n                IFS=$'\\n' sorted=($(printf '%s\\n' \"${files[@]}\" | sort))\n                printf '%s ' \"${sorted[@]}\" | sed 's/ $//'\n                echo\n            fi\n        done\n    } | sort -k1,1\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 1260,
+            "time_s": 27.810513684991747
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 3043,
+        "time_s": 65.1,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "top_errors": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `top_errors <logfile> <n>`. Prints the n most frequent ERROR signatures in <logfile>. A signature is the text after 'ERROR: ' with every run of digits replaced by '#'. Output one per line as '<count> <signature>', sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ntop_errors() {\n    local logfile=$1 n=$2\n    [[ -z $logfile || -z $n || ! -f $logfile ]] && return\n\n    grep -a 'ERROR: ' \"$logfile\" |\n        sed -e 's/.*ERROR: *//' -e 's/[0-9]\\+/#/g' |\n        sort |\n        uniq -c |\n        sort -k1,1nr -k2,2 |\n        awk -v limit=$n '\n            NR <= limit {\n                cnt=$1; $1=\"\"; sub(/^ +/, \"\"); print cnt, $0\n            }\n        '\n}\n```",
+            "code": "top_errors() {\n    local logfile=$1 n=$2\n    [[ -z $logfile || -z $n || ! -f $logfile ]] && return\n\n    grep -a 'ERROR: ' \"$logfile\" |\n        sed -e 's/.*ERROR: *//' -e 's/[0-9]\\+/#/g' |\n        sort |\n        uniq -c |\n        sort -k1,1nr -k2,2 |\n        awk -v limit=$n '\n            NR <= limit {\n                cnt=$1; $1=\"\"; sub(/^ +/, \"\"); print cnt, $0\n            }\n        '\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 659,
+            "time_s": 14.0581195600098
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 659,
+        "time_s": 14.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "backup_rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `backup_rotate <dir> <keep>`. In <dir>, deletes all but the <keep> newest files matching backup-*.tar.gz (newest = lexicographically greatest names). Prints each deleted file's name (not path), one per line, oldest first. Deletes nothing if there are <= <keep> backups (prints nothing).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nbackup_rotate() {\n    local dir=$1 keep=$2\n    (( keep < 0 )) && keep=0\n\n    shopt -s nullglob\n    local files=(\"$dir\"/backup-*.tar.gz)\n    shopt -u nullglob\n\n    (( ${#files[@]} <= keep )) && return\n\n    # sort lexicographically (oldest first)\n    mapfile -t sorted < <(printf '%s\\n' \"${files[@]}\" | sort)\n\n    local delcount=$(( ${#sorted[@]} - keep ))\n    for ((i=0; i<delcount; i++)); do\n        local f=\"${sorted[i]}\"\n        echo \"$(basename \"$f\")\"\n        rm -f -- \"$f\"\n    done\n}\n```",
+            "code": "backup_rotate() {\n    local dir=$1 keep=$2\n    (( keep < 0 )) && keep=0\n\n    shopt -s nullglob\n    local files=(\"$dir\"/backup-*.tar.gz)\n    shopt -u nullglob\n\n    (( ${#files[@]} <= keep )) && return\n\n    # sort lexicographically (oldest first)\n    mapfile -t sorted < <(printf '%s\\n' \"${files[@]}\" | sort)\n\n    local delcount=$(( ${#sorted[@]} - keep ))\n    for ((i=0; i<delcount; i++)); do\n        local f=\"${sorted[i]}\"\n        echo \"$(basename \"$f\")\"\n        rm -f -- \"$f\"\n    done\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 528,
+            "time_s": 11.429524572973605
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 528,
+        "time_s": 11.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `rotate <file>`. Rotates logs one level: <file>.1 becomes <file>.2, then <file> becomes <file>.1. If <file>.1 does not exist, just rename <file> to <file>.1.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nrotate() {\n    local file=\"$1\"\n    [[ -z \"$file\" ]] && return 1\n\n    # If file.1 exists, move it to file.2 (overwrite if needed)\n    if [[ -e \"${file}.1\" ]]; then\n        mv -f \"${file}.1\" \"${file}.2\"\n    fi\n\n    # If the main file exists, move it to file.1\n    if [[ -e \"$file\" ]]; then\n        mv -f \"$file\" \"${file}.1\"\n    fi\n}\n```",
+            "code": "rotate() {\n    local file=\"$1\"\n    [[ -z \"$file\" ]] && return 1\n\n    # If file.1 exists, move it to file.2 (overwrite if needed)\n    if [[ -e \"${file}.1\" ]]; then\n        mv -f \"${file}.1\" \"${file}.2\"\n    fi\n\n    # If the main file exists, move it to file.1\n    if [[ -e \"$file\" ]]; then\n        mv -f \"$file\" \"${file}.1\"\n    fi\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 270,
+            "time_s": 6.088942887960002
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 270,
+        "time_s": 6.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_col": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `csv_col <name>`. Reads a CSV from stdin (first line is a header). Prints the values of the column named <name>, one per line, in order.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncsv_col() {\n    local col_name=\"$1\"\n    awk -v col=\"$col_name\" '\n        BEGIN {\n            # FPAT matches either a quoted field (allowing escaped quotes) or an unquoted field\n            FPAT = \"([^,]*|\\\"([^\\\"]|\\\"\\\")*\\\")\"\n        }\n        NR == 1 {\n            # Find the column index matching the header name\n            for (i = 1; i <= NF; i++) {\n                gsub(/^\"|\"$/, \"\", $i)          # strip surrounding quotes\n                if ($i == col) { col_idx = i; break }\n            }\n            if (!col_idx) exit 1               # column not found\n            next\n        }\n        col_idx {\n            gsub(/^\"|\"$/, \"\", $col_idx)        # strip surrounding quotes from data\n            print $col_idx\n        }\n    '\n}\n```",
+            "code": "csv_col() {\n    local col_name=\"$1\"\n    awk -v col=\"$col_name\" '\n        BEGIN {\n            # FPAT matches either a quoted field (allowing escaped quotes) or an unquoted field\n            FPAT = \"([^,]*|\\\"([^\\\"]|\\\"\\\")*\\\")\"\n        }\n        NR == 1 {\n            # Find the column index matching the header name\n            for (i = 1; i <= NF; i++) {\n                gsub(/^\"|\"$/, \"\", $i)          # strip surrounding quotes\n                if ($i == col) { col_idx = i; break }\n            }\n            if (!col_idx) exit 1               # column not found\n            next\n        }\n        col_idx {\n            gsub(/^\"|\"$/, \"\", $col_idx)        # strip surrounding quotes from data\n            print $col_idx\n        }\n    '\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 512,
+            "time_s": 10.979602751031052
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 512,
+        "time_s": 11.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "sum_stdin": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `sum_stdin`. Reads integers from stdin, one per line, ignoring blank lines. Prints their sum.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nsum_stdin() {\n    local sum=0\n    while IFS= read -r line; do\n        # Skip empty or whitespace\u2011only lines\n        [[ -z \"${line//[[:space:]]/}\" ]] && continue\n        # Add the integer value (bash arithmetic ignores leading/trailing spaces)\n        (( sum += line ))\n    done\n    printf '%d\\n' \"$sum\"\n}\n```",
+            "code": "sum_stdin() {\n    local sum=0\n    while IFS= read -r line; do\n        # Skip empty or whitespace\u2011only lines\n        [[ -z \"${line//[[:space:]]/}\" ]] && continue\n        # Add the integer value (bash arithmetic ignores leading/trailing spaces)\n        (( sum += line ))\n    done\n    printf '%d\\n' \"$sum\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 145,
+            "time_s": 3.4504469130188227
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 145,
+        "time_s": 3.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `json_get <key>`. Reads a flat JSON object on stdin and prints the string value of top-level <key>. python3 is available; jq is not.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\njson_get() {\n    local key=$1\n    python3 - \"$key\" <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    # fallback: output JSON representation\n    print(json.dumps(val))\nPY\n}\n```",
+            "code": "json_get() {\n    local key=$1\n    python3 - \"$key\" <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    # fallback: output JSON representation\n    print(json.dumps(val))\nPY\n}",
+            "status": "fail",
+            "note": "FAIL name\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\n  File \"/usr/lib/python3.14/json/__init__.py\", line 298, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)\n  File \"/usr/lib/python3.14/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+            "tokens": 457,
+            "time_s": 9.868873386993073
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `json_get <key>` failed its tests.\n\nTask: Reads a flat JSON object on stdin and prints the string value of top-level <key>. python3 is available; jq is not.\n\nYour code:\n```bash\njson_get() {\n    local key=$1\n    python3 - \"$key\" <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    # fallback: output JSON representation\n    print(json.dumps(val))\nPY\n}\n```\n\nTest output:\n```\nFAIL name\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\n  File \"/usr/lib/python3.14/json/__init__.py\", line 298, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)\n  File \"/usr/lib/python3.14/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\njson_get() {\n    local key=$1\n    # Preserve the original stdin (the JSON input) on fd 3\n    exec 3<&0\n    python3 - \"$key\" <&3 <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    print(json.dumps(val))\nPY\n    # Close the duplicated fd\n    exec 3<&-\n}\n```",
+            "code": "json_get() {\n    local key=$1\n    # Preserve the original stdin (the JSON input) on fd 3\n    exec 3<&0\n    python3 - \"$key\" <&3 <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    print(json.dumps(val))\nPY\n    # Close the duplicated fd\n    exec 3<&-\n}",
+            "status": "fail",
+            "note": "FAIL name\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\n  File \"/usr/lib/python3.14/json/__init__.py\", line 298, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)\n  File \"/usr/lib/python3.14/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+            "tokens": 761,
+            "time_s": 16.65850825200323
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous bash solution to `json_get <key>` failed its tests.\n\nTask: Reads a flat JSON object on stdin and prints the string value of top-level <key>. python3 is available; jq is not.\n\nYour code:\n```bash\njson_get() {\n    local key=$1\n    # Preserve the original stdin (the JSON input) on fd 3\n    exec 3<&0\n    python3 - \"$key\" <&3 <<'PY'\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    print(json.dumps(val))\nPY\n    # Close the duplicated fd\n    exec 3<&-\n}\n```\n\nTest output:\n```\nFAIL name\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\n  File \"/usr/lib/python3.14/json/__init__.py\", line 298, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)\n  File \"/usr/lib/python3.14/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\njson_get() {\n    local key=$1\n    local json\n    json=$(cat)   # read the entire JSON input\n\n    python3 -c '\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    print(json.dumps(val))\n' \"$key\" <<<\"$json\"\n}\n```",
+            "code": "json_get() {\n    local key=$1\n    local json\n    json=$(cat)   # read the entire JSON input\n\n    python3 -c '\nimport sys, json\nkey = sys.argv[1]\nobj = json.load(sys.stdin)\nval = obj.get(key)\nif isinstance(val, str):\n    print(val)\nelif val is not None:\n    print(json.dumps(val))\n' \"$key\" <<<\"$json\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 647,
+            "time_s": 14.392644465959165
+          }
+        ],
+        "passed_round": 3,
+        "rounds_used": 3,
+        "tokens": 1865,
+        "time_s": 40.9,
+        "first_status": "fail",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-amd-bench.lOGbqaij/runtime/llama-b12900/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gptoss120/gpt-oss-120b-MXFP4.gguf",
+        "--alias",
+        "gpt-oss-120b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18085",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false,\"reasoning_effort\":\"none\"}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "source_revision": "2763914b4128a4375735d8b0cf2352e2eea30f61",
+      "model_manifest": {
+        "target": "gptoss120",
+        "repo": "ggml-org/gpt-oss-120b-GGUF",
+        "revision": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+        "files": [
+          {
+            "name": "gpt-oss-120b-MXFP4.gguf",
+            "size": 63387346208,
+            "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d"
+          }
+        ],
+        "path": "/home/maik/tmp/m5-operations-top10.ssNzPOCh/models/gptoss120/gpt-oss-120b-MXFP4.gguf",
+        "gpu_layers": 99,
+        "operations": false
+      },
+      "finished_at": 1796251003.7166808,
+      "note": "Full GPU offload; ordinary host buffers."
+    }
+  }
+]

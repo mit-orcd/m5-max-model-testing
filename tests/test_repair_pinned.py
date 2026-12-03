@@ -66,3 +66,12 @@ class RepairPinnedTests(unittest.TestCase):
             self.assertIn('&lt;script&gt;unsafe&lt;/script&gt;', page)
             self.assertIn('pinned/gptoss-repair.json', page)
             self.assertIn('repair.html#gptoss-c', (results / 'analysis.html').read_text())
+
+    def test_html_evidence_preserves_trailing_whitespace(self):
+        import html
+        from make_report import escape_evidence
+        original = "<tag>  \n\t\nend "
+        rendered = escape_evidence(original)
+        self.assertEqual(html.unescape(rendered), original)
+        self.assertNotIn("  \n", rendered)
+        self.assertNotIn("<tag>", rendered)
