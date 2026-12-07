@@ -1,14 +1,138 @@
 # m5-max-model-testing
 
-> **Experimental.** The pages and scores under `docs/` are an unfinished local bench. Older runs used different servers, context sizes, and slot counts. A shared-profile rerun (one slot, 16384 context, temperature 0, seed 42) is still in progress, and the hub and compare pages have not been rebuilt from it. Matched runs still differ by GPU backend, compiler, shell, and Python. Treat any ranking as provisional.
+Benchmark local language models on your own hardware. Measure generation speed, run generated code against hidden tests, and see whether a model can diagnose system problems from logs. The suite scores answers with code and recorded evidence.
 
-Local LLM benchmarking for agentic coding. Scores are machine-verified (compile + hidden tests, no LLM judge).
+[Browse machine results](https://mit-orcd.github.io/m5-max-model-testing/) · [Compare models](https://mit-orcd.github.io/m5-max-model-testing/compare.html) · [Explore the prompts](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.html)
 
-- **macOS:** MLX on Apple Silicon (this repo’s original target: M5 Max, 128 GB).
-- **Linux:** llama.cpp CUDA / vLLM / SGLang / Ollama on NVIDIA. Baseline: [docs/benchmarks-linux.md](docs/benchmarks-linux.md) (RTX 6000 Pro Workstation 96 GB). Not ROCm.
+Older results use different server builds, context sizes and slot counts. Rankings are provisional. Check the recorded settings when comparing runs.
 
-**Mac deployed:** gpt-oss-20b — 83.3 tok/s, 43/48 C, 11.7 GB, 19/19 one-shot self-repair.
-**Mac most accurate:** qwen3.8-flash-next 125B — 46/48 C, 24/24 Python, 19/19 self-repair, 33.5 tok/s.
+## Quick start
+
+**1. Set up a fresh checkout.** You need Git, Python 3, Bash, a C compiler (`cc`), and enough memory for the model you choose. Run the examples from the repository root.
+
+```bash
+git clone https://github.com/mit-orcd/m5-max-model-testing.git
+cd m5-max-model-testing
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/serve.py list
+```
+
+**2. Choose one target.** A target is the short name the runners use for a model and serving configuration. Here `gptoss` is an example. Check which runtime and weights your target needs, install that runtime and obtain those weights. For GGUF targets, set `MODELS_DIR` to the directory containing the matching file. The Python requirements cover the benchmark tools. [Runtime setup notes](#runtime-setup-notes)
+
+```bash
+export TARGET=gptoss
+python scripts/serve.py field "$TARGET" runtime
+python scripts/serve.py field "$TARGET" serve_model
+```
+
+**3. Start the model in this terminal.** Leave it running until the tests finish. For an Ollama target, use the Ollama daemon with the selected model installed.
+
+```bash
+unset PORT
+python scripts/serve.py exec "$TARGET"
+```
+
+**4. Run a first test in a second terminal.** From the same checkout, activate the environment and select the same target. Once the server is ready, these commands print speed measurements and a C correctness score.
+
+```bash
+source .venv/bin/activate
+export TARGET=gptoss
+python scripts/bench.py --target "$TARGET" --case both --trials 1
+python scripts/eval_code.py --target "$TARGET" --set easy --trials 1
+```
+
+`--case both` runs two speed measurements, **decode** (generating output) and **prefill** (processing input, where supported). `bench.py` defaults to a 1,200-second request timeout so slow models can respond and a stalled connection eventually stops. Override it on that command with `--timeout SECONDS`. An entire model run can take substantially longer. [Timeout details](docs/testing-explained.md#request-timeouts)
+
+## Run the full benchmark suite
+
+Use one fresh checkout per machine and run, with one model server active at a time. Run the following in the second terminal using Bash. The checkout ships with a `results` link into the published data. Replace that link locally so the evaluators write to a fresh directory.
+
+```bash
+if [ -L results ]; then unlink results; fi
+mkdir results
+RUN_DATE=$(date +%F)
+mkdir -p results/failures "results/operations/$RUN_DATE"
+git rev-parse HEAD > results/revision.txt
+```
+
+### Speed, quality, coding and research
+
+Keep the server from the quick start running. These commands save the full evaluator output. Some evaluators include progress lines before the final JSON array. Check each command's exit status and review transport errors before submitting scores.
+
+```bash
+for spec in 'both speed' 'quality quality'; do
+  read -r mode suite <<< "$spec"
+  python scripts/bench.py --target "$TARGET" --case "$mode" --trials 3 --json > "results/$TARGET-$suite.json"
+done
+
+for spec in 'code c ceval chard' 'python python python pyhard' 'bash bash bash shhard'; do
+  read -r runner lang easy hard <<< "$spec"
+  for level in easy hard brutal; do
+    case "$level" in
+      easy) suite=$easy ;;
+      hard) suite=$hard ;;
+      brutal) suite=brutal-$lang ;;
+    esac
+    python "scripts/eval_$runner.py" --target "$TARGET" --set "$level" --trials 3 \
+      --timeout 1200 --dump-failures results/failures --json > "results/$TARGET-$suite.json"
+  done
+  suite=repair
+  if [ "$lang" != c ]; then suite=repair-$lang; fi
+  python scripts/eval_repair.py --target "$TARGET" --lang "$lang" --set all \
+    --max-rounds 5 --timeout 1200 --json > "results/$TARGET-$suite.json"
+done
+
+python scripts/eval_research.py --target "$TARGET" --trials 3 --timeout 1200 \
+  --dump-failures results/failures --json > "results/$TARGET-research.json"
+```
+
+### Operations, prompt framing and generated-code performance
+
+Operations tests diagnose incidents, security exposures, reliability risks and trends using synthetic evidence. The framing tests repeat tasks under different wording. The performance test measures the code the model produces. These runners save their own result files under `results/`.
+
+```bash
+python scripts/eval_operations.py --target "$TARGET" --timeout 1200 --seed 42 \
+  --max-tokens 4096 --output "results/operations/$RUN_DATE/$TARGET.json"
+python scripts/eval_framing.py --target "$TARGET" --trials 20
+python scripts/eval_framing_brutal.py --target "$TARGET" --trials 4
+python scripts/eval_perf.py --target "$TARGET" --trials 3 --dump-code results/failures-perf
+```
+
+### Concurrent requests and perplexity
+
+For concurrency, configure the server for parallel requests and record its slot count. For a llama.cpp target, stop the server with Ctrl-C in the first terminal and restart it with `LLAMA_PARALLEL=8 python scripts/serve.py exec "$TARGET"`. In the second terminal, run the concurrency benchmark. Then stop the server to free memory and run perplexity with the matching model and corpus.
+
+```bash
+python scripts/bench_concurrent.py --target "$TARGET"
+# After stopping the server:
+scripts/perplexity.sh "$TARGET" 50 > "results/$TARGET-perplexity.txt" 2>&1
+```
+
+Perplexity needs the MLX perplexity tool and compatible weights on macOS, or `llama-perplexity`, a GGUF file and WikiText-2 on Linux. Set `PPL_CORPUS` on Linux to select the corpus file. Record unsupported suites as skipped with the reason. [Perplexity runner](scripts/perplexity.sh)
+
+### Comparable runs across machines
+
+For GGUF comparisons, use the same model file and quantization on each machine. Stop the quick-start server first. Set `MODELS_DIR` and `PINNED_SERVER_BIN` to your weights directory and compatible llama-server executable, then run:
+
+```bash
+bash scripts/run-pinned.sh "$TARGET"
+```
+
+This runner starts and stops its own server, uses one slot, 16,384 tokens of context, temperature 0 and seed 42 by default. It saves speed, research and easy/hard C, Python and Bash results under `results/pinned/`. It validates existing files before resuming. The other suites above have their own settings. The older `scripts/run-all-benchmarks.sh` covers speed, quality, C and perplexity only.
+
+## Contribute results
+
+**Prefer a pull request.** Include the raw output and enough information for someone else to reproduce it. Add a short `results/run-notes.md` with the machine and accelerator, memory, OS, model identifier and revision, quantization, runtime build, server command, trial counts, and any skipped or interrupted tests. Include the saved benchmark revision, failure samples and settings alongside the scores.
+
+On a branch in your fork, copy the new files into the matching `docs/results*/` directory, preserving subdirectories. For a new machine, use a distinct `docs/results-<machine>/` directory and identify it in the PR so it can be added to the reports. If a filename already exists, keep the rerun separate and identify the previous run in the PR. Stage only the intended result files and notes. Leave the temporary local change to the `results` symlink out of the PR.
+
+**An archive works too.** From the checkout used above, package the fresh results directory and send the archive to the maintainers. Model weights and virtual environments are unnecessary.
+
+```bash
+tar -czf "benchmark-results-$TARGET.tar.gz" results/
+```
 
 ## How the testing works
 
@@ -43,50 +167,9 @@ The test program calls the function with controlled inputs and compares its outp
 For the implementation details, see [how code is compiled and checked](docs/testing-explained.md):
 where `main()` comes from, where controlled inputs and expected answers live, and why compiling successfully is only the first step.
 
-## Quick start
+## Runtime setup notes
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-```
-
-**Mac**
-
-```bash
-.venv/bin/pip install mlx-lm mlx-vlm
-.venv/bin/python scripts/serve.py exec gptoss &  # benchmark endpoint on :8083
-.venv/bin/python scripts/bench.py --target gptoss --case both --trials 2
-.venv/bin/python scripts/eval_code.py --target gptoss --trials 1 --json
-# full sweep: scripts/run-all-benchmarks.sh
-```
-
-**Linux (NVIDIA CUDA)** — `scripts/linux-setup.sh` is Rocky/EL10, writes under `/home`, builds for Blackwell (`sm_120`). On Ubuntu set `MODELS_DIR`/`HF_HOME`, install gcc/cmake/ninja/CUDA yourself, and change `CMAKE_CUDA_ARCHITECTURES` to your GPU.
-
-```bash
-export MODELS_DIR=$HOME/models HF_HOME=$HOME/hf
-scripts/linux-setup.sh                 # add --with-vllm for vLLM pairs; scripts/linux-sglang-setup.sh for SGLang
-scripts/download-models.sh scripts/models-linux.txt   # ~200 GB; or edit the list down to gpt-oss
-export LLAMA_SERVER_BIN=$HOME/llama.cpp/build/bin/llama-server   # wherever it built
-.venv/bin/python scripts/serve.py exec gptoss &  # benchmark endpoint on :8083
-.venv/bin/python scripts/bench.py --target gptoss --case both --trials 2
-.venv/bin/python scripts/eval_code.py --target gptoss --trials 1 --json
-# full sweep: scripts/run-all-benchmarks.sh
-```
-
-Set `HF_TOKEN` or Hugging Face downloads crawl. Linux tok/s is not comparable to the Mac; quality rankings are.
-
-## Request timeout
-
-`python scripts/bench.py` defaults to `--timeout 1200` (**20 minutes**), matching the current AMD sweep. Override it with `--timeout SECONDS` when needed. It prevents a stalled request from waiting indefinitely while allowing slow models and long prompt processing more time than the old three-minute default.
-
-This is an HTTP read/write/pool timeout, not a time budget for an entire model or suite. A streaming response can run longer while data continues arriving; connection establishment still has a separate five-second timeout. Generated-code execution and server-startup probes have their own limits. See [timeout details](docs/testing-explained.md#request-timeouts).
-
-## Docs
-
-- [`docs/operations-benchmark.md`](docs/operations-benchmark.md) — log analysis, vulnerabilities, resilience and reliability: 48 synthetic evidence cases with deterministic scoring
-- [`docs/index.html`](docs/index.html) — hub: machines first
-- [`docs/compare.html`](docs/compare.html) — same model + same tests across machines
-- `docs/results/report.html` — M5 Max report · `docs/results-linux/report.html` — RTX 6000 Pro Workstation
-- `docs/benchmarks.md` — Mac writeup · `docs/benchmarks-linux.md` — Linux writeup
-- `START-HERE.md` — Mac live stack and gotchas
-- `scripts/run-all-benchmarks.sh` — speed + quality + C + perplexity (platform-detected)
-- `scripts/run-linux-missing.sh` — remaining Linux suites (Python/Bash/hard/repair/…)
+- [Apple Silicon setup and serving notes](START-HERE.md) cover the MLX stack. Install the package for the selected runtime in the active environment (`mlx-lm` or `mlx-vlm`).
+- [Linux benchmark notes](docs/benchmarks-linux.md) describe the CUDA setup. The [Linux setup script](scripts/linux-setup.sh) targets a specific distribution and GPU configuration. Inspect its paths and build flags before using it on another system.
+- [Strix Halo setup](scripts/linux-setup-strix.sh) documents the Radeon configuration. For llama.cpp, point `LLAMA_SERVER_BIN` or, for fork targets, `LLAMA_K2_SERVER_BIN` at your compatible executable.
+- [Operations benchmark](docs/operations-benchmark.md) describes the cases, evidence and scoring. [Testing details](docs/testing-explained.md) explain the coding harnesses and request timeouts.

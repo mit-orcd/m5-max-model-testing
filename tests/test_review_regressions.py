@@ -112,8 +112,8 @@ class ServeTests(unittest.TestCase):
             self.assertEqual(self.serve(*args).returncode, 2)
 
     def test_quick_start_uses_benchmark_port(self):
-        command = ".venv/bin/python scripts/serve.py exec gptoss &"
-        self.assertEqual((ROOT / "README.md").read_text().count(command), 2)
+        command = 'unset PORT\npython scripts/serve.py exec "$TARGET"'
+        self.assertIn(command, (ROOT / "README.md").read_text())
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "gpt-oss-20b-MXFP4.gguf").touch()
             env = {**os.environ, "MODELS_DIR": directory, "LLAMA_SERVER_BIN": "llama-server"}
