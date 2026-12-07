@@ -65,7 +65,7 @@ for t in TARGETS:
     tok_std = (float(__import__("statistics").pstdev(runs)) if len(runs) > 1 else None)
     qual = (load(f"{t}-quality") or [None])[0]
     row = [
-        t, NAMES.get(t, t), (ARCH.get(t) or ("",))[0], STACK.get(t, "MLX"),
+        t, NAMES.get(t, t), (ARCH.get(t) or ("",))[0], mr.pinned_runtime(),
         "yes" if t in SIDELINED else "no",
         sum(suites[s]["passed"] for s, *_ in SUITES if suites[s]),
         sum(suites[s]["total"] for s, *_ in SUITES if suites[s]),
