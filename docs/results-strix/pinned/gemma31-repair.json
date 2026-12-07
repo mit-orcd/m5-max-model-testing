@@ -1,0 +1,516 @@
+[
+  {
+    "target": "gemma31",
+    "model": "gemma31",
+    "lang": "c",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-44-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b1-309dc34",
+        "model_path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/gemma31/gemma-4-31B-it-Q4_K_M.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "83b040a055e4"
+      }
+    },
+    "tasks": 19,
+    "one_shot": 16,
+    "repaired": 3,
+    "never": 0,
+    "repair_rate": 1.0,
+    "median_rounds_repaired": 2,
+    "total_tokens": 4398,
+    "waste_tokens": 1693,
+    "total_time_s": 426.3,
+    "per_task": {
+      "reverse_string": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void reverse_string(char *s)`. Reverses s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (!s) return;\n    int len = strlen(s);\n    int i = 0;\n    int j = len - 1;\n    while (i < j) {\n        char temp = s[i];\n        s[i] = s[j];\n        s[j] = temp;\n        i++;\n        j--;\n    }\n}\n```",
+            "code": "#include <string.h>\n\nvoid reverse_string(char *s) {\n    if (!s) return;\n    int len = strlen(s);\n    int i = 0;\n    int j = len - 1;\n    while (i < j) {\n        char temp = s[i];\n        s[i] = s[j];\n        s[j] = temp;\n        i++;\n        j--;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 110,
+            "time_s": 10.43554389802739
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 110,
+        "time_s": 10.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_prime": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int is_prime(int n)`. Returns 1 if n is prime, 0 otherwise. n <= 1 is not prime.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) return 0;\n    }\n    return 1;\n}\n```",
+            "code": "int is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n <= 3) return 1;\n    if (n % 2 == 0 || n % 3 == 0) return 0;\n    for (int i = 5; i * i <= n; i += 6) {\n        if (n % i == 0 || n % (i + 2) == 0) return 0;\n    }\n    return 1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 125,
+            "time_s": 11.828765947953798
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 125,
+        "time_s": 11.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "fizzbuzz": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `const char *fizzbuzz(int n)`. Returns \"FizzBuzz\" if n divisible by 15, \"Fizz\" by 3, \"Buzz\" by 5, else the decimal string of n. A static buffer is fine.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdio.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[12];\n    if (n % 15 == 0) return \"FizzBuzz\";\n    if (n % 3 == 0) return \"Fizz\";\n    if (n % 5 == 0) return \"Buzz\";\n    snprintf(buffer, sizeof(buffer), \"%d\", n);\n    return buffer;\n}\n```",
+            "code": "#include <stdio.h>\n\nconst char *fizzbuzz(int n) {\n    static char buffer[12];\n    if (n % 15 == 0) return \"FizzBuzz\";\n    if (n % 3 == 0) return \"Fizz\";\n    if (n % 5 == 0) return \"Buzz\";\n    snprintf(buffer, sizeof(buffer), \"%d\", n);\n    return buffer;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 107,
+            "time_s": 10.369410854997113
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 107,
+        "time_s": 10.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "binary_search": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int binary_search(const int *a, int n, int key)`. a is sorted ascending, n elements. Returns the index of key, or -1 if absent.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint binary_search(const int *a, int n, int key) {\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "int binary_search(const int *a, int n, int key) {\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == key) {\n            return mid;\n        } else if (a[mid] < key) {\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 134,
+            "time_s": 12.763644918974023
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 134,
+        "time_s": 12.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "count_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint count_words(const char *s) {\n    int count = 0;\n    int in_word = 0;\n\n    while (*s) {\n        if (*s == ' ') {\n            in_word = 0;\n        } else if (!in_word) {\n            in_word = 1;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}\n```",
+            "code": "int count_words(const char *s) {\n    int count = 0;\n    int in_word = 0;\n\n    while (*s) {\n        if (*s == ' ') {\n            in_word = 0;\n        } else if (!in_word) {\n            in_word = 1;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 101,
+            "time_s": 9.96948731399607
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 101,
+        "time_s": 10.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "max_subarray": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int max_subarray(const int *a, int n)`. Returns the maximum sum of any non-empty contiguous subarray (Kadane). n >= 1.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint max_subarray(const int *a, int n) {\n    int max_so_far = a[0];\n    int current_max = a[0];\n\n    for (int i = 1; i < n; i++) {\n        int val = a[i];\n        current_max = (val > current_max + val) ? val : current_max + val;\n        if (current_max > max_so_far) {\n            max_so_far = current_max;\n        }\n    }\n\n    return max_so_far;\n}\n```",
+            "code": "int max_subarray(const int *a, int n) {\n    int max_so_far = a[0];\n    int current_max = a[0];\n\n    for (int i = 1; i < n; i++) {\n        int val = a[i];\n        current_max = (val > current_max + val) ? val : current_max + val;\n        if (current_max > max_so_far) {\n            max_so_far = current_max;\n        }\n    }\n\n    return max_so_far;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 138,
+            "time_s": 13.323321822972503
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 138,
+        "time_s": 13.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "itoa": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n\nvoid itoa(int value, char *buf) {\n    unsigned int uval;\n    int i = 0;\n    int is_negative = 0;\n\n    if (value == INT_MIN) {\n        is_negative = 1;\n        uval = (unsigned int)INT_MAX + 1;\n    } else {\n        if (value < 0) {\n            is_negative = 1;\n            uval = (unsigned int)(-value);\n        } else {\n            uval = (unsigned int)value;\n        }\n    }\n\n    if (uval == 0) {\n        buf[i++] = '0';\n    } else {\n        char temp[12];\n        int t_idx = 0;\n        while (uval > 0) {\n            temp[t_idx++] = (char)((uval % 10) + '0');\n            uval /= 10;\n        }\n        while (t_idx > 0) {\n            buf[i++] = temp[--t_idx];\n        }\n    }\n\n    if (is_negative) {\n        // Shift string to make room for sign\n        int len = i;\n        while (i > 0) {\n            buf[i] = buf[i - 1];\n            i--;\n        }\n        buf[0] = '-';\n        i = len + 1;\n    }\n\n    buf[i] = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n\nvoid itoa(int value, char *buf) {\n    unsigned int uval;\n    int i = 0;\n    int is_negative = 0;\n\n    if (value == INT_MIN) {\n        is_negative = 1;\n        uval = (unsigned int)INT_MAX + 1;\n    } else {\n        if (value < 0) {\n            is_negative = 1;\n            uval = (unsigned int)(-value);\n        } else {\n            uval = (unsigned int)value;\n        }\n    }\n\n    if (uval == 0) {\n        buf[i++] = '0';\n    } else {\n        char temp[12];\n        int t_idx = 0;\n        while (uval > 0) {\n            temp[t_idx++] = (char)((uval % 10) + '0');\n            uval /= 10;\n        }\n        while (t_idx > 0) {\n            buf[i++] = temp[--t_idx];\n        }\n    }\n\n    if (is_negative) {\n        // Shift string to make room for sign\n        int len = i;\n        while (i > 0) {\n            buf[i] = buf[i - 1];\n            i--;\n        }\n        buf[0] = '-';\n        i = len + 1;\n    }\n\n    buf[i] = '\\0';\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 356,
+            "time_s": 33.07429661904462
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 356,
+        "time_s": 33.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "stack": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void stack_init(Stack *s); int stack_push(Stack *s, int v); int stack_pop(Stack *s, int *out)`. Fixed-capacity int stack (16). Include this exact definition in your code: typedef struct { int data[16]; int top; } Stack; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\ntypedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = 0;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 16) {\n        return -1;\n    }\n    s->data[s->top++] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top <= 0) {\n        return -1;\n    }\n    *out = s->data[--s->top];\n    return 0;\n}\n```",
+            "code": "typedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = 0;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 16) {\n        return -1;\n    }\n    s->data[s->top++] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top <= 0) {\n        return -1;\n    }\n    *out = s->data[--s->top];\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 158,
+            "time_s": 15.209596674016211
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 158,
+        "time_s": 15.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "popcount": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nunsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x) {\n        x &= (x - 1);\n        count++;\n    }\n    return count;\n}\n```",
+            "code": "unsigned popcount(unsigned x) {\n    unsigned count = 0;\n    while (x) {\n        x &= (x - 1);\n        count++;\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 53,
+            "time_s": 5.426069438981358
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 53,
+        "time_s": 5.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rot13": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nvoid rot13(char *s) {\n    if (!s) return;\n    for (; *s; s++) {\n        if (*s >= 'a' && *s <= 'z') {\n            *s = ((*s - 'a' + 13) % 26) + 'a';\n        } else if (*s >= 'A' && *s <= 'Z') {\n            *s = ((*s - 'A' + 13) % 26) + 'A';\n        }\n    }\n}\n```",
+            "code": "void rot13(char *s) {\n    if (!s) return;\n    for (; *s; s++) {\n        if (*s >= 'a' && *s <= 'z') {\n            *s = ((*s - 'a' + 13) % 26) + 'a';\n        } else if (*s >= 'A' && *s <= 'Z') {\n            *s = ((*s - 'A' + 13) % 26) + 'A';\n        }\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 128,
+            "time_s": 12.246084444981534
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 128,
+        "time_s": 12.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_csv_ints": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int parse_csv_ints(const char *s, int *out, int max)`. Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    char *endptr;\n\n    while (s && count < max) {\n        long val = strtol(s, &endptr, 10);\n        out[count++] = (int)val;\n        \n        if (*endptr == '\\0') {\n            break;\n        }\n        if (*endptr == ',') {\n            s = endptr + 1;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}\n```",
+            "code": "#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    char *endptr;\n\n    while (s && count < max) {\n        long val = strtol(s, &endptr, 10);\n        out[count++] = (int)val;\n        \n        if (*endptr == '\\0') {\n            break;\n        }\n        if (*endptr == ',') {\n            s = endptr + 1;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL parse(\"\") count 1 want 0",
+            "tokens": 152,
+            "time_s": 14.454546353023034
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int parse_csv_ints(const char *s, int *out, int max)` failed with: wrong_answer.\n\nTask: Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\n\nYour code:\n```c\n#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    int count = 0;\n    char *endptr;\n\n    while (s && count < max) {\n        long val = strtol(s, &endptr, 10);\n        out[count++] = (int)val;\n        \n        if (*endptr == '\\0') {\n            break;\n        }\n        if (*endptr == ',') {\n            s = endptr + 1;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}\n```\n\nCompiler/test output:\n```\nFAIL parse(\"\") count 1 want 0\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    if (s == NULL || *s == '\\0') {\n        return 0;\n    }\n\n    int count = 0;\n    char *endptr;\n\n    while (s && *s != '\\0' && count < max) {\n        char *next_s = (char *)s;\n        long val = strtol(next_s, &endptr, 10);\n        \n        if (next_s == endptr) {\n            break;\n        }\n\n        out[count++] = (int)val;\n        \n        if (*endptr == '\\0') {\n            break;\n        }\n        if (*endptr == ',') {\n            s = endptr + 1;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}\n```",
+            "code": "#include <stdlib.h>\n\nint parse_csv_ints(const char *s, int *out, int max) {\n    if (s == NULL || *s == '\\0') {\n        return 0;\n    }\n\n    int count = 0;\n    char *endptr;\n\n    while (s && *s != '\\0' && count < max) {\n        char *next_s = (char *)s;\n        long val = strtol(next_s, &endptr, 10);\n        \n        if (next_s == endptr) {\n            break;\n        }\n\n        out[count++] = (int)val;\n        \n        if (*endptr == '\\0') {\n            break;\n        }\n        if (*endptr == ',') {\n            s = endptr + 1;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 219,
+            "time_s": 21.735037876991555
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 371,
+        "time_s": 36.2,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      },
+      "bswap32": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `uint32_t bswap32(uint32_t x)`. Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0x000000FF) << 24) |\n           ((x & 0x0000FF00) << 8)  |\n           ((x & 0x00FF0000) >> 8)  |\n           ((x & 0xFF000000) >> 24);\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x) {\n    return ((x & 0x000000FF) << 24) |\n           ((x & 0x0000FF00) << 8)  |\n           ((x & 0x00FF0000) >> 8)  |\n           ((x & 0xFF000000) >> 24);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 121,
+            "time_s": 11.708990088023711
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 121,
+        "time_s": 11.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "trim": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <string.h>\n#include <ctype.h>\n\nvoid trim(char *s) {\n    if (s == NULL) return;\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) {\n        start++;\n    }\n\n    if (start != s) {\n        memmove(s, start, strlen(start) + 1);\n    }\n\n    int len = strlen(s);\n    while (len > 0 && isspace((unsigned char)s[len - 1])) {\n        s[--len] = '\\0';\n    }\n}\n```",
+            "code": "#include <string.h>\n#include <ctype.h>\n\nvoid trim(char *s) {\n    if (s == NULL) return;\n\n    char *start = s;\n    while (*start && isspace((unsigned char)*start)) {\n        start++;\n    }\n\n    if (start != s) {\n        memmove(s, start, strlen(start) + 1);\n    }\n\n    int len = strlen(s);\n    while (len > 0 && isspace((unsigned char)s[len - 1])) {\n        s[--len] = '\\0';\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 147,
+            "time_s": 13.837480682996102
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 147,
+        "time_s": 13.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "cmp_desc": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint cmp_desc(const void *a, const void *b) {\n    const int *ia = (const int *)a;\n    const int *ib = (const int *)b;\n\n    if (*ia < *ib) return 1;\n    if (*ia > *ib) return -1;\n    return 0;\n}\n```",
+            "code": "int cmp_desc(const void *a, const void *b) {\n    const int *ia = (const int *)a;\n    const int *ib = (const int *)b;\n\n    if (*ia < *ib) return 1;\n    if (*ia > *ib) return -1;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 82,
+            "time_s": 8.125367032014765
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 82,
+        "time_s": 8.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "ring": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```",
+            "code": "typedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) {\n        return -1;\n    }\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) {\n        return -1;\n    }\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 220,
+            "time_s": 21.00080388202332
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 220,
+        "time_s": 21.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "atoi_strict": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    const char *p = s;\n\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        return -1;\n    }\n\n    long val = 0;\n    while (*p != '\\0') {\n        if (*p < '0' || *p > '9') {\n            return -1;\n        }\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}\n```",
+            "code": "int atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    const char *p = s;\n\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        return -1;\n    }\n\n    long val = 0;\n    while (*p != '\\0') {\n        if (*p < '0' || *p > '9') {\n            return -1;\n        }\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018atoi_strict\u2019:\nsolution.c:2:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     if (s == NULL || *s == '\\0') {\n      |              ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | int atoi_strict(const char *s, int *out) {\nsolution.c:2:14: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     if (s == NULL || *s == '\\0') {\n      |              ^~~~",
+            "tokens": 205,
+            "time_s": 19.297382007003762
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int atoi_strict(const char *s, int *out)` failed with: compile_error.\n\nTask: Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\n\nYour code:\n```c\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    const char *p = s;\n\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        return -1;\n    }\n\n    long val = 0;\n    while (*p != '\\0') {\n        if (*p < '0' || *p > '9') {\n            return -1;\n        }\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018atoi_strict\u2019:\nsolution.c:2:14: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     if (s == NULL || *s == '\\0') {\n      |              ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | int atoi_strict(const char *s, int *out) {\nsolution.c:2:14: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     if (s == NULL || *s == '\\0') {\n      |              ^~~~\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    const char *p = s;\n\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        return -1;\n    }\n\n    long val = 0;\n    while (*p != '\\0') {\n        if (*p < '0' || *p > '9') {\n            return -1;\n        }\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (s == NULL || *s == '\\0') {\n        return -1;\n    }\n\n    int sign = 1;\n    const char *p = s;\n\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p == '\\0') {\n        return -1;\n    }\n\n    long val = 0;\n    while (*p != '\\0') {\n        if (*p < '0' || *p > '9') {\n            return -1;\n        }\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    *out = (int)(val * sign);\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 214,
+            "time_s": 22.62469426705502
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 419,
+        "time_s": 41.9,
+        "first_status": "compile_error",
+        "last_status": "pass"
+      },
+      "glob_match": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = pat;\n    const char *s_save = str;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat) {\n                if (*pat == '*') {\n                    pat++;\n                } else {\n                    while (*str && *pat != *str && *pat != '?') {\n                        str++;\n                        s_save = str;\n                    }\n                    if (*pat == '\\0' || (*pat != *str && *pat != '?')) {\n                        pat = p_save;\n                        str = s_save++;\n                        if (!str) return 0;\n                        continue;\n                    }\n                    pat++;\n                    str++;\n                }\n            }\n            return !*str;\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```",
+            "code": "int glob_match(const char *pat, const char *str) {\n    const char *p_save = pat;\n    const char *s_save = str;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat) {\n                if (*pat == '*') {\n                    pat++;\n                } else {\n                    while (*str && *pat != *str && *pat != '?') {\n                        str++;\n                        s_save = str;\n                    }\n                    if (*pat == '\\0' || (*pat != *str && *pat != '?')) {\n                        pat = p_save;\n                        str = s_save++;\n                        if (!str) return 0;\n                        continue;\n                    }\n                    pat++;\n                    str++;\n                }\n            }\n            return !*str;\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL \"anything\" should match \"*\"",
+            "tokens": 270,
+            "time_s": 25.307307828043122
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int glob_match(const char *pat, const char *str)` failed with: wrong_answer.\n\nTask: Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\n\nYour code:\n```c\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = pat;\n    const char *s_save = str;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat) {\n                if (*pat == '*') {\n                    pat++;\n                } else {\n                    while (*str && *pat != *str && *pat != '?') {\n                        str++;\n                        s_save = str;\n                    }\n                    if (*pat == '\\0' || (*pat != *str && *pat != '?')) {\n                        pat = p_save;\n                        str = s_save++;\n                        if (!str) return 0;\n                        continue;\n                    }\n                    pat++;\n                    str++;\n                }\n            }\n            return !*str;\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```\n\nCompiler/test output:\n```\nFAIL \"anything\" should match \"*\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```",
+            "code": "int glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018glob_match\u2019:\nsolution.c:2:26: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     const char *p_save = NULL;\n      |                          ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | int glob_match(const char *pat, const char *str) {\nsolution.c:2:26: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     const char *p_save = NULL;\n      |                          ^~~~",
+            "tokens": 199,
+            "time_s": 20.67526343197096
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `int glob_match(const char *pat, const char *str)` failed with: compile_error.\n\nTask: Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\n\nYour code:\n```c\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018glob_match\u2019:\nsolution.c:2:26: error: \u2018NULL\u2019 undeclared (first use in this function)\n    2 |     const char *p_save = NULL;\n      |                          ^~~~\nsolution.c:1:1: note: \u2018NULL\u2019 is defined in header \u2018<stddef.h>\u2019; this is probably fixable by adding \u2018#include <stddef.h>\u2019\n  +++ |+#include <stddef.h>\n    1 | int glob_match(const char *pat, const char *str) {\nsolution.c:2:26: note: each undeclared identifier is reported only once for each function it appears in\n    2 |     const char *p_save = NULL;\n      |                          ^~~~\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```",
+            "code": "#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL \"file.h\" should NOT match \"*.c\"",
+            "tokens": 208,
+            "time_s": 22.090428019990213
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `int glob_match(const char *pat, const char *str)` failed with: wrong_answer.\n\nTask: Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\n\nYour code:\n```c\n#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*pat) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (*pat == '\\0') {\n                return 1;\n            }\n        } else if (*str && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            str = ++s_save;\n        } else {\n            return 0;\n        }\n    }\n    return !*str;\n}\n```\n\nCompiler/test output:\n```\nFAIL \"file.h\" should NOT match \"*.c\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*str) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (!*pat) {\n                return 1;\n            }\n        } else if (*pat && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            s_save++;\n            str = s_save;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return !*pat;\n}\n```",
+            "code": "#include <stddef.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *p_save = NULL;\n    const char *s_save = NULL;\n\n    while (*str) {\n        if (*pat == '*') {\n            p_save = pat + 1;\n            s_save = str;\n            pat++;\n            while (*pat == '*') {\n                pat++;\n            }\n            if (!*pat) {\n                return 1;\n            }\n        } else if (*pat && (*pat == '?' || *pat == *str)) {\n            pat++;\n            str++;\n        } else if (p_save) {\n            pat = p_save;\n            s_save++;\n            str = s_save;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return !*pat;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 226,
+            "time_s": 22.809277456020936
+          }
+        ],
+        "passed_round": 4,
+        "rounds_used": 4,
+        "tokens": 903,
+        "time_s": 90.9,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      },
+      "rpn_eval": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr) {\n    double stack[1024];\n    int top = -1;\n    const char *p = expr;\n\n    while (*p) {\n        while (*p == ' ') p++;\n        if (!*p) break;\n\n        if (isdigit(*p)) {\n            stack[++top] = strtod(p, (char**)&p);\n        } else {\n            double b = stack[top--];\n            double a = stack[top--];\n            switch (*p) {\n                case '+': stack[++top] = a + b; break;\n                case '-': stack[++top] = a - b; break;\n                case '*': stack[++top] = a * b; break;\n                case '/': stack[++top] = a / b; break;\n            }\n            p++;\n        }\n    }\n    return stack[top];\n}\n```",
+            "code": "#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr) {\n    double stack[1024];\n    int top = -1;\n    const char *p = expr;\n\n    while (*p) {\n        while (*p == ' ') p++;\n        if (!*p) break;\n\n        if (isdigit(*p)) {\n            stack[++top] = strtod(p, (char**)&p);\n        } else {\n            double b = stack[top--];\n            double a = stack[top--];\n            switch (*p) {\n                case '+': stack[++top] = a + b; break;\n                case '-': stack[++top] = a - b; break;\n                case '*': stack[++top] = a * b; break;\n                case '/': stack[++top] = a / b; break;\n            }\n            p++;\n        }\n    }\n    return stack[top];\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 236,
+            "time_s": 22.179959666973446
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 236,
+        "time_s": 22.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_field": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (!line || !out || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (current_field <= idx) {\n        if (current_field == idx) {\n            size_t written = 0;\n            int quoted = 0;\n\n            if (*p == '\"') {\n                quoted = 1;\n                p++;\n            }\n\n            while (*p) {\n                if (quoted) {\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            if (written < cap - 1) out[written++] = '\"';\n                            p += 2;\n                        } else {\n                            quoted = 0;\n                            p++;\n                        }\n                    } else {\n                        if (written < cap - 1) out[written++] = *p;\n                        p++;\n                    }\n                } else {\n                    if (*p == ',') break;\n                    if (written < cap - 1) out[written++] = *p;\n                    p++;\n                }\n            }\n            out[written] = '\\0';\n            return (int)written;\n        }\n\n        if (*p == '\"') {\n            p++;\n            while (*p) {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') p += 2;\n                    else { p++; break; }\n                } else p++;\n            }\n            if (*p == ',') p++;\n        } else {\n            while (*p && *p != ',') p++;\n            if (*p == ',') p++;\n        }\n        current_field++;\n        if (!*p && current_field <= idx) {\n            if (current_field == idx) {\n                out[0] = '\\0';\n                return 0;\n            }\n            break;\n        }\n    }\n\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (!line || !out || cap == 0) return -1;\n\n    int current_field = 0;\n    const char *p = line;\n\n    while (current_field <= idx) {\n        if (current_field == idx) {\n            size_t written = 0;\n            int quoted = 0;\n\n            if (*p == '\"') {\n                quoted = 1;\n                p++;\n            }\n\n            while (*p) {\n                if (quoted) {\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            if (written < cap - 1) out[written++] = '\"';\n                            p += 2;\n                        } else {\n                            quoted = 0;\n                            p++;\n                        }\n                    } else {\n                        if (written < cap - 1) out[written++] = *p;\n                        p++;\n                    }\n                } else {\n                    if (*p == ',') break;\n                    if (written < cap - 1) out[written++] = *p;\n                    p++;\n                }\n            }\n            out[written] = '\\0';\n            return (int)written;\n        }\n\n        if (*p == '\"') {\n            p++;\n            while (*p) {\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') p += 2;\n                    else { p++; break; }\n                } else p++;\n            }\n            if (*p == ',') p++;\n        } else {\n            while (*p && *p != ',') p++;\n            if (*p == ',') p++;\n        }\n        current_field++;\n        if (!*p && current_field <= idx) {\n            if (current_field == idx) {\n                out[0] = '\\0';\n                return 0;\n            }\n            break;\n        }\n    }\n\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 489,
+            "time_s": 45.87103342602495
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 489,
+        "time_s": 45.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/models/gemma31/gemma-4-31B-it-Q4_K_M.gguf",
+        "--alias",
+        "gemma31",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18086",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "model_manifest": {
+        "target": "gemma31",
+        "repo": "unsloth/gemma-4-31B-it-GGUF",
+        "revision": "c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+        "files": [
+          {
+            "name": "gemma-4-31B-it-Q4_K_M.gguf",
+            "size": 18323733440,
+            "sha256": "38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84"
+          }
+        ],
+        "gpu_layers": 99,
+        "operations": true,
+        "path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/gemma31/gemma-4-31B-it-Q4_K_M.gguf"
+      },
+      "source_revision": "232844dde384233eca9e0eba36db9107aaf3944a",
+      "runtime_revision": "309dc3403ad7ce504ef0dec3d3cae079d08e0616",
+      "note": "New runtime; compare accuracy under pinned sampling. Speed also depends on runtime and GPU offload.",
+      "finished_at": 1796668130.589089
+    },
+    "date": "2026-12-07 13:28"
+  }
+]
