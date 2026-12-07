@@ -48,7 +48,7 @@ TARGETS = ["gptoss", "gptoss-vllm", "gptoss120", "gemma", "coder-next", "devstra
            "llama33", "qwen3-30b",
            "qwen35-122b", "qwen35-27b", "laguna-s", "nemotron3", "katcoder", "katcoder-reap",
            "ling", "seed-oss", "deepseek-v4", "nex25-mini", "kimi-k3", "flint", "lfm3-1.7b", "inkling2-mini"]
-NAMES = {"nemotron35-super-vl": "NVIDIA Nemotron 3.5 Super VL 120B-A12B", "gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
+NAMES = {"qwen4-35b": "Qwen4-35B-A3B", "comet60": "Comet 60B-A12B", "hypernova60": "HyperNova 60B 2605", "gemma31": "Gemma 4 31B IT", "nemotron35-super-vl": "NVIDIA Nemotron 3.5 Super VL 120B-A12B", "gptoss": "gpt-oss-20b", "gptoss-vllm": "gpt-oss-20b (vLLM)",
          "gptoss120": "gpt-oss-120b", "gemma": "gemma-4-26b", "coder-next": "qwen3-coder-next 80B",
          "devstral": "devstral-2 24b", "devstral2": "devstral-2 24b (rerun)",
          "mistral-small4": "mistral-small-4 119B",
@@ -80,6 +80,11 @@ NAMES = {"nemotron35-super-vl": "NVIDIA Nemotron 3.5 Super VL 120B-A12B", "gptos
 # few experts, so "active" is the per-token compute footprint and the reason a 125B model
 # can decode like a 6B one. Active params and expert counts from the model cards.
 ARCH = {
+    "qwen4-35b": ("MoE", "57B incl. embeddings/MTP", "3.8B", "256, top-8 +1"),
+    "comet60": ("MoE", "61.1B", "12.3B", "256, top-22"),
+    "hypernova60": ("MoE", "59B", "—", "—"),
+    "gemma31": ("dense", "31B", "31B", "—"),
+    "nemotron35-super-vl": ("MoE", "124.5B", "12B", "—"),
     "flint": ("MoE", "39.8B", "2.5B", "—"),
     "lfm3-1.7b": ("dense", "1.7B", "1.7B", "—"),
     "inkling2-mini": ("MoE", "26.4B", "—", "128, top-8"),
