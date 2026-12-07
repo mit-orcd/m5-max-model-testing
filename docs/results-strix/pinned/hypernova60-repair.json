@@ -1,0 +1,586 @@
+[
+  {
+    "target": "hypernova60",
+    "model": "hypernova60",
+    "lang": "c",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-44-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b1-309dc34",
+        "model_path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/hypernova60/Hypernova-60B-2605.Q4_K_M.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "8d326e0f4f4e"
+      }
+    },
+    "tasks": 19,
+    "one_shot": 14,
+    "repaired": 4,
+    "never": 1,
+    "repair_rate": 0.8,
+    "median_rounds_repaired": 2.5,
+    "total_tokens": 26399,
+    "waste_tokens": 21785,
+    "total_time_s": 484.5,
+    "per_task": {
+      "reverse_string": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void reverse_string(char *s)`. Reverses s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nvoid reverse_string(char *s)\n{\n    if (s == NULL) return;\n\n    char *end = s;\n    while (*end != '\\0')\n        ++end;\n    if (end == s) return;          // empty string\n\n    --end;                         // point to last character\n    while (s < end) {\n        char tmp = *s;\n        *s = *end;\n        *end = tmp;\n        ++s;\n        --end;\n    }\n}\n```",
+            "code": "#include <stddef.h>\n\nvoid reverse_string(char *s)\n{\n    if (s == NULL) return;\n\n    char *end = s;\n    while (*end != '\\0')\n        ++end;\n    if (end == s) return;          // empty string\n\n    --end;                         // point to last character\n    while (s < end) {\n        char tmp = *s;\n        *s = *end;\n        *end = tmp;\n        ++s;\n        --end;\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 203,
+            "time_s": 3.919943158980459
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 203,
+        "time_s": 3.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_prime": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int is_prime(int n)`. Returns 1 if n is prime, 0 otherwise. n <= 1 is not prime.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <math.h>\n\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n == 2) return 1;\n    if (n % 2 == 0) return 0;\n\n    for (int i = 3; i * i <= n; i += 2) {\n        if (n % i == 0) return 0;\n    }\n    return 1;\n}\n```",
+            "code": "#include <math.h>\n\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    if (n == 2) return 1;\n    if (n % 2 == 0) return 0;\n\n    for (int i = 3; i * i <= n; i += 2) {\n        if (n % i == 0) return 0;\n    }\n    return 1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 217,
+            "time_s": 3.8511892419774085
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 217,
+        "time_s": 3.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "fizzbuzz": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `const char *fizzbuzz(int n)`. Returns \"FizzBuzz\" if n divisible by 15, \"Fizz\" by 3, \"Buzz\" by 5, else the decimal string of n. A static buffer is fine.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdio.h>\n\nconst char *fizzbuzz(int n)\n{\n    static char buf[32];\n\n    if (n % 15 == 0)\n        return \"FizzBuzz\";\n    if (n % 3 == 0)\n        return \"Fizz\";\n    if (n % 5 == 0)\n        return \"Buzz\";\n\n    snprintf(buf, sizeof(buf), \"%d\", n);\n    return buf;\n}\n```",
+            "code": "#include <stdio.h>\n\nconst char *fizzbuzz(int n)\n{\n    static char buf[32];\n\n    if (n % 15 == 0)\n        return \"FizzBuzz\";\n    if (n % 3 == 0)\n        return \"Fizz\";\n    if (n % 5 == 0)\n        return \"Buzz\";\n\n    snprintf(buf, sizeof(buf), \"%d\", n);\n    return buf;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 349,
+            "time_s": 6.1649838449957315
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 349,
+        "time_s": 6.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "binary_search": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int binary_search(const int *a, int n, int key)`. a is sorted ascending, n elements. Returns the index of key, or -1 if absent.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint binary_search(const int *a, int n, int key)\n{\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + ((high - low) >> 1);\n        if (a[mid] == key)\n            return mid;\n        else if (a[mid] < key)\n            low = mid + 1;\n        else\n            high = mid - 1;\n    }\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n\nint binary_search(const int *a, int n, int key)\n{\n    int low = 0;\n    int high = n - 1;\n\n    while (low <= high) {\n        int mid = low + ((high - low) >> 1);\n        if (a[mid] == key)\n            return mid;\n        else if (a[mid] < key)\n            low = mid + 1;\n        else\n            high = mid - 1;\n    }\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 204,
+            "time_s": 3.639515038987156
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 204,
+        "time_s": 3.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "count_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint count_words(const char *s)\n{\n    int count = 0;\n\n    while (*s) {\n        /* skip leading spaces */\n        while (*s == ' ')\n            ++s;\n\n        if (*s == '\\0')\n            break;\n\n        /* we've found a word */\n        ++count;\n\n        /* skip the rest of the word */\n        while (*s != ' ' && *s != '\\0')\n            ++s;\n    }\n\n    return count;\n}\n```",
+            "code": "#include <stddef.h>\n\nint count_words(const char *s)\n{\n    int count = 0;\n\n    while (*s) {\n        /* skip leading spaces */\n        while (*s == ' ')\n            ++s;\n\n        if (*s == '\\0')\n            break;\n\n        /* we've found a word */\n        ++count;\n\n        /* skip the rest of the word */\n        while (*s != ' ' && *s != '\\0')\n            ++s;\n    }\n\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 243,
+            "time_s": 4.338396472012391
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 243,
+        "time_s": 4.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "max_subarray": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int max_subarray(const int *a, int n)`. Returns the maximum sum of any non-empty contiguous subarray (Kadane). n >= 1.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint max_subarray(const int *a, int n)\n{\n    int max_ending_here = a[0];\n    int max_so_far      = a[0];\n\n    for (int i = 1; i < n; ++i) {\n        if (max_ending_here > 0)\n            max_ending_here += a[i];\n        else\n            max_ending_here = a[i];\n\n        if (max_ending_here > max_so_far)\n            max_so_far = max_ending_here;\n    }\n    return max_so_far;\n}\n```",
+            "code": "#include <stddef.h>\n\nint max_subarray(const int *a, int n)\n{\n    int max_ending_here = a[0];\n    int max_so_far      = a[0];\n\n    for (int i = 1; i < n; ++i) {\n        if (max_ending_here > 0)\n            max_ending_here += a[i];\n        else\n            max_ending_here = a[i];\n\n        if (max_ending_here > max_so_far)\n            max_so_far = max_ending_here;\n    }\n    return max_so_far;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 220,
+            "time_s": 3.9473230429866817
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 220,
+        "time_s": 3.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "itoa": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <limits.h>\n\nvoid itoa(int value, char *buf)\n{\n    /* Handle zero explicitly */\n    if (value == 0) {\n        *buf = '0';\n        *(buf + 1) = '\\0';\n        return;\n    }\n\n    /* Determine sign and work with a positive long long */\n    int negative = (value < 0);\n    long long n = value;\n    if (negative) {\n        n = -(long long)value;               /* safe for INT_MIN */\n    }\n\n    /* Temporary buffer for digits (max 10 digits for 32\u2011bit int + sign) */\n    char tmp[12];\n    int i = 0;\n\n    while (n > 0) {\n        tmp[i++] = (char)('0' + (n % 10));\n        n /= 10;\n    }\n\n    /* Write sign if needed */\n    if (negative) {\n        buf[0] = '-';\n        buf = buf + 1;\n    }\n\n    /* Reverse the digits into the output buffer */\n    while (i--) {\n        *buf++ = tmp[i];\n    }\n    *buf = '\\0';\n}\n```",
+            "code": "#include <limits.h>\n\nvoid itoa(int value, char *buf)\n{\n    /* Handle zero explicitly */\n    if (value == 0) {\n        *buf = '0';\n        *(buf + 1) = '\\0';\n        return;\n    }\n\n    /* Determine sign and work with a positive long long */\n    int negative = (value < 0);\n    long long n = value;\n    if (negative) {\n        n = -(long long)value;               /* safe for INT_MIN */\n    }\n\n    /* Temporary buffer for digits (max 10 digits for 32\u2011bit int + sign) */\n    char tmp[12];\n    int i = 0;\n\n    while (n > 0) {\n        tmp[i++] = (char)('0' + (n % 10));\n        n /= 10;\n    }\n\n    /* Write sign if needed */\n    if (negative) {\n        buf[0] = '-';\n        buf = buf + 1;\n    }\n\n    /* Reverse the digits into the output buffer */\n    while (i--) {\n        *buf++ = tmp[i];\n    }\n    *buf = '\\0';\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 396,
+            "time_s": 6.993551446008496
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 396,
+        "time_s": 7.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "stack": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void stack_init(Stack *s); int stack_push(Stack *s, int v); int stack_pop(Stack *s, int *out)`. Fixed-capacity int stack (16). Include this exact definition in your code: typedef struct { int data[16]; int top; } Stack; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\ntypedef struct {\n    int data[16];\n    int top;\n} Stack;\n\nvoid stack_init(Stack *s) {\n    if (s) {\n        s->top = 0;\n    }\n}\n\nint stack_push(Stack *s, int v) {\n    if (!s) return -1;\n    if (s->top >= 16) return -1;          /* full */\n    s->data[s->top++] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (!s) return -1;\n    if (s->top == 0) return -1;           /* empty */\n    if (!out) return -1;\n    *out = s->data[--s->top];\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\ntypedef struct {\n    int data[16];\n    int top;\n} Stack;\n\nvoid stack_init(Stack *s) {\n    if (s) {\n        s->top = 0;\n    }\n}\n\nint stack_push(Stack *s, int v) {\n    if (!s) return -1;\n    if (s->top >= 16) return -1;          /* full */\n    s->data[s->top++] = v;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (!s) return -1;\n    if (s->top == 0) return -1;           /* empty */\n    if (!out) return -1;\n    *out = s->data[--s->top];\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 312,
+            "time_s": 5.558584339014487
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 312,
+        "time_s": 5.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "popcount": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nstatic unsigned popcount(unsigned x)\n{\n    /* 32-bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;\n}\n```",
+            "code": "#include <stddef.h>\n\nstatic unsigned popcount(unsigned x)\n{\n    /* 32-bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;\n}",
+            "status": "link_error",
+            "note": "/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccoXayEa.o: in function `check':\ntest.c:(.text+0x18): undefined reference to `popcount'\ncollect2: error: ld returned 1 exit status",
+            "tokens": 211,
+            "time_s": 3.7849064449837897
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `unsigned popcount(unsigned x)` failed with: link_error.\n\nTask: Returns the number of set bits in x.\n\nYour code:\n```c\n#include <stddef.h>\n\nstatic unsigned popcount(unsigned x)\n{\n    /* 32-bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;\n}\n```\n\nCompiler/test output:\n```\n/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccoXayEa.o: in function `check':\ntest.c:(.text+0x18): undefined reference to `popcount'\ncollect2: error: ld returned 1 exit status\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nunsigned popcount(unsigned x)\n{\n    /* 32-bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;\n}\n```",
+            "code": "#include <stddef.h>\n\nunsigned popcount(unsigned x)\n{\n    /* 32-bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 244,
+            "time_s": 4.911113276000833
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 455,
+        "time_s": 8.7,
+        "first_status": "link_error",
+        "last_status": "pass"
+      },
+      "rot13": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n\nvoid rot13(char *s)\n{\n    for ( ; *s != '\\0'; ++s )\n    {\n        if (isalpha((unsigned char)*s))\n        {\n            char c = *s;\n            if (c >= 'a')\n            {\n                *s = (char)('a' + (c - 'a' + 13) % 26);\n            }\n            else\n            {\n                *s = (char)('A' + (c - 'A' + 13) % 26);\n            }\n        }\n    }\n}\n```",
+            "code": "#include <ctype.h>\n\nvoid rot13(char *s)\n{\n    for ( ; *s != '\\0'; ++s )\n    {\n        if (isalpha((unsigned char)*s))\n        {\n            char c = *s;\n            if (c >= 'a')\n            {\n                *s = (char)('a' + (c - 'a' + 13) % 26);\n            }\n            else\n            {\n                *s = (char)('A' + (c - 'A' + 13) % 26);\n            }\n        }\n    }\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 233,
+            "time_s": 4.1456984560063574
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 233,
+        "time_s": 4.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_csv_ints": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int parse_csv_ints(const char *s, int *out, int max)`. Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max)\n{\n    int count = 0;\n    int sign  = 1;\n    int value = 0;\n    int in_number = 0;\n\n    for (const char *p = s; ; ++p) {\n        if (*p == '-' && !in_number) {\n            sign = -1;\n            continue;\n        }\n        if (*p >= '0' && *p <= '9') {\n            value = value * 10 + (*p - '0');\n            in_number = 1;\n            continue;\n        }\n        if (*p == ',' || *p == '\\0') {\n            if (in_number) {\n                if (count < max)\n                    out[count] = sign * value;\n                ++count;\n            }\n            sign = 1;\n            value = 0;\n            in_number = 0;\n            if (*p == '\\0')\n                break;\n        }\n    }\n    return count;\n}\n```",
+            "code": "#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max)\n{\n    int count = 0;\n    int sign  = 1;\n    int value = 0;\n    int in_number = 0;\n\n    for (const char *p = s; ; ++p) {\n        if (*p == '-' && !in_number) {\n            sign = -1;\n            continue;\n        }\n        if (*p >= '0' && *p <= '9') {\n            value = value * 10 + (*p - '0');\n            in_number = 1;\n            continue;\n        }\n        if (*p == ',' || *p == '\\0') {\n            if (in_number) {\n                if (count < max)\n                    out[count] = sign * value;\n                ++count;\n            }\n            sign = 1;\n            value = 0;\n            in_number = 0;\n            if (*p == '\\0')\n                break;\n        }\n    }\n    return count;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL parse(\"1,2,3,4,5\") count 5 want 2",
+            "tokens": 581,
+            "time_s": 10.170669112994801
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int parse_csv_ints(const char *s, int *out, int max)` failed with: wrong_answer.\n\nTask: Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).\n\nYour code:\n```c\n#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max)\n{\n    int count = 0;\n    int sign  = 1;\n    int value = 0;\n    int in_number = 0;\n\n    for (const char *p = s; ; ++p) {\n        if (*p == '-' && !in_number) {\n            sign = -1;\n            continue;\n        }\n        if (*p >= '0' && *p <= '9') {\n            value = value * 10 + (*p - '0');\n            in_number = 1;\n            continue;\n        }\n        if (*p == ',' || *p == '\\0') {\n            if (in_number) {\n                if (count < max)\n                    out[count] = sign * value;\n                ++count;\n            }\n            sign = 1;\n            value = 0;\n            in_number = 0;\n            if (*p == '\\0')\n                break;\n        }\n    }\n    return count;\n}\n```\n\nCompiler/test output:\n```\nFAIL parse(\"1,2,3,4,5\") count 5 want 2\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max)\n{\n    int count = 0;\n    int sign  = 1;\n    int value = 0;\n    int in_number = 0;\n\n    for (const char *p = s; ; ++p) {\n        if (*p == '-' && !in_number) {\n            sign = -1;\n            continue;\n        }\n        if (*p >= '0' && *p <= '9') {\n            value = value * 10 + (*p - '0');\n            in_number = 1;\n            continue;\n        }\n        if (*p == ',' || *p == '\\0') {\n            if (in_number) {\n                if (count < max)\n                    out[count] = sign * value;\n                if (count < max)\n                    ++count;\n            }\n            sign = 1;\n            value = 0;\n            in_number = 0;\n            if (*p == '\\0')\n                break;\n        }\n    }\n    return count;\n}\n```",
+            "code": "#include <stddef.h>\n\nint parse_csv_ints(const char *s, int *out, int max)\n{\n    int count = 0;\n    int sign  = 1;\n    int value = 0;\n    int in_number = 0;\n\n    for (const char *p = s; ; ++p) {\n        if (*p == '-' && !in_number) {\n            sign = -1;\n            continue;\n        }\n        if (*p >= '0' && *p <= '9') {\n            value = value * 10 + (*p - '0');\n            in_number = 1;\n            continue;\n        }\n        if (*p == ',' || *p == '\\0') {\n            if (in_number) {\n                if (count < max)\n                    out[count] = sign * value;\n                if (count < max)\n                    ++count;\n            }\n            sign = 1;\n            value = 0;\n            in_number = 0;\n            if (*p == '\\0')\n                break;\n        }\n    }\n    return count;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 742,
+            "time_s": 13.75781597700552
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 1323,
+        "time_s": 23.9,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      },
+      "bswap32": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `uint32_t bswap32(uint32_t x)`. Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nstatic inline uint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n           ((x & 0x0000FF00U) <<  8) |\n           ((x & 0x00FF0000U) >>  8) |\n           ((x & 0xFF000000U) >> 24);\n}\n```",
+            "code": "#include <stdint.h>\n\nstatic inline uint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n           ((x & 0x0000FF00U) <<  8) |\n           ((x & 0x00FF0000U) >>  8) |\n           ((x & 0xFF000000U) >> 24);\n}",
+            "status": "link_error",
+            "note": "/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/cczVpqjT.o: in function `check':\ntest.c:(.text+0x18): undefined reference to `bswap32'\ncollect2: error: ld returned 1 exit status",
+            "tokens": 146,
+            "time_s": 2.7564396649831906
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `uint32_t bswap32(uint32_t x)` failed with: link_error.\n\nTask: Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\n\nYour code:\n```c\n#include <stdint.h>\n\nstatic inline uint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n           ((x & 0x0000FF00U) <<  8) |\n           ((x & 0x00FF0000U) >>  8) |\n           ((x & 0xFF000000U) >> 24);\n}\n```\n\nCompiler/test output:\n```\n/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/cczVpqjT.o: in function `check':\ntest.c:(.text+0x18): undefined reference to `bswap32'\ncollect2: error: ld returned 1 exit status\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token",
+            "tokens": 296,
+            "time_s": 6.0548067610070575
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `uint32_t bswap32(uint32_t x)` failed with: compile_error.\n\nTask: Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\n\nYour code:\n```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token",
+            "tokens": 2626,
+            "time_s": 47.10757868399378
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `uint32_t bswap32(uint32_t x)` failed with: compile_error.\n\nTask: Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\n\nYour code:\n```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token",
+            "tokens": 1132,
+            "time_s": 19.939931412023725
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous C solution to `uint32_t bswap32(uint32_t x)` failed with: compile_error.\n\nTask: Returns x with its four bytes reversed (endian swap). Include <stdint.h> yourself.\n\nYour code:\n```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```\n\nCompiler/test output:\n```\nsolution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}\n```",
+            "code": "#include <stdint.h>\n\nuint32_t bswap32(uint32_t x)\n{\n    return ((x & 0x000000FFU) << 24) |\n            ((x & 0x0000FF00U) << 8) |\n            ((x & 0x00FF0000U) >> 8) |\n            ((x & 0xFF000000U) >> 24));\n}",
+            "status": "compile_error",
+            "note": "solution.c: In function \u2018bswap32\u2019:\nsolution.c:8:38: error: expected \u2018;\u2019 before \u2018)\u2019 token\n    8 |             ((x & 0xFF000000U) >> 24));\n      |                                      ^\n      |                                      ;\nsolution.c:8:38: error: expected statement before \u2018)\u2019 token",
+            "tokens": 950,
+            "time_s": 18.214309022994712
+          }
+        ],
+        "passed_round": 0,
+        "rounds_used": 5,
+        "tokens": 5150,
+        "time_s": 94.1,
+        "first_status": "link_error",
+        "last_status": "compile_error"
+      },
+      "trim": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s)\n{\n    if (!s) return;\n\n    /* Find first non\u2011whitespace character */\n    char *start = s;\n    while (*start && isspace((unsigned char)*start))\n        ++start;\n\n    /* If the string is all whitespace, clear it */\n    if (!*start) {\n        *s = '\\0';\n        return;\n    }\n\n    /* Find last non\u2011whitespace character */\n    char *end = start + strlen(start) - 1;\n    while (end > start && isspace((unsigned char)*end))\n        --end;\n\n    /* Copy the trimmed content back */\n    size_t len = (size_t)(end - start + 1);\n    memmove(s, start, len);\n    s[len] = '\\0';\n}\n```",
+            "code": "#include <ctype.h>\n#include <string.h>\n\nvoid trim(char *s)\n{\n    if (!s) return;\n\n    /* Find first non\u2011whitespace character */\n    char *start = s;\n    while (*start && isspace((unsigned char)*start))\n        ++start;\n\n    /* If the string is all whitespace, clear it */\n    if (!*start) {\n        *s = '\\0';\n        return;\n    }\n\n    /* Find last non\u2011whitespace character */\n    char *end = start + strlen(start) - 1;\n    while (end > start && isspace((unsigned char)*end))\n        --end;\n\n    /* Copy the trimmed content back */\n    size_t len = (size_t)(end - start + 1);\n    memmove(s, start, len);\n    s[len] = '\\0';\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 303,
+            "time_s": 6.674475320003694
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 303,
+        "time_s": 6.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "cmp_desc": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint cmp_desc(const void *a, const void *b)\n{\n    const int *ia = (const int *)a;\n    const int *ib = (const int *)b;\n\n    int av = *ia;\n    int bv = *ib;\n\n    if (av > bv)\n        return -1;\n    else if (av < bv)\n        return 1;\n    else\n        return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\nint cmp_desc(const void *a, const void *b)\n{\n    const int *ia = (const int *)a;\n    const int *ib = (const int *)b;\n\n    int av = *ia;\n    int bv = *ib;\n\n    if (av > bv)\n        return -1;\n    else if (av < bv)\n        return 1;\n    else\n        return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 240,
+            "time_s": 6.133755821007071
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 240,
+        "time_s": 6.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "ring": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\n/* Initialize the ring buffer */\nvoid ring_init(Ring *r)\n{\n    if (r == NULL) return;\n    r->head = 0;\n    r->count = 0;\n}\n\n/* Push a value onto the ring buffer.\n   Returns 0 on success, -1 if the buffer is full. */\nint ring_push(Ring *r, int v)\n{\n    if (r == NULL) return -1;\n    if (r->count == 8) return -1;               /* full */\n\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\n/* Pop a value from the ring buffer.\n   Returns 0 on success, -1 if the buffer is empty. */\nint ring_pop(Ring *r, int *out)\n{\n    if (r == NULL || out == NULL) return -1;\n    if (r->count == 0) return -1;                /* empty */\n\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```",
+            "code": "#include <stddef.h>\n\ntypedef struct {\n    int data[8];\n    int head;\n    int count;\n} Ring;\n\n/* Initialize the ring buffer */\nvoid ring_init(Ring *r)\n{\n    if (r == NULL) return;\n    r->head = 0;\n    r->count = 0;\n}\n\n/* Push a value onto the ring buffer.\n   Returns 0 on success, -1 if the buffer is full. */\nint ring_push(Ring *r, int v)\n{\n    if (r == NULL) return -1;\n    if (r->count == 8) return -1;               /* full */\n\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\n/* Pop a value from the ring buffer.\n   Returns 0 on success, -1 if the buffer is empty. */\nint ring_pop(Ring *r, int *out)\n{\n    if (r == NULL || out == NULL) return -1;\n    if (r->count == 0) return -1;                /* empty */\n\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 537,
+            "time_s": 10.619064669997897
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 537,
+        "time_s": 10.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "atoi_strict": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <ctype.h>\n\nint atoi_strict(const char *s, int *out)\n{\n    if (!s || !out)\n        return -1;\n\n    const char *p = s;\n    int sign = 1;\n\n    if (*p == '-')\n    {\n        sign = -1;\n        ++p;\n    }\n\n    if (!isdigit((unsigned char)*p))\n        return -1;                     /* no digits */\n\n    int value = 0;\n    while (isdigit((unsigned char)*p))\n    {\n        value = value * 10 + (*p - '0');\n        ++p;\n    }\n\n    if (*p != '\\0')\n        return -1;                     /* trailing characters */\n\n    *out = sign * value;\n    return 0;\n}\n```",
+            "code": "#include <ctype.h>\n\nint atoi_strict(const char *s, int *out)\n{\n    if (!s || !out)\n        return -1;\n\n    const char *p = s;\n    int sign = 1;\n\n    if (*p == '-')\n    {\n        sign = -1;\n        ++p;\n    }\n\n    if (!isdigit((unsigned char)*p))\n        return -1;                     /* no digits */\n\n    int value = 0;\n    while (isdigit((unsigned char)*p))\n    {\n        value = value * 10 + (*p - '0');\n        ++p;\n    }\n\n    if (*p != '\\0')\n        return -1;                     /* trailing characters */\n\n    *out = sign * value;\n    return 0;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 509,
+            "time_s": 9.406238457013387
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 509,
+        "time_s": 9.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "glob_match": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}\n```",
+            "code": "/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}",
+            "status": "wrong_answer",
+            "note": "FAIL \"anything\" should match \"*\"",
+            "tokens": 628,
+            "time_s": 12.239074598997831
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int glob_match(const char *pat, const char *str)` failed with: wrong_answer.\n\nTask: Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\n\nYour code:\n```c\n/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}\n```\n\nCompiler/test output:\n```\nFAIL \"anything\" should match \"*\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* If the pattern ends after the '*', it matches anything */\n        if (*pat == '\\0')\n            return 1;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}\n```",
+            "code": "/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* If the pattern ends after the '*', it matches anything */\n        if (*pat == '\\0')\n            return 1;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}",
+            "status": "wrong_answer",
+            "note": "FAIL \"abc\" should match \"*c\"",
+            "tokens": 1217,
+            "time_s": 22.139220000011846
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `int glob_match(const char *pat, const char *str)` failed with: wrong_answer.\n\nTask: Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\n\nYour code:\n```c\n/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return (*str == '\\0') ? 1 : 0;\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*pat == '*')\n            ++pat;\n\n        /* If the pattern ends after the '*', it matches anything */\n        if (*pat == '\\0')\n            return 1;\n\n        /* Try to match the rest of the pattern with the current string,\n           or consume one character from the string and try again. */\n        if (match(pat, str))\n            return 1;\n        if (*str && match(pat, str + 1))\n            return 1;\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (!*pat || !*str || *pat != *str)\n        return 0;\n    return match(pat + 1, str + 1);\n}\n```\n\nCompiler/test output:\n```\nFAIL \"abc\" should match \"*c\"\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return *str == '\\0';\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*(pat + 1) == '*')\n            ++pat;\n\n        /* If the pattern ends after the '*', it matches anything */\n        if (*(pat + 1) == '\\0')\n            return 1;\n\n        /* Try to match the rest of the pattern with the current string\n           (zero characters consumed by '*') */\n        if (match(pat + 1, str))\n            return 1;\n\n        /* Try to consume one character from the string and keep the '*'\n           (allowing it to consume more later) */\n        if (*str && match(pat, str + 1))\n            return 1;\n\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (*pat != *str)\n        return 0;\n\n    return match(pat + 1, str + 1);\n}\n```",
+            "code": "/* glob_match.c - shell style pattern matching */\n#include <stddef.h>\n\n/* Forward declaration of the recursive helper */\nstatic int match(const char *pat, const char *str);\n\n/* Public API */\nint glob_match(const char *pat, const char *str)\n{\n    return match(pat, str);\n}\n\n/* Recursive matcher */\nstatic int match(const char *pat, const char *str)\n{\n    /* End of pattern: succeed only if also end of string */\n    if (*pat == '\\0')\n        return *str == '\\0';\n\n    if (*pat == '*') {\n        /* Collapse consecutive '*' to a single one */\n        while (*(pat + 1) == '*')\n            ++pat;\n\n        /* If the pattern ends after the '*', it matches anything */\n        if (*(pat + 1) == '\\0')\n            return 1;\n\n        /* Try to match the rest of the pattern with the current string\n           (zero characters consumed by '*') */\n        if (match(pat + 1, str))\n            return 1;\n\n        /* Try to consume one character from the string and keep the '*'\n           (allowing it to consume more later) */\n        if (*str && match(pat, str + 1))\n            return 1;\n\n        return 0;\n    }\n\n    if (*pat == '?') {\n        if (!*str)\n            return 0;\n        return match(pat + 1, str + 1);\n    }\n\n    /* Literal character */\n    if (*pat != *str)\n        return 0;\n\n    return match(pat + 1, str + 1);\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 2123,
+            "time_s": 38.17330640900764
+          }
+        ],
+        "passed_round": 3,
+        "rounds_used": 3,
+        "tokens": 3968,
+        "time_s": 72.6,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      },
+      "rpn_eval": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr)\n{\n    size_t len = strlen(expr);\n    size_t max_tokens = len / 2 + 2;               /* enough for numbers + operators */\n    double *stack = malloc(max_tokens * sizeof(double));\n    if (!stack) return 0.0;                         /* allocation failure guard */\n\n    int top = -1;\n    const char *p = expr;\n\n    while (*p) {\n        /* skip spaces */\n        while (*p == ' ') ++p;\n        if (!*p) break;\n\n        if (isdigit((unsigned char)*p)) {\n            /* parse integer */\n            long val = strtol(p, (char **)(&p), 10);\n            stack[++top] = (double)val;\n        } else {\n            /* operator */\n            double b = stack[top--];\n            double a = stack[top--];\n            double r = 0.0;\n            switch (*p) {\n                case '+': r = a + b; break;\n                case '-': r = a - b; break;\n                case '*': r = a * b; break;\n                case '/': r = a / b; break;   /* input guaranteed valid */\n            }\n            stack[++top] = r;\n            ++p;   /* move past operator */\n        }\n    }\n\n    double result = stack[top];\n    free(stack);\n    return result;\n}\n```",
+            "code": "#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr)\n{\n    size_t len = strlen(expr);\n    size_t max_tokens = len / 2 + 2;               /* enough for numbers + operators */\n    double *stack = malloc(max_tokens * sizeof(double));\n    if (!stack) return 0.0;                         /* allocation failure guard */\n\n    int top = -1;\n    const char *p = expr;\n\n    while (*p) {\n        /* skip spaces */\n        while (*p == ' ') ++p;\n        if (!*p) break;\n\n        if (isdigit((unsigned char)*p)) {\n            /* parse integer */\n            long val = strtol(p, (char **)(&p), 10);\n            stack[++top] = (double)val;\n        } else {\n            /* operator */\n            double b = stack[top--];\n            double a = stack[top--];\n            double r = 0.0;\n            switch (*p) {\n                case '+': r = a + b; break;\n                case '-': r = a - b; break;\n                case '*': r = a * b; break;\n                case '/': r = a / b; break;   /* input guaranteed valid */\n            }\n            stack[++top] = r;\n            ++p;   /* move past operator */\n        }\n    }\n\n    double result = stack[top];\n    free(stack);\n    return result;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 648,
+            "time_s": 11.726770744018722
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 648,
+        "time_s": 11.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_field": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\nReply with only a C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180 rules.\n *\n * Parameters\n *   line : null\u2011terminated CSV line (may end with '\\r' or '\\n')\n *   idx  : field index to extract\n *   out  : buffer where the unescaped field will be written\n *   cap  : capacity of `out` (must be at least 1 to store the terminating NUL)\n *\n * Returns\n *   length of the extracted field (number of characters placed into `out`),\n *   or -1 if `idx` is out of range.\n *\n * Behaviour\n *   - Fields may be quoted with double quotes. Inside a quoted field a pair\n *     of double quotes (`\"\"`) represents a single literal quote.\n *   - Unquoted fields are terminated by a comma or the end of the line.\n *   - The result is truncated to `cap-1` characters (if `cap > 0`);\n *     the buffer is always NUL\u2011terminated when possible.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line) return -1;\n\n    size_t i = 0;               /* position in the input line            */\n    int field = 0;               /* current field index                    */\n    size_t out_len = 0;          /* number of characters written to out    */\n\n    /* Helper to write a character respecting the capacity */\n    #define WRITE(ch)                                          \\\n        do {                                                    \\\n            if (out_len + 1 < cap) {                           \\\n                out[out_len] = (ch);                            \\\n                ++out_len;                                      \\\n            }                                                   \\\n        } while (0)\n\n    while (line[i] && line[i] != '\\r' && line[i] != '\\n') {\n        if (field == idx) {\n            if (line[i] == '\"') {               /* quoted field */\n                ++i;                             /* skip opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"') {\n                        WRITE('\"');\n                        i += 2;                     /* escaped quote */\n                    } else {\n                        WRITE(line[i]);\n                        ++i;\n                    }\n                }\n                if (line[i] == '\"') ++i;        /* skip closing quote */\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;                          /* we have processed the wanted field */\n            } else {                            /* unquoted field */\n                while (line[i] && line[i] != ',') {\n                    WRITE(line[i]);\n                    ++i;\n                }\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;\n            }\n        } else {                                /* skip this field */\n            if (line[i] == '\"') {\n                ++i;                             /* opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"')\n                        i += 2;                     /* escaped quote */\n                    else\n                        ++i;\n                }\n                if (line[i] == '\"') ++i;        /* closing quote */\n                if (line[i] == ',') ++i;        /* delimiter */\n            } else {\n                while (line[i] && line[i] != ',')\n                    ++i;\n                if (line[i] == ',') ++i;        /* delimiter */\n            }\n            ++field;\n        }\n    }\n\n    if (field != idx)               /* requested field does not exist */\n        return -1;\n\n    if (cap > 0)                     /* NUL\u2011terminate when possible */\n        out[out_len] = '\\0';\n\n    return (int)out_len;\n}\n```",
+            "code": "#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180 rules.\n *\n * Parameters\n *   line : null\u2011terminated CSV line (may end with '\\r' or '\\n')\n *   idx  : field index to extract\n *   out  : buffer where the unescaped field will be written\n *   cap  : capacity of `out` (must be at least 1 to store the terminating NUL)\n *\n * Returns\n *   length of the extracted field (number of characters placed into `out`),\n *   or -1 if `idx` is out of range.\n *\n * Behaviour\n *   - Fields may be quoted with double quotes. Inside a quoted field a pair\n *     of double quotes (`\"\"`) represents a single literal quote.\n *   - Unquoted fields are terminated by a comma or the end of the line.\n *   - The result is truncated to `cap-1` characters (if `cap > 0`);\n *     the buffer is always NUL\u2011terminated when possible.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line) return -1;\n\n    size_t i = 0;               /* position in the input line            */\n    int field = 0;               /* current field index                    */\n    size_t out_len = 0;          /* number of characters written to out    */\n\n    /* Helper to write a character respecting the capacity */\n    #define WRITE(ch)                                          \\\n        do {                                                    \\\n            if (out_len + 1 < cap) {                           \\\n                out[out_len] = (ch);                            \\\n                ++out_len;                                      \\\n            }                                                   \\\n        } while (0)\n\n    while (line[i] && line[i] != '\\r' && line[i] != '\\n') {\n        if (field == idx) {\n            if (line[i] == '\"') {               /* quoted field */\n                ++i;                             /* skip opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"') {\n                        WRITE('\"');\n                        i += 2;                     /* escaped quote */\n                    } else {\n                        WRITE(line[i]);\n                        ++i;\n                    }\n                }\n                if (line[i] == '\"') ++i;        /* skip closing quote */\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;                          /* we have processed the wanted field */\n            } else {                            /* unquoted field */\n                while (line[i] && line[i] != ',') {\n                    WRITE(line[i]);\n                    ++i;\n                }\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;\n            }\n        } else {                                /* skip this field */\n            if (line[i] == '\"') {\n                ++i;                             /* opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"')\n                        i += 2;                     /* escaped quote */\n                    else\n                        ++i;\n                }\n                if (line[i] == '\"') ++i;        /* closing quote */\n                if (line[i] == ',') ++i;        /* delimiter */\n            } else {\n                while (line[i] && line[i] != ',')\n                    ++i;\n                if (line[i] == ',') ++i;        /* delimiter */\n            }\n            ++field;\n        }\n    }\n\n    if (field != idx)               /* requested field does not exist */\n        return -1;\n\n    if (cap > 0)                     /* NUL\u2011terminate when possible */\n        out[out_len] = '\\0';\n\n    return (int)out_len;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"\"say \"\"hi\"\"\",x\", 0) = \"say \" (4), want \"say \"hi\"\" (8)",
+            "tokens": 2117,
+            "time_s": 37.59597562000272
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180 rules.\n *\n * Parameters\n *   line : null\u2011terminated CSV line (may end with '\\r' or '\\n')\n *   idx  : field index to extract\n *   out  : buffer where the unescaped field will be written\n *   cap  : capacity of `out` (must be at least 1 to store the terminating NUL)\n *\n * Returns\n *   length of the extracted field (number of characters placed into `out`),\n *   or -1 if `idx` is out of range.\n *\n * Behaviour\n *   - Fields may be quoted with double quotes. Inside a quoted field a pair\n *     of double quotes (`\"\"`) represents a single literal quote.\n *   - Unquoted fields are terminated by a comma or the end of the line.\n *   - The result is truncated to `cap-1` characters (if `cap > 0`);\n *     the buffer is always NUL\u2011terminated when possible.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line) return -1;\n\n    size_t i = 0;               /* position in the input line            */\n    int field = 0;               /* current field index                    */\n    size_t out_len = 0;          /* number of characters written to out    */\n\n    /* Helper to write a character respecting the capacity */\n    #define WRITE(ch)                                          \\\n        do {                                                    \\\n            if (out_len + 1 < cap) {                           \\\n                out[out_len] = (ch);                            \\\n                ++out_len;                                      \\\n            }                                                   \\\n        } while (0)\n\n    while (line[i] && line[i] != '\\r' && line[i] != '\\n') {\n        if (field == idx) {\n            if (line[i] == '\"') {               /* quoted field */\n                ++i;                             /* skip opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"') {\n                        WRITE('\"');\n                        i += 2;                     /* escaped quote */\n                    } else {\n                        WRITE(line[i]);\n                        ++i;\n                    }\n                }\n                if (line[i] == '\"') ++i;        /* skip closing quote */\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;                          /* we have processed the wanted field */\n            } else {                            /* unquoted field */\n                while (line[i] && line[i] != ',') {\n                    WRITE(line[i]);\n                    ++i;\n                }\n                if (line[i] == ',') ++i;        /* skip delimiter */\n                break;\n            }\n        } else {                                /* skip this field */\n            if (line[i] == '\"') {\n                ++i;                             /* opening quote */\n                while (line[i] && line[i] != '\"') {\n                    if (line[i] == '\"' && line[i + 1] == '\"')\n                        i += 2;                     /* escaped quote */\n                    else\n                        ++i;\n                }\n                if (line[i] == '\"') ++i;        /* closing quote */\n                if (line[i] == ',') ++i;        /* delimiter */\n            } else {\n                while (line[i] && line[i] != ',')\n                    ++i;\n                if (line[i] == ',') ++i;        /* delimiter */\n            }\n            ++field;\n        }\n    }\n\n    if (field != idx)               /* requested field does not exist */\n        return -1;\n\n    if (cap > 0)                     /* NUL\u2011terminate when possible */\n        out[out_len] = '\\0';\n\n    return (int)out_len;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"\"say \"\"hi\"\"\",x\", 0) = \"say \" (4), want \"say \"hi\"\" (8)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "",
+            "code": "",
+            "status": "no_code",
+            "note": "",
+            "tokens": 4096,
+            "time_s": 74.68089019399486
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: no_code.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n\n```\n\nCompiler/test output:\n```\nno diagnostics\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;\n    size_t written = 0;\n    size_t len = 0;               /* length of the field after unescaping */\n\n    while (1) {\n        /* Skip leading delimiter if not at start */\n        if (cur > 0 && *p == ',') {\n            ++p;\n            continue;\n        }\n\n        /* If we reached end of line, break */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        /* Determine if this field is quoted */\n        if (*p == '\"') {\n            /* Quoted field */\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;            /* malformed, treat as end */\n\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        /* Escaped quote */\n                        if (written < cap - 1) {\n                            *out = '\"';\n                            ++out;\n                            ++written;\n                        }\n                        ++len;\n                        p += 2;\n                        continue;\n                    }\n                    /* Closing quote */\n                    break;\n                }\n                /* Regular character */\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            /* After closing quote, expect delimiter or end */\n            if (*p == ',')\n                ++p;\n            else if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                break;\n            else\n                ++p; /* stray character, treat as part of next field */\n        } else {\n            /* Unquoted field */\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            if (*p == ',')\n                ++p;\n        }\n\n        if (cur == idx) {\n            if (cap > 0) *out = '\\0';\n            return (int)len;\n        }\n        ++cur;\n    }\n\n    /* Requested index not found */\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;\n    size_t written = 0;\n    size_t len = 0;               /* length of the field after unescaping */\n\n    while (1) {\n        /* Skip leading delimiter if not at start */\n        if (cur > 0 && *p == ',') {\n            ++p;\n            continue;\n        }\n\n        /* If we reached end of line, break */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        /* Determine if this field is quoted */\n        if (*p == '\"') {\n            /* Quoted field */\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;            /* malformed, treat as end */\n\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        /* Escaped quote */\n                        if (written < cap - 1) {\n                            *out = '\"';\n                            ++out;\n                            ++written;\n                        }\n                        ++len;\n                        p += 2;\n                        continue;\n                    }\n                    /* Closing quote */\n                    break;\n                }\n                /* Regular character */\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            /* After closing quote, expect delimiter or end */\n            if (*p == ',')\n                ++p;\n            else if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                break;\n            else\n                ++p; /* stray character, treat as part of next field */\n        } else {\n            /* Unquoted field */\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            if (*p == ',')\n                ++p;\n        }\n\n        if (cur == idx) {\n            if (cap > 0) *out = '\\0';\n            return (int)len;\n        }\n        ++cur;\n    }\n\n    /* Requested index not found */\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"a,b,c\", 2) = \"abc\" (3), want \"c\" (1)",
+            "tokens": 1110,
+            "time_s": 20.062610831984784
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;\n    size_t written = 0;\n    size_t len = 0;               /* length of the field after unescaping */\n\n    while (1) {\n        /* Skip leading delimiter if not at start */\n        if (cur > 0 && *p == ',') {\n            ++p;\n            continue;\n        }\n\n        /* If we reached end of line, break */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        /* Determine if this field is quoted */\n        if (*p == '\"') {\n            /* Quoted field */\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;            /* malformed, treat as end */\n\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        /* Escaped quote */\n                        if (written < cap - 1) {\n                            *out = '\"';\n                            ++out;\n                            ++written;\n                        }\n                        ++len;\n                        p += 2;\n                        continue;\n                    }\n                    /* Closing quote */\n                    break;\n                }\n                /* Regular character */\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            /* After closing quote, expect delimiter or end */\n            if (*p == ',')\n                ++p;\n            else if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                break;\n            else\n                ++p; /* stray character, treat as part of next field */\n        } else {\n            /* Unquoted field */\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                if (written < cap - 1) {\n                    *out = *p;\n                    ++out;\n                    ++written;\n                }\n                ++len;\n                ++p;\n            }\n            if (*p == ',')\n                ++p;\n        }\n\n        if (cur == idx) {\n            if (cap > 0) *out = '\\0';\n            return (int)len;\n        }\n        ++cur;\n    }\n\n    /* Requested index not found */\n    return -1;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"a,b,c\", 2) = \"abc\" (3), want \"c\" (1)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180.  The extracted field is written to `out`, NUL\u2011terminated and\n * truncated to at most `cap-1` characters (if `cap > 0`).  Returns the\n * length of the field after unescaping, or -1 if the requested index does not\n * exist.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;                     /* current field index */\n    size_t len = 0;                  /* length of the extracted field */\n\n    while (1) {\n        /* End of line reached */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        if (cur == idx) {\n            /* ---------- copy the requested field ---------- */\n            if (*p == '\"') {\n                /* Quoted field */\n                ++p;                     /* skip opening quote */\n                while (1) {\n                    if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                        break;            /* malformed line */\n\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            /* Escaped quote -> write a single quote */\n                            if (len < cap - 1) out[len] = '\"';\n                            ++len;\n                            ++p;          /* skip the escaped quote */\n                            ++p;          /* skip the second quote */\n                            continue;\n                        }\n                        /* Closing quote */\n                        ++p;\n                        break;\n                    }\n                    /* Regular character */\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            } else {\n                /* Unquoted field */\n                while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            }\n            if (cap > 0) out[len < cap ? len : cap - 1] = '\\0';\n            return (int)len;\n        }\n\n        /* ---------- skip a field that we do not need ---------- */\n        if (*p == '\"') {\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        ++p;          /* skip escaped quote */\n                        ++p;\n                        continue;\n                    }\n                    ++p;          /* closing quote */\n                    break;\n                }\n                ++p;\n            }\n        } else {\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r')\n                ++p;\n        }\n\n        /* Move past the delimiter (if any) and advance to next field */\n        if (*p == ',')\n            ++p;\n        ++cur;\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n    }\n\n    /* Requested index not found */\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180.  The extracted field is written to `out`, NUL\u2011terminated and\n * truncated to at most `cap-1` characters (if `cap > 0`).  Returns the\n * length of the field after unescaping, or -1 if the requested index does not\n * exist.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;                     /* current field index */\n    size_t len = 0;                  /* length of the extracted field */\n\n    while (1) {\n        /* End of line reached */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        if (cur == idx) {\n            /* ---------- copy the requested field ---------- */\n            if (*p == '\"') {\n                /* Quoted field */\n                ++p;                     /* skip opening quote */\n                while (1) {\n                    if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                        break;            /* malformed line */\n\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            /* Escaped quote -> write a single quote */\n                            if (len < cap - 1) out[len] = '\"';\n                            ++len;\n                            ++p;          /* skip the escaped quote */\n                            ++p;          /* skip the second quote */\n                            continue;\n                        }\n                        /* Closing quote */\n                        ++p;\n                        break;\n                    }\n                    /* Regular character */\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            } else {\n                /* Unquoted field */\n                while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            }\n            if (cap > 0) out[len < cap ? len : cap - 1] = '\\0';\n            return (int)len;\n        }\n\n        /* ---------- skip a field that we do not need ---------- */\n        if (*p == '\"') {\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        ++p;          /* skip escaped quote */\n                        ++p;\n                        continue;\n                    }\n                    ++p;          /* closing quote */\n                    break;\n                }\n                ++p;\n            }\n        } else {\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r')\n                ++p;\n        }\n\n        /* Move past the delimiter (if any) and advance to next field */\n        if (*p == ',')\n            ++p;\n        ++cur;\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n    }\n\n    /* Requested index not found */\n    return -1;\n}",
+            "status": "wrong_answer",
+            "note": "FAIL csv_field(\"\", 0) = \"\" (-1), want \"\" (0)",
+            "tokens": 1870,
+            "time_s": 34.46558142200229
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous C solution to `int csv_field(const char *line, int idx, char *out, size_t cap)` failed with: wrong_answer.\n\nTask: Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range.\n\nYour code:\n```c\n#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180.  The extracted field is written to `out`, NUL\u2011terminated and\n * truncated to at most `cap-1` characters (if `cap > 0`).  Returns the\n * length of the field after unescaping, or -1 if the requested index does not\n * exist.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n    if (cap > 0) out[0] = '\\0';\n\n    const char *p = line;\n    int cur = 0;                     /* current field index */\n    size_t len = 0;                  /* length of the extracted field */\n\n    while (1) {\n        /* End of line reached */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        if (cur == idx) {\n            /* ---------- copy the requested field ---------- */\n            if (*p == '\"') {\n                /* Quoted field */\n                ++p;                     /* skip opening quote */\n                while (1) {\n                    if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                        break;            /* malformed line */\n\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            /* Escaped quote -> write a single quote */\n                            if (len < cap - 1) out[len] = '\"';\n                            ++len;\n                            ++p;          /* skip the escaped quote */\n                            ++p;          /* skip the second quote */\n                            continue;\n                        }\n                        /* Closing quote */\n                        ++p;\n                        break;\n                    }\n                    /* Regular character */\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            } else {\n                /* Unquoted field */\n                while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            }\n            if (cap > 0) out[len < cap ? len : cap - 1] = '\\0';\n            return (int)len;\n        }\n\n        /* ---------- skip a field that we do not need ---------- */\n        if (*p == '\"') {\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        ++p;          /* skip escaped quote */\n                        ++p;\n                        continue;\n                    }\n                    ++p;          /* closing quote */\n                    break;\n                }\n                ++p;\n            }\n        } else {\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r')\n                ++p;\n        }\n\n        /* Move past the delimiter (if any) and advance to next field */\n        if (*p == ',')\n            ++p;\n        ++cur;\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n    }\n\n    /* Requested index not found */\n    return -1;\n}\n```\n\nCompiler/test output:\n```\nFAIL csv_field(\"\", 0) = \"\" (-1), want \"\" (0)\n```\n\nReturn only the corrected complete C code block. No main function, no tests, no explanation.",
+            "response": "```c\n#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180.  The extracted field is written to `out`, NUL\u2011terminated and\n * truncated to at most `cap-1` characters (if `cap > 0`).  Returns the\n * length of the field after unescaping, or -1 if the requested index does not\n * exist.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n\n    if (cap > 0) out[0] = '\\0';\n\n    /* Empty line (or line consisting only of a line\u2011break) represents a single\n     * empty field. */\n    if (*line == '\\0' || *line == '\\n' || *line == '\\r') {\n        if (idx == 0) return 0;\n        return -1;\n    }\n\n    const char *p = line;\n    int cur = 0;                     /* current field index */\n    size_t len = 0;                  /* length of the extracted field */\n\n    while (1) {\n        /* End of line reached */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        if (cur == idx) {\n            /* ---------- copy the requested field ---------- */\n            if (*p == '\"') {\n                /* Quoted field */\n                ++p;                     /* skip opening quote */\n                while (1) {\n                    if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                        break;            /* malformed line */\n\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            /* Escaped quote -> write a single quote */\n                            if (len < cap - 1) out[len] = '\"';\n                            ++len;\n                            ++p;          /* skip the escaped quote */\n                            ++p;          /* skip the second quote */\n                            continue;\n                        }\n                        /* Closing quote */\n                        ++p;\n                        break;\n                    }\n                    /* Regular character */\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            } else {\n                /* Unquoted field */\n                while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            }\n            if (cap > 0) out[len < cap ? len : cap - 1] = '\\0';\n            return (int)len;\n        }\n\n        /* ---------- skip a field that we do not need ---------- */\n        if (*p == '\"') {\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        ++p;          /* skip escaped quote */\n                        ++p;\n                        continue;\n                    }\n                    ++p;          /* closing quote */\n                    break;\n                }\n                ++p;\n            }\n        } else {\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r')\n                ++p;\n        }\n\n        /* Move past the delimiter (if any) and advance to next field */\n        if (*p == ',')\n            ++p;\n        ++cur;\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n    }\n\n    /* Requested index not found */\n    return -1;\n}\n```",
+            "code": "#include <stddef.h>\n\n/*\n * Extracts the field with index `idx` (0\u2011based) from a CSV line that follows\n * RFC\u20114180.  The extracted field is written to `out`, NUL\u2011terminated and\n * truncated to at most `cap-1` characters (if `cap > 0`).  Returns the\n * length of the field after unescaping, or -1 if the requested index does not\n * exist.\n */\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    if (!line || !out) return -1;\n\n    if (cap > 0) out[0] = '\\0';\n\n    /* Empty line (or line consisting only of a line\u2011break) represents a single\n     * empty field. */\n    if (*line == '\\0' || *line == '\\n' || *line == '\\r') {\n        if (idx == 0) return 0;\n        return -1;\n    }\n\n    const char *p = line;\n    int cur = 0;                     /* current field index */\n    size_t len = 0;                  /* length of the extracted field */\n\n    while (1) {\n        /* End of line reached */\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n\n        if (cur == idx) {\n            /* ---------- copy the requested field ---------- */\n            if (*p == '\"') {\n                /* Quoted field */\n                ++p;                     /* skip opening quote */\n                while (1) {\n                    if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                        break;            /* malformed line */\n\n                    if (*p == '\"') {\n                        if (*(p + 1) == '\"') {\n                            /* Escaped quote -> write a single quote */\n                            if (len < cap - 1) out[len] = '\"';\n                            ++len;\n                            ++p;          /* skip the escaped quote */\n                            ++p;          /* skip the second quote */\n                            continue;\n                        }\n                        /* Closing quote */\n                        ++p;\n                        break;\n                    }\n                    /* Regular character */\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            } else {\n                /* Unquoted field */\n                while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r') {\n                    if (len < cap - 1) out[len] = *p;\n                    ++len;\n                    ++p;\n                }\n            }\n            if (cap > 0) out[len < cap ? len : cap - 1] = '\\0';\n            return (int)len;\n        }\n\n        /* ---------- skip a field that we do not need ---------- */\n        if (*p == '\"') {\n            ++p;                     /* skip opening quote */\n            while (1) {\n                if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n                    break;\n                if (*p == '\"') {\n                    if (*(p + 1) == '\"') {\n                        ++p;          /* skip escaped quote */\n                        ++p;\n                        continue;\n                    }\n                    ++p;          /* closing quote */\n                    break;\n                }\n                ++p;\n            }\n        } else {\n            while (*p != ',' && *p != '\\0' && *p != '\\n' && *p != '\\r')\n                ++p;\n        }\n\n        /* Move past the delimiter (if any) and advance to next field */\n        if (*p == ',')\n            ++p;\n        ++cur;\n        if (*p == '\\0' || *p == '\\n' || *p == '\\r')\n            break;\n    }\n\n    /* Requested index not found */\n    return -1;\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 1696,
+            "time_s": 31.430741577001754
+          }
+        ],
+        "passed_round": 5,
+        "rounds_used": 5,
+        "tokens": 10889,
+        "time_s": 198.2,
+        "first_status": "wrong_answer",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/models/hypernova60/Hypernova-60B-2605.Q4_K_M.gguf",
+        "--alias",
+        "hypernova60",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18086",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "model_manifest": {
+        "target": "hypernova60",
+        "repo": "mradermacher/Hypernova-60B-2605-GGUF",
+        "revision": "5c7638d5b498210d7ca8bc03fb5499c29435a670",
+        "files": [
+          {
+            "name": "Hypernova-60B-2605.Q4_K_M.gguf",
+            "size": 40687403712,
+            "sha256": "07cd7cb01dddbdce65ce3c2d1db923e153b618061a6b4246596bfbe0488c289d"
+          }
+        ],
+        "gpu_layers": 99,
+        "operations": true,
+        "path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/hypernova60/Hypernova-60B-2605.Q4_K_M.gguf"
+      },
+      "source_revision": "232844dde384233eca9e0eba36db9107aaf3944a",
+      "runtime_revision": "309dc3403ad7ce504ef0dec3d3cae079d08e0616",
+      "note": "New runtime; compare accuracy under pinned sampling. Speed also depends on runtime and GPU offload.",
+      "finished_at": 1796659706.6836526
+    },
+    "date": "2026-12-07 11:08"
+  }
+]
