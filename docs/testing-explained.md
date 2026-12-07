@@ -88,3 +88,14 @@ The model's code runs as a local subprocess with a timeout in a temporary direct
 ## Diagram sources
 
 The editable drawing scripts are in [`docs/diagrams`](diagrams/). With Matplotlib installed, run `python docs/diagrams/render-technical.py` from the repository root to regenerate the introductory and technical SVG/PNG diagrams.
+
+
+## Request timeouts
+
+The standalone speed/basic-quality runner (`scripts/bench.py`) defaults to `--timeout 1200` (20 minutes), matching the explicit timeout used by the current AMD sweep. This replaces its older 180-second default, which could cut off slow inference. Use `--timeout SECONDS` to override it.
+
+The timeout prevents an unresponsive server or stalled connection from holding up the benchmark indefinitely. Twenty minutes gives slow models and long prompt processing more headroom while retaining a finite waiting limit. It is not a maximum runtime per model, per suite, or an accuracy threshold.
+
+The request clients use `httpx.Timeout(timeout, connect=5.0)`: the supplied value controls read, write and connection-pool waits, while establishing a connection has a separate five-second limit. The read timeout measures the wait for a chunk of network data, not total response duration. A streaming response may therefore take longer than 20 minutes if data keeps arriving. See [HTTPX timeout semantics](https://www.python-httpx.org/advanced/timeouts/).
+
+These settings do not change token budgets, generated-code execution limits, or separate startup/compatibility probes. For example, `run-pinned.sh` still uses a 180-second raw-completion warmup, a 300-second chat probe and a separate server readiness limit. Its speed benchmark already explicitly requests 1,200 seconds. Existing AMD jobs also already use 1,200 seconds, so they need no restart and prior results are unchanged.

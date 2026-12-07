@@ -1398,6 +1398,8 @@ def write_testing_guide() -> None:
             "<a href='https://github.com/mit-orcd/m5-max-model-testing#how-the-testing-works'>README</a></nav>"
             "<h1>How testing works</h1><p>Start with the overview, then explore how code and system-analysis answers are checked. Click any diagram to open it full size.</p>"
             f"<p>{jumps}</p>{sections}"
+            "<h2>How long can a model take?</h2><p>The speed/basic-quality runner defaults to a 1,200-second (20-minute) HTTP timeout, matching the current AMD sweep. This prevents stalled requests from waiting indefinitely while allowing slow inference. It is not a whole-model time limit: streaming responses can take longer while data keeps arriving. Connecting has a separate five-second limit; generated-code tests and startup probes have their own limits. "
+            "<a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/testing-explained.md#request-timeouts'>Timeout details and overrides</a>.</p>"
             "<h2>Follow the implementation</h2><p>The "
             "<a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/testing-explained.md'>technical guide</a> "
             "includes compiler commands and the actual prime-number test. "

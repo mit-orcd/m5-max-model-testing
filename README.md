@@ -74,6 +74,12 @@ export LLAMA_SERVER_BIN=$HOME/llama.cpp/build/bin/llama-server   # wherever it b
 
 Set `HF_TOKEN` or Hugging Face downloads crawl. Linux tok/s is not comparable to the Mac; quality rankings are.
 
+## Request timeout
+
+`python scripts/bench.py` defaults to `--timeout 1200` (**20 minutes**), matching the current AMD sweep. Override it with `--timeout SECONDS` when needed. It prevents a stalled request from waiting indefinitely while allowing slow models and long prompt processing more time than the old three-minute default.
+
+This is an HTTP read/write/pool timeout, not a time budget for an entire model or suite. A streaming response can run longer while data continues arriving; connection establishment still has a separate five-second timeout. Generated-code execution and server-startup probes have their own limits. See [timeout details](docs/testing-explained.md#request-timeouts).
+
 ## Docs
 
 - [`docs/operations-benchmark.md`](docs/operations-benchmark.md) — log analysis, vulnerabilities, resilience and reliability: 48 synthetic evidence cases with deterministic scoring

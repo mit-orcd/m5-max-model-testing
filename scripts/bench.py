@@ -1234,7 +1234,9 @@ def main() -> None:
     parser.add_argument("--target", choices=tuple(TARGETS) + ("both",), default="both")
     parser.add_argument("--case", choices=("decode", "prefill", "quality", "both"), default="both")
     parser.add_argument("--trials", type=int, default=3)
-    parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--timeout", type=float, default=1200.0,
+                        help="HTTP read/write/pool timeout in seconds (default: 1200); "
+                             "connect timeout is 5s; not a whole-model time limit")
     parser.add_argument("--thinking", action="store_true", help="enable thinking on OpenAI targets")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
