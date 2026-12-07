@@ -526,3 +526,20 @@ else:
     save(fig, "generated-code-speed.png")
 
 print("done ->", OUT)
+
+# Operations-only models must appear even without coding/speed results.
+from result_coverage import operations
+from operations_core import load_suite, summarize
+ops = operations(mr.RESULTS)
+if ops:
+    _, _, keys = load_suite()
+    values = [(path, doc, summarize(doc['attempts'], keys)) for path, doc in ops]
+    values.sort(key=lambda row: row[2]['mean_score'])
+    fig, ax = plt.subplots(figsize=(12, max(5, len(values) * .38)))
+    ax.barh(range(len(values)), [row[2]['mean_score'] for row in values], color='#58a6ff')
+    ax.set_yticks(range(len(values)), [f"{label(p.stem)} ({p.parent.name})" + ('' if d['complete'] else ' — INCOMPLETE') for p,d,_ in values], fontsize=9)
+    ax.set_xlim(0, 105)
+    ax.set_xlabel('Operations score / 100 — separate from coding; higher is better')
+    for i, (_, _, score) in enumerate(values):
+        ax.text(score['mean_score'] + .5, i, f"{score['mean_score']:.1f}", va='center', fontsize=8)
+    save(fig, 'operations.png')

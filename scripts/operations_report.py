@@ -64,6 +64,8 @@ def integrated(results, names):
 <p>Scores measure structured assessments; free-text explanations are retained but not semantically graded. Keys are public in the repository but withheld from prompts. Fixtures await independent expert review. These scores are separate from coding scores.</p>
 <p>Pass: at least 80/100, correct status and diagnosis, required citations and metrics, and no critical errors. Weights: detection 25, evidence 20, reasoning 15, scope 10, response 20, quantitative 10; applicable dimensions are normalized.</p>"""
     intro += "<p><a href='https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/operations-benchmark.md'>Method, fixtures and scoring documentation</a></p>"
+    if (results / 'charts/operations.png').exists():
+        intro += "<figure><img style='max-width:100%' src='charts/operations.png' alt='Operations scores for all saved runs'></figure>"
     overview=[]; details=[]
     for date,runs in groups.items():
         overview.append(f"<h2>{html.escape(date)}</h2><table><tr><th>Model</th><th>Complete</th><th>Score / 100</th><th>Passes</th><th>Truncated</th><th>Schema errors</th><th>Median seconds</th><th>Raw data</th></tr>")

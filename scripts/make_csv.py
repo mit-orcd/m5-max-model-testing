@@ -33,7 +33,7 @@ ALL_SUITES = [s for s, *_ in SUITES] + [s for s, *_ in BRUTAL_SUITES]
 def write(name: str, header: list[str], rows: list[list]) -> None:
     p = OUT / name
     with p.open("w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
     print(f"wrote csv/{name} ({len(rows)} rows)")
@@ -211,3 +211,14 @@ write("perf.csv",
       rows)
 
 print("done ->", OUT)
+
+# Include operations-only models without inventing coding scores.
+from result_coverage import operations
+from operations_core import load_suite, summarize
+_, _, operations_keys = load_suite()
+operation_rows = []
+for path, doc in operations(RESULTS):
+    score = summarize(doc['attempts'], operations_keys)
+    operation_rows.append([path.stem, NAMES.get(path.stem, path.stem), path.parent.name,
+                           doc['complete'], score['mean_score'], score['passed'], score['attempts']])
+write('operations.csv', ['target','name','batch','complete','score','passed','attempts'], operation_rows)
