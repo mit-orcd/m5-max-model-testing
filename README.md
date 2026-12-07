@@ -14,6 +14,8 @@ Local LLM benchmarking for agentic coding. Scores are machine-verified (compile 
 
 [View all workflow diagrams on GitHub Pages](https://mit-orcd.github.io/m5-max-model-testing/how-testing-works.html).
 
+[Browse the full prompt catalogue](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.html) — one searchable catalogue shared by all machines, with complete prompts, scoring-source links, repair templates and recorded examples. Download it as [plain text](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.txt) or [Markdown](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.md). It is generated from the evaluator sources whenever reports are rebuilt; regenerate it alone with `python scripts/make_prompt_catalogue.py`.
+
 We give models the same tasks, check their answers, and publish the evidence behind their scores.
 
 ![How we compare AI models](docs/diagrams/friendly-01-overview.svg)

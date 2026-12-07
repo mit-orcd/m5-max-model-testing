@@ -1188,7 +1188,7 @@ def write_compare() -> None:
 <html><head><meta charset='utf-8'><title>Compare across machines</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='how-testing-works.html'>how testing works</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
+<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
 <h1>Same model, same tests, different machines</h1>
 <p class='note'>Join key is the <b>model family</b> (weights), not the target id.
 vLLM is the same family as llama.cpp on Linux, extra column — not a different model.
@@ -1394,7 +1394,7 @@ def write_testing_guide() -> None:
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>How testing works</title><style>{CSS}{FIGCSS}</style></head><body>"
-            "<nav><a href='index.html'>machines</a><a href='compare.html'>compare</a><b>how testing works</b>"
+            "<nav><a href='index.html'>machines</a><a href='compare.html'>compare</a><b>how testing works</b><a href='prompt-catalogue.html'>prompt catalogue</a>"
             "<a href='https://github.com/mit-orcd/m5-max-model-testing#how-the-testing-works'>README</a></nav>"
             "<h1>How testing works</h1><p>Start with the overview, then explore how code and system-analysis answers are checked. Click any diagram to open it full size.</p>"
             f"<p>{jumps}</p>{sections}"
@@ -1461,7 +1461,7 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a>
+<nav id='top'><b>machines</b> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals</h1>
 <p class='note'>Each column is one machine. The title and the links under it open
@@ -1480,6 +1480,8 @@ Generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')}.</p>
     print(f"wrote {dest} ({len(page) // 1024} KB)")
     write_compare()
     write_testing_guide()
+    from make_prompt_catalogue import write_catalogue
+    write_catalogue(DOCS)
 
 
 def main() -> None:
@@ -2415,6 +2417,7 @@ def main() -> None:
         return (f"<nav id='top'><a class='up' href='{hub_href()}'>machines</a> "
                 f"<a class='up' href='{sibling_href('compare.html')}'>compare</a> "
                 f"<a href='{sibling_href('how-testing-works.html')}'>how testing works</a> "
+                f"<a href='{sibling_href('prompt-catalogue.html')}'>prompt catalogue</a> "
                 f"<b class='brand'>{html.escape(MACHINE.get('short', 'report'))}</b> {out}"
                 f"<span class='sp'></span>{extra}</nav>")
 
