@@ -1,0 +1,306 @@
+[
+  {
+    "target": "comet60",
+    "model": "comet60",
+    "lang": "python",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-44-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b1-309dc34",
+        "model_path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/comet60/Comet-60B-A12B-Q4_K_M.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "4d52f10c70bd"
+      }
+    },
+    "tasks": 11,
+    "one_shot": 11,
+    "repaired": 0,
+    "never": 0,
+    "repair_rate": null,
+    "median_rounds_repaired": null,
+    "total_tokens": 994,
+    "waste_tokens": 0,
+    "total_time_s": 52.7,
+    "per_task": {
+      "flatten": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```",
+            "code": "def flatten(lst):\n    return [item for sublist in lst for item in sublist]",
+            "status": "pass",
+            "note": "",
+            "tokens": 25,
+            "time_s": 1.8565748669789173
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 25,
+        "time_s": 1.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_json_safely": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```",
+            "code": "import json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None",
+            "status": "pass",
+            "note": "",
+            "tokens": 40,
+            "time_s": 2.518372996011749
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 40,
+        "time_s": 2.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "top_k_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text.lower())\n    counts = Counter(words)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:k]\n```",
+            "code": "import re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text.lower())\n    counts = Counter(words)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:k]",
+            "status": "pass",
+            "note": "",
+            "tokens": 67,
+            "time_s": 3.766320879047271
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 67,
+        "time_s": 3.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_valid_ipv4": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not 0 <= int(part) <= 255:\n            return False\n    return True\n```",
+            "code": "def is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not 0 <= int(part) <= 255:\n            return False\n    return True",
+            "status": "pass",
+            "note": "",
+            "tokens": 95,
+            "time_s": 4.991771184024401
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 95,
+        "time_s": 5.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "merge_intervals": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def merge_intervals(intervals):` intervals is a list of [start, end] pairs (start <= end, any order). Returns the merged list of non-overlapping intervals sorted by start. Touching intervals merge ([1,4] and [4,5] -> [1,5]).\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            last[1] = max(last[1], current[1])\n        else:\n            merged.append(current)\n    return merged\n```",
+            "code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            last[1] = max(last[1], current[1])\n        else:\n            merged.append(current)\n    return merged",
+            "status": "pass",
+            "note": "",
+            "tokens": 95,
+            "time_s": 5.0466199920047075
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 95,
+        "time_s": 5.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "run_length_encode": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def run_length_encode(s):` Returns run-length encoding of s as a list of (char, count) tuples.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    encoded = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            encoded.append((current_char, count))\n            current_char = char\n            count = 1\n    encoded.append((current_char, count))\n    return encoded\n```",
+            "code": "def run_length_encode(s):\n    if not s:\n        return []\n    encoded = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            encoded.append((current_char, count))\n            current_char = char\n            count = 1\n    encoded.append((current_char, count))\n    return encoded",
+            "status": "pass",
+            "note": "",
+            "tokens": 96,
+            "time_s": 4.955737478972878
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 96,
+        "time_s": 5.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "deep_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def deep_get(d, path, default=None):` Follows a dotted path through nested dicts (deep_get({'a': {'b': 1}}, 'a.b') == 1). Returns default if any key is missing or a non-dict is encountered mid-path.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef deep_get(d, path, default=None):\n    keys = path.split('.')\n    current = d\n    for key in keys:\n        if not isinstance(current, dict):\n            return default\n        if key not in current:\n            return default\n        current = current[key]\n    return current\n```",
+            "code": "def deep_get(d, path, default=None):\n    keys = path.split('.')\n    current = d\n    for key in keys:\n        if not isinstance(current, dict):\n            return default\n        if key not in current:\n            return default\n        current = current[key]\n    return current",
+            "status": "pass",
+            "note": "",
+            "tokens": 66,
+            "time_s": 3.7278015229967423
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 66,
+        "time_s": 3.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_column_sum": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            total += float(row[col])\n    return total\n```",
+            "code": "import csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            total += float(row[col])\n    return total",
+            "status": "pass",
+            "note": "",
+            "tokens": 61,
+            "time_s": 3.4615056210313924
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 61,
+        "time_s": 3.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "topological_sort": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def topological_sort(deps):` deps maps each node (str) to a list of nodes it depends on. Returns a list of all nodes in an order where every node comes after its dependencies. Returns None if the graph has a cycle (including self-dependencies). Nodes mentioned only as dependencies are included.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef topological_sort(deps):\n    graph = {}\n    for node, dependencies in deps.items():\n        if node not in graph:\n            graph[node] = []\n        for dep in dependencies:\n            if dep not in graph:\n                graph[dep] = []\n            graph[dep].append(node)\n\n    in_degree = {node: 0 for node in graph}\n    for u in graph:\n        for v in graph[u]:\n            in_degree[v] += 1\n\n    queue = [node for node in graph if in_degree[node] == 0]\n    result = []\n\n    while queue:\n        u = queue.pop(0)\n        result.append(u)\n        for v in graph[u]:\n            in_degree[v] -= 1\n            if in_degree[v] == 0:\n                queue.append(v)\n\n    if len(result) != len(graph):\n        return None\n    return result\n```",
+            "code": "def topological_sort(deps):\n    graph = {}\n    for node, dependencies in deps.items():\n        if node not in graph:\n            graph[node] = []\n        for dep in dependencies:\n            if dep not in graph:\n                graph[dep] = []\n            graph[dep].append(node)\n\n    in_degree = {node: 0 for node in graph}\n    for u in graph:\n        for v in graph[u]:\n            in_degree[v] += 1\n\n    queue = [node for node in graph if in_degree[node] == 0]\n    result = []\n\n    while queue:\n        u = queue.pop(0)\n        result.append(u)\n        for v in graph[u]:\n            in_degree[v] -= 1\n            if in_degree[v] == 0:\n                queue.append(v)\n\n    if len(result) != len(graph):\n        return None\n    return result",
+            "status": "pass",
+            "note": "",
+            "tokens": 196,
+            "time_s": 9.431456113990862
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 196,
+        "time_s": 9.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "lru_cache": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `class LRUCache:` A fixed-capacity LRU cache. __init__(self, capacity) with capacity >= 1; get(self, key, default=None) returns the value (marking it most-recently-used) or default; put(self, key, value) inserts/updates (marking most-recently-used) and evicts the least-recently-used item when over capacity.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key, default=None):\n        if key not in self.cache:\n            return default\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```",
+            "code": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key, default=None):\n        if key not in self.cache:\n            return default\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)",
+            "status": "pass",
+            "note": "",
+            "tokens": 148,
+            "time_s": 7.419794404995628
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 148,
+        "time_s": 7.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_diff": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def json_diff(a, b):` Compares two JSON-like structures (dicts, lists, scalars). Returns a sorted list of dotted key paths where they differ: changed scalar/list values, keys present in only one side. Dicts are recursed into; lists and scalars are compared as whole values. Empty list means identical.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef json_diff(a, b):\n    def _diff(x, y, path, out):\n        if isinstance(x, dict) and isinstance(y, dict):\n            keys = set(x) | set(y)\n            for k in keys:\n                _diff(x.get(k), y.get(k), path + [str(k)], out)\n        elif x != y:\n            out.append(\".\".join(path))\n    out = []\n    _diff(a, b, [], out)\n    return sorted(out)\n```",
+            "code": "def json_diff(a, b):\n    def _diff(x, y, path, out):\n        if isinstance(x, dict) and isinstance(y, dict):\n            keys = set(x) | set(y)\n            for k in keys:\n                _diff(x.get(k), y.get(k), path + [str(k)], out)\n        elif x != y:\n            out.append(\".\".join(path))\n    out = []\n    _diff(a, b, [], out)\n    return sorted(out)",
+            "status": "pass",
+            "note": "",
+            "tokens": 105,
+            "time_s": 5.48148710699752
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 105,
+        "time_s": 5.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/models/comet60/Comet-60B-A12B-Q4_K_M.gguf",
+        "--alias",
+        "comet60",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18086",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "model_manifest": {
+        "target": "comet60",
+        "repo": "Felladrin/gguf-Q4_K_M-Comet-60B-A12B",
+        "revision": "964b39f006a97d66aa7b43edb2d2577237672290",
+        "files": [
+          {
+            "name": "Comet-60B-A12B-Q4_K_M.gguf",
+            "size": 42620073472,
+            "sha256": "94165975b1017ce0b0032d4c2be4f0ece94d429b53689e50c20cfeab27544081"
+          }
+        ],
+        "gpu_layers": 99,
+        "operations": true,
+        "path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/comet60/Comet-60B-A12B-Q4_K_M.gguf"
+      },
+      "source_revision": "232844dde384233eca9e0eba36db9107aaf3944a",
+      "runtime_revision": "309dc3403ad7ce504ef0dec3d3cae079d08e0616",
+      "note": "New runtime; compare accuracy under pinned sampling. Speed also depends on runtime and GPU offload.",
+      "finished_at": 1796689077.9361134
+    },
+    "date": "2026-12-07 19:17"
+  }
+]
