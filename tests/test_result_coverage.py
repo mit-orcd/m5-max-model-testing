@@ -25,3 +25,26 @@ class CoverageTests(unittest.TestCase):
             (root/'pinned/new-model-brutal-python.json').write_text('[]')
             self.assertEqual(discover(root), ['new-model'])
             self.assertIn('legacy/profile differs',render(root,{},lambda *_:None))
+
+    def test_quality_uses_complete_mixed_temperature_trials(self):
+        from make_report import quality_result
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'test-quality.json'
+            row = {'target': 'test', 'case': 'quality', 'trials': 3, 'total': 18, 'passed': 12,
+                   'results': {probe: [True, True, False] for probe in
+                               ('arith', 'exact', 'json', 'primes', 'code', 'follow')}}
+            path.write_text('generation log\n' + json.dumps([row], indent=2))
+            self.assertEqual(quality_result(root, 'test'), row)
+            row['results']['follow'].pop()
+            path.write_text(json.dumps([row], indent=2))
+            self.assertIsNone(quality_result(root, 'test'))
+
+    def test_legacy_linux_perplexity_final_estimate_uses_wikitext_column(self):
+        from unittest.mock import patch
+        import make_report
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'test-perplexity.txt').write_text('Final estimate: PPL = 3.6301 +/- 0.07229')
+            with patch.object(make_report, 'RESULTS', root), patch.object(make_report, 'MACHINE', {'id':'strix-halo'}):
+                self.assertEqual(make_report.perplexity_scores('test'), (3.6301, None))

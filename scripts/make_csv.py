@@ -39,14 +39,6 @@ def write(name: str, header: list[str], rows: list[list]) -> None:
     print(f"wrote csv/{name} ({len(rows)} rows)")
 
 
-def ppl(t: str, suffix: str = "perplexity") -> float | None:
-    p = RESULTS / f"{t}-{suffix}.txt"
-    if not p.exists():
-        return None
-    m = re.search(r"Perplexity: ([0-9.]+)", p.read_text())
-    return float(m.group(1)) if m else None
-
-
 def speed_decode(t: str) -> dict:
     speed = load(f"{t}-speed") or load(f"{t}-decode")
     if not speed:
@@ -63,7 +55,7 @@ for t in TARGETS:
     dec = speed_decode(t)
     runs = [r["tok_s"] for r in dec.get("runs", []) if r.get("tok_s")]
     tok_std = (float(__import__("statistics").pstdev(runs)) if len(runs) > 1 else None)
-    qual = (load(f"{t}-quality") or [None])[0]
+    qual = mr.quality_result(RESULTS, t)
     row = [
         t, NAMES.get(t, t), (ARCH.get(t) or ("",))[0], mr.pinned_runtime(),
         "yes" if t in SIDELINED else "no",
@@ -77,7 +69,7 @@ for t in TARGETS:
         dec.get("tok_s"), tok_std,
         (dec.get("peak_rss_mb") or 0) / 1024 or None,
         qual["passed"] if qual else "", qual["total"] if qual else "",
-        ppl(t, "wikitext-perplexity"), ppl(t),
+        *mr.perplexity_scores(t),
     ]
     rows.append(row)
 rows.sort(key=lambda r: -(r[5] / r[6] if r[6] else 0))
@@ -209,6 +201,16 @@ rows.sort(key=lambda r: (r[0], r[1], r[2]))
 write("perf.csv",
       ["target", "variant", "task", "trials", "correct", "best_ms", "median_ms"],
       rows)
+
+rows = []
+for path in sorted(RESULTS.glob("framing-brutal/*.json")):
+    doc = json.loads(path.read_text())
+    for condition, cell in doc["conditions"].items():
+        for task, statuses in cell["per_task"].items():
+            for trial, status in enumerate(statuses, start=1):
+                rows.append([doc["target"], path.name, condition, task, trial, status])
+if rows:
+    write("framing-brutal.csv", ["target", "run", "condition", "task", "trial", "status"], rows)
 
 print("done ->", OUT)
 
