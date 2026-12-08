@@ -1,0 +1,260 @@
+gptoss120 flatten: pass r1 rounds=1 tok=213
+gptoss120 parse_json_safely: pass r1 rounds=1 tok=149
+gptoss120 top_k_words: pass r1 rounds=1 tok=346
+gptoss120 is_valid_ipv4: pass r1 rounds=1 tok=379
+gptoss120 merge_intervals: pass r1 rounds=1 tok=308
+gptoss120 run_length_encode: pass r1 rounds=1 tok=172
+gptoss120 deep_get: pass r1 rounds=1 tok=359
+gptoss120 csv_column_sum: pass r1 rounds=1 tok=459
+gptoss120 topological_sort: pass r1 rounds=1 tok=542
+gptoss120 lru_cache: pass r1 rounds=1 tok=502
+gptoss120 json_diff: pass r1 rounds=1 tok=716
+[
+  {
+    "target": "gptoss120",
+    "model": "mlx-community/gpt-oss-120b-MXFP4-Q8",
+    "lang": "python",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": false,
+      "seed": null,
+      "os": "Darwin 27.0.0 arm64",
+      "python": "3.14.7",
+      "cc": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+      "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+      "c_std": "c11",
+      "server": null
+    },
+    "tasks": 11,
+    "one_shot": 11,
+    "repaired": 0,
+    "never": 0,
+    "repair_rate": null,
+    "median_rounds_repaired": null,
+    "total_tokens": 4145,
+    "waste_tokens": 0,
+    "total_time_s": 41.8,
+    "per_task": {
+      "flatten": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement flatten that flattens a list of lists one level deep. So given lst, which is a list of elements, some may be iterable? The spec: \"Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\" So we assume lst is a list where each element is a list (or iterable) and we need to return a new list containing all inner elements in order. Should handle non-list elements? Probably ignore? Usually flatten one level: return [item for sublist in lst for item in sublist]. So implement flatten(lst): return [item for sublist in lst for item in sublist]. Ensure works if sublist is not iterable? Could raise TypeError. We'll just assume proper input.\n\nProvide code block only.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef flatten(lst):\n    \"\"\"Flatten a list of lists one level deep, preserving order and element types.\"\"\"\n    return [item for sublist in lst for item in sublist]\n```",
+            "code": "def flatten(lst):\n    \"\"\"Flatten a list of lists one level deep, preserving order and element types.\"\"\"\n    return [item for sublist in lst for item in sublist]",
+            "status": "pass",
+            "note": "",
+            "tokens": 213,
+            "time_s": 2.2576973750256
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 213,
+        "time_s": 2.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_json_safely": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement parse_json_safely(s) that parses JSON and returns object, returns None if invalid. Use json module, try/except. Should handle TypeError? If s is not a string? Probably just try json.loads(s). Return None on exception. Provide code block only.<|end|><|start|>assistant<|channel|>final<|message|>```python\nimport json\nfrom typing import Any, Optional\n\ndef parse_json_safely(s: str) -> Optional[Any]:\n    \"\"\"\n    Parse a JSON string and return the resulting Python object.\n    Returns None if the input is not valid JSON.\n    \"\"\"\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```",
+            "code": "import json\nfrom typing import Any, Optional\n\ndef parse_json_safely(s: str) -> Optional[Any]:\n    \"\"\"\n    Parse a JSON string and return the resulting Python object.\n    Returns None if the input is not valid JSON.\n    \"\"\"\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None",
+            "status": "pass",
+            "note": "",
+            "tokens": 149,
+            "time_s": 1.6232264579739422
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 149,
+        "time_s": 1.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "top_k_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement function top_k_words(text, k). Words are maximal runs of ASCII letters, case-insensitive. Return list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\n\nImplementation: parse text, extract words using regex [A-Za-z]+, lower them, count with collections.Counter. Then sort items by (-count, word). Return first k.\n\nEdge cases: k may be larger than number of distinct words; just return all.\n\nImplement function and maybe import re, collections.\n\nReturn list of tuples.\n\nOk.<|end|><|start|>assistant<|channel|>final<|message|>```python\nimport re\nfrom collections import Counter\nfrom typing import List, Tuple\n\ndef top_k_words(text: str, k: int) -> List[Tuple[str, int]]:\n    \"\"\"\n    Return the k most frequent words in `text`.\n\n    A word is a maximal run of ASCII letters (A\u2011Z, a\u2011z), case\u2011insensitive.\n    The result is a list of (word, count) tuples, sorted by descending\n    frequency and then alphabetically for ties. Words are lower\u2011cased.\n    \"\"\"\n    # Extract words, lower\u2011case them\n    words = (m.group(0).lower() for m in re.finditer(r\"[A-Za-z]+\", text))\n    counts = Counter(words)\n\n    # Sort by count descending, then word ascending\n    sorted_items = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n    # Return the first k items (or all if k exceeds the number of distinct words)\n    return sorted_items[:k]\n```",
+            "code": "import re\nfrom collections import Counter\nfrom typing import List, Tuple\n\ndef top_k_words(text: str, k: int) -> List[Tuple[str, int]]:\n    \"\"\"\n    Return the k most frequent words in `text`.\n\n    A word is a maximal run of ASCII letters (A\u2011Z, a\u2011z), case\u2011insensitive.\n    The result is a list of (word, count) tuples, sorted by descending\n    frequency and then alphabetically for ties. Words are lower\u2011cased.\n    \"\"\"\n    # Extract words, lower\u2011case them\n    words = (m.group(0).lower() for m in re.finditer(r\"[A-Za-z]+\", text))\n    counts = Counter(words)\n\n    # Sort by count descending, then word ascending\n    sorted_items = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n    # Return the first k items (or all if k exceeds the number of distinct words)\n    return sorted_items[:k]",
+            "status": "pass",
+            "note": "",
+            "tokens": 346,
+            "time_s": 3.450888124993071
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 346,
+        "time_s": 3.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_valid_ipv4": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to output code implementing is_valid_ipv4(s). Should handle string, return bool. Conditions: dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless octet is exactly '0'. So we need to split by '.' exactly 4 parts, each part non-empty, all digits, no leading zeros unless length==1, integer between 0 and 255 inclusive. Return True else False.\n\nEdge cases: whitespace? Probably not allowed. Should treat any other characters as invalid. Should not allow extra spaces. Should not allow plus/minus signs. Should not allow empty string.\n\nImplementation straightforward.\n\nWe'll output code block with function definition.\n\nPotential extra: maybe also handle type checking: if not isinstance(s, str): return False.\n\nOk.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef is_valid_ipv4(s):\n    \"\"\"\n    Return True if s is a valid dotted\u2011quad IPv4 address.\n    Rules:\n      - Exactly four decimal octets separated by '.'\n      - Each octet is 0\u2011255\n      - No leading zeros unless the octet is exactly \"0\"\n    \"\"\"\n    if not isinstance(s, str):\n        return False\n\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n\n    for part in parts:\n        # non\u2011empty, all digits\n        if not part or not part.isdigit():\n            return False\n        # no leading zeros unless the part is exactly \"0\"\n        if len(part) > 1 and part[0] == '0':\n            return False\n        # numeric range 0\u2011255\n        try:\n            value = int(part)\n        except ValueError:\n            return False\n        if not (0 <= value <= 255):\n            return False\n\n    return True\n```",
+            "code": "def is_valid_ipv4(s):\n    \"\"\"\n    Return True if s is a valid dotted\u2011quad IPv4 address.\n    Rules:\n      - Exactly four decimal octets separated by '.'\n      - Each octet is 0\u2011255\n      - No leading zeros unless the octet is exactly \"0\"\n    \"\"\"\n    if not isinstance(s, str):\n        return False\n\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n\n    for part in parts:\n        # non\u2011empty, all digits\n        if not part or not part.isdigit():\n            return False\n        # no leading zeros unless the part is exactly \"0\"\n        if len(part) > 1 and part[0] == '0':\n            return False\n        # numeric range 0\u2011255\n        try:\n            value = int(part)\n        except ValueError:\n            return False\n        if not (0 <= value <= 255):\n            return False\n\n    return True",
+            "status": "pass",
+            "note": "",
+            "tokens": 379,
+            "time_s": 3.7667089158203453
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 379,
+        "time_s": 3.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "merge_intervals": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def merge_intervals(intervals):` intervals is a list of [start, end] pairs (start <= end, any order). Returns the merged list of non-overlapping intervals sorted by start. Touching intervals merge ([1,4] and [4,5] -> [1,5]).\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to output code implementing merge_intervals. Provide function definition. Should handle empty list. Sort intervals by start, then iterate merging. Return list of [start,end]. Provide docstring maybe. Just code block.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge a list of intervals.\n\n    Parameters\n    ----------\n    intervals : List[List[int]]\n        A list of [start, end] pairs where start <= end. The intervals may be in any order.\n\n    Returns\n    -------\n    List[List[int]]\n        A list of merged, non\u2011overlapping intervals sorted by their start value.\n        Intervals that touch (e.g., [1, 4] and [4, 5]) are merged into a single interval.\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort by start (and by end to stabilize equal starts)\n    intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n\n    merged = []\n    cur_start, cur_end = intervals[0]\n\n    for start, end in intervals[1:]:\n        # Overlap or touching?\n        if start <= cur_end:          # includes the touching case start == cur_end\n            cur_end = max(cur_end, end)\n        else:\n            merged.append([cur_start, cur_end])\n            cur_start, cur_end = start, end\n\n    merged.append([cur_start, cur_end])\n    return merged\n```",
+            "code": "def merge_intervals(intervals):\n    \"\"\"\n    Merge a list of intervals.\n\n    Parameters\n    ----------\n    intervals : List[List[int]]\n        A list of [start, end] pairs where start <= end. The intervals may be in any order.\n\n    Returns\n    -------\n    List[List[int]]\n        A list of merged, non\u2011overlapping intervals sorted by their start value.\n        Intervals that touch (e.g., [1, 4] and [4, 5]) are merged into a single interval.\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort by start (and by end to stabilize equal starts)\n    intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n\n    merged = []\n    cur_start, cur_end = intervals[0]\n\n    for start, end in intervals[1:]:\n        # Overlap or touching?\n        if start <= cur_end:          # includes the touching case start == cur_end\n            cur_end = max(cur_end, end)\n        else:\n            merged.append([cur_start, cur_end])\n            cur_start, cur_end = start, end\n\n    merged.append([cur_start, cur_end])\n    return merged",
+            "status": "pass",
+            "note": "",
+            "tokens": 308,
+            "time_s": 3.0831757499836385
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 308,
+        "time_s": 3.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "run_length_encode": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def run_length_encode(s):` Returns run-length encoding of s as a list of (char, count) tuples.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to output code implementing run_length_encode(s) returning list of (char, count). Provide only code block. Should handle empty string. Use simple loop. Provide function definition.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef run_length_encode(s: str):\n    \"\"\"\n    Return the run\u2011length encoding of the string `s` as a list of (character, count) tuples.\n    \"\"\"\n    if not s:\n        return []\n\n    result = []\n    prev_char = s[0]\n    count = 1\n\n    for ch in s[1:]:\n        if ch == prev_char:\n            count += 1\n        else:\n            result.append((prev_char, count))\n            prev_char = ch\n            count = 1\n    result.append((prev_char, count))\n    return result\n```",
+            "code": "def run_length_encode(s: str):\n    \"\"\"\n    Return the run\u2011length encoding of the string `s` as a list of (character, count) tuples.\n    \"\"\"\n    if not s:\n        return []\n\n    result = []\n    prev_char = s[0]\n    count = 1\n\n    for ch in s[1:]:\n        if ch == prev_char:\n            count += 1\n        else:\n            result.append((prev_char, count))\n            prev_char = ch\n            count = 1\n    result.append((prev_char, count))\n    return result",
+            "status": "pass",
+            "note": "",
+            "tokens": 172,
+            "time_s": 1.8406213750131428
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 172,
+        "time_s": 1.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "deep_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def deep_get(d, path, default=None):` Follows a dotted path through nested dicts (deep_get({'a': {'b': 1}}, 'a.b') == 1). Returns default if any key is missing or a non-dict is encountered mid-path.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement deep_get function. Should handle path string with dot separated keys. Should return default if any key missing or non-dict encountered before finishing. Also default param default=None. Should handle path being list? Not required. Just implement.\n\nEdge cases: d may be None. Should treat as missing. Should handle empty path? Return d? Probably return d. We'll implement.\n\nImplementation:\n\ndef deep_get(d, path, default=None):\n    if not path:\n        return d\n    keys = path.split('.')\n    cur = d\n    for key in keys:\n        if isinstance(cur, dict) and key in cur:\n            cur = cur[key]\n        else:\n            return default\n    return cur\n\nAlso handle when cur is not dict but we still have more keys: return default.\n\nThat's it.\n\nReturn code block only.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef deep_get(d, path, default=None):\n    \"\"\"\n    Retrieve a value from a nested dictionary using a dotted path.\n\n    Parameters\n    ----------\n    d : dict\n        The dictionary to search.\n    path : str\n        Dot\u2011separated keys, e.g. \"a.b.c\".\n    default : Any, optional\n        Value to return if any key is missing or a non\u2011dict is encountered.\n        Defaults to None.\n\n    Returns\n    -------\n    Any\n        The value found at the given path, or ``default`` if the path cannot be\n        fully resolved.\n    \"\"\"\n    if not path:\n        return d\n\n    current = d\n    for key in path.split('.'):\n        if isinstance(current, dict) and key in current:\n            current = current[key]\n        else:\n            return default\n    return current\n```",
+            "code": "def deep_get(d, path, default=None):\n    \"\"\"\n    Retrieve a value from a nested dictionary using a dotted path.\n\n    Parameters\n    ----------\n    d : dict\n        The dictionary to search.\n    path : str\n        Dot\u2011separated keys, e.g. \"a.b.c\".\n    default : Any, optional\n        Value to return if any key is missing or a non\u2011dict is encountered.\n        Defaults to None.\n\n    Returns\n    -------\n    Any\n        The value found at the given path, or ``default`` if the path cannot be\n        fully resolved.\n    \"\"\"\n    if not path:\n        return d\n\n    current = d\n    for key in path.split('.'):\n        if isinstance(current, dict) and key in current:\n            current = current[key]\n        else:\n            return default\n    return current",
+            "status": "pass",
+            "note": "",
+            "tokens": 359,
+            "time_s": 3.5709855419117957
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 359,
+        "time_s": 3.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_column_sum": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement function csv_column_sum(path, col). Should read CSV file, first row header, sum numeric values in column col (col could be column name or index? Probably column name). Return sum as float. Should handle missing or non-numeric values? Probably ignore or treat as 0? We'll try to convert to float, skip errors. Use csv module. Implement robust.\n\nReturn 0.0 if column not found? Could raise. We'll just raise ValueError.\n\nImplement.<|end|><|start|>assistant<|channel|>final<|message|>```python\nimport csv\nfrom typing import Union\n\ndef csv_column_sum(path: str, col: Union[int, str]) -> float:\n    \"\"\"\n    Reads a CSV file (first row is a header) and returns the sum of the numeric\n    values in the specified column as a float.\n\n    Parameters\n    ----------\n    path : str\n        Path to the CSV file.\n    col : int or str\n        Column index (0\u2011based) or column name.\n\n    Returns\n    -------\n    float\n        Sum of the numeric values in the column. Non\u2011numeric entries are ignored.\n    \"\"\"\n    total = 0.0\n    with open(path, newline='', encoding='utf-8') as f:\n        reader = csv.reader(f)\n        try:\n            header = next(reader)\n        except StopIteration:\n            # Empty file\n            return 0.0\n\n        # Resolve column index\n        if isinstance(col, int):\n            idx = col\n        else:\n            try:\n                idx = header.index(col)\n            except ValueError as e:\n                raise ValueError(f\"Column '{col}' not found in header.\") from e\n\n        # Validate index\n        if idx < 0 or idx >= len(header):\n            raise IndexError(f\"Column index {idx} out of range for header with {len(header)} columns.\")\n\n        for row in reader:\n            if idx >= len(row):\n                # Row shorter than expected; skip\n                continue\n            cell = row[idx].strip()\n            if not cell:\n                continue\n            try:\n                total += float(cell)\n            except ValueError:\n                # Non\u2011numeric cell \u2013 ignore\n                continue\n\n    return total\n```",
+            "code": "import csv\nfrom typing import Union\n\ndef csv_column_sum(path: str, col: Union[int, str]) -> float:\n    \"\"\"\n    Reads a CSV file (first row is a header) and returns the sum of the numeric\n    values in the specified column as a float.\n\n    Parameters\n    ----------\n    path : str\n        Path to the CSV file.\n    col : int or str\n        Column index (0\u2011based) or column name.\n\n    Returns\n    -------\n    float\n        Sum of the numeric values in the column. Non\u2011numeric entries are ignored.\n    \"\"\"\n    total = 0.0\n    with open(path, newline='', encoding='utf-8') as f:\n        reader = csv.reader(f)\n        try:\n            header = next(reader)\n        except StopIteration:\n            # Empty file\n            return 0.0\n\n        # Resolve column index\n        if isinstance(col, int):\n            idx = col\n        else:\n            try:\n                idx = header.index(col)\n            except ValueError as e:\n                raise ValueError(f\"Column '{col}' not found in header.\") from e\n\n        # Validate index\n        if idx < 0 or idx >= len(header):\n            raise IndexError(f\"Column index {idx} out of range for header with {len(header)} columns.\")\n\n        for row in reader:\n            if idx >= len(row):\n                # Row shorter than expected; skip\n                continue\n            cell = row[idx].strip()\n            if not cell:\n                continue\n            try:\n                total += float(cell)\n            except ValueError:\n                # Non\u2011numeric cell \u2013 ignore\n                continue\n\n    return total",
+            "status": "pass",
+            "note": "",
+            "tokens": 459,
+            "time_s": 4.641034208005294
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 459,
+        "time_s": 4.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "topological_sort": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def topological_sort(deps):` deps maps each node (str) to a list of nodes it depends on. Returns a list of all nodes in an order where every node comes after its dependencies. Returns None if the graph has a cycle (including self-dependencies). Nodes mentioned only as dependencies are included.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement topological_sort function. Input: deps dict mapping node to list of nodes it depends on. Need to include nodes that appear only as dependencies. Return list of all nodes in topological order where each node appears after its dependencies. Return None if cycle (including self-dependencies). Use Kahn's algorithm or DFS detection. We'll implement Kahn: compute indegree for all nodes. Build adjacency list from dependencies: edge from dep -> node (since node depends on dep). Then process nodes with indegree 0. If processed count != total nodes, cycle -> return None.\n\nEdge cases: self-dependencies: node depends on itself => indegree includes self, will cause cycle detection.\n\nImplementation details: Ensure that nodes with no entry in deps but appear as dependencies are included with empty dependency list.\n\nReturn list.\n\nLet's produce code.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef topological_sort(deps):\n    \"\"\"\n    Perform a topological sort on a dependency graph.\n\n    Parameters\n    ----------\n    deps : dict[str, list[str]]\n        Mapping from a node to a list of nodes it depends on.\n\n    Returns\n    -------\n    list[str] | None\n        A list of all nodes in an order where each node appears after its\n        dependencies, or None if the graph contains a cycle (including\n        self\u2011dependencies).\n    \"\"\"\n    # Ensure every node that appears only as a dependency is present in the dict\n    all_nodes = set(deps.keys())\n    for dlist in deps.values():\n        all_nodes.update(dlist)\n    for node in all_nodes:\n        deps.setdefault(node, [])\n\n    # Build adjacency list (edge: dep -> node) and compute indegrees\n    adj = {node: [] for node in all_nodes}\n    indegree = {node: 0 for node in all_nodes}\n    for node, dlist in deps.items():\n        for dep in dlist:\n            adj[dep].append(node)\n            indegree[node] += 1\n\n    # Kahn's algorithm\n    from collections import deque\n    zero_indeg = deque([n for n, deg in indegree.items() if deg == 0])\n    order = []\n\n    while zero_indeg:\n        n = zero_indeg.popleft()\n        order.append(n)\n        for succ in adj[n]:\n            indegree[succ] -= 1\n            if indegree[succ] == 0:\n                zero_indeg.append(succ)\n\n    # If we couldn't process all nodes, a cycle exists\n    if len(order) != len(all_nodes):\n        return None\n    return order\n```",
+            "code": "def topological_sort(deps):\n    \"\"\"\n    Perform a topological sort on a dependency graph.\n\n    Parameters\n    ----------\n    deps : dict[str, list[str]]\n        Mapping from a node to a list of nodes it depends on.\n\n    Returns\n    -------\n    list[str] | None\n        A list of all nodes in an order where each node appears after its\n        dependencies, or None if the graph contains a cycle (including\n        self\u2011dependencies).\n    \"\"\"\n    # Ensure every node that appears only as a dependency is present in the dict\n    all_nodes = set(deps.keys())\n    for dlist in deps.values():\n        all_nodes.update(dlist)\n    for node in all_nodes:\n        deps.setdefault(node, [])\n\n    # Build adjacency list (edge: dep -> node) and compute indegrees\n    adj = {node: [] for node in all_nodes}\n    indegree = {node: 0 for node in all_nodes}\n    for node, dlist in deps.items():\n        for dep in dlist:\n            adj[dep].append(node)\n            indegree[node] += 1\n\n    # Kahn's algorithm\n    from collections import deque\n    zero_indeg = deque([n for n, deg in indegree.items() if deg == 0])\n    order = []\n\n    while zero_indeg:\n        n = zero_indeg.popleft()\n        order.append(n)\n        for succ in adj[n]:\n            indegree[succ] -= 1\n            if indegree[succ] == 0:\n                zero_indeg.append(succ)\n\n    # If we couldn't process all nodes, a cycle exists\n    if len(order) != len(all_nodes):\n        return None\n    return order",
+            "status": "pass",
+            "note": "",
+            "tokens": 542,
+            "time_s": 5.372991583077237
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 542,
+        "time_s": 5.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "lru_cache": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `class LRUCache:` A fixed-capacity LRU cache. __init__(self, capacity) with capacity >= 1; get(self, key, default=None) returns the value (marking it most-recently-used) or default; put(self, key, value) inserts/updates (marking most-recently-used) and evicts the least-recently-used item when over capacity.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement LRUCache class with fixed capacity, get and put methods. Use OrderedDict or custom doubly linked list + dict. Simpler: collections.OrderedDict with move_to_end. Ensure capacity >=1. Provide default param for get. Return default if key not present. Put updates and moves to end; if over capacity, popitem(last=False). Provide __init__, get, put. Also maybe __len__? Not required. Provide code block only.<|end|><|start|>assistant<|channel|>final<|message|>```python\nfrom collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    \"\"\"Fixed\u2011capacity Least\u2011Recently\u2011Used cache.\"\"\"\n\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self._capacity = capacity\n        self._data: OrderedDict[Any, Any] = OrderedDict()\n\n    def get(self, key: Any, default: Optional[Any] = None) -> Any:\n        \"\"\"Return the value for *key* and mark it as most\u2011recently used.\n\n        If *key* is not present, return *default*.\n        \"\"\"\n        try:\n            value = self._data.pop(key)\n        except KeyError:\n            return default\n        # re\u2011insert to move it to the end (most\u2011recent)\n        self._data[key] = value\n        return value\n\n    def put(self, key: Any, value: Any) -> None:\n        \"\"\"Insert or update *key* with *value* and mark it as most\u2011recently used.\n\n        If the cache exceeds its capacity, evict the least\u2011recently used item.\n        \"\"\"\n        # Remove existing entry so that the new one becomes most\u2011recent.\n        self._data.pop(key, None)\n        self._data[key] = value\n        # Evict LRU if over capacity.\n        if len(self._data) > self._capacity:\n            self._data.popitem(last=False)\n\n    # Optional convenience methods\n    def __len__(self) -> int:\n        return len(self._data)\n\n    def __contains__(self, key: Any) -> bool:\n        return key in self._data\n\n    def __repr__(self) -> str:\n        return f\"{self.__class__.__name__}(capacity={self._capacity}, data={list(self._data.items())})\"\n```",
+            "code": "from collections import OrderedDict\nfrom typing import Any, Optional\n\n\nclass LRUCache:\n    \"\"\"Fixed\u2011capacity Least\u2011Recently\u2011Used cache.\"\"\"\n\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self._capacity = capacity\n        self._data: OrderedDict[Any, Any] = OrderedDict()\n\n    def get(self, key: Any, default: Optional[Any] = None) -> Any:\n        \"\"\"Return the value for *key* and mark it as most\u2011recently used.\n\n        If *key* is not present, return *default*.\n        \"\"\"\n        try:\n            value = self._data.pop(key)\n        except KeyError:\n            return default\n        # re\u2011insert to move it to the end (most\u2011recent)\n        self._data[key] = value\n        return value\n\n    def put(self, key: Any, value: Any) -> None:\n        \"\"\"Insert or update *key* with *value* and mark it as most\u2011recently used.\n\n        If the cache exceeds its capacity, evict the least\u2011recently used item.\n        \"\"\"\n        # Remove existing entry so that the new one becomes most\u2011recent.\n        self._data.pop(key, None)\n        self._data[key] = value\n        # Evict LRU if over capacity.\n        if len(self._data) > self._capacity:\n            self._data.popitem(last=False)\n\n    # Optional convenience methods\n    def __len__(self) -> int:\n        return len(self._data)\n\n    def __contains__(self, key: Any) -> bool:\n        return key in self._data\n\n    def __repr__(self) -> str:\n        return f\"{self.__class__.__name__}(capacity={self._capacity}, data={list(self._data.items())})\"",
+            "status": "pass",
+            "note": "",
+            "tokens": 502,
+            "time_s": 4.979603291023523
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 502,
+        "time_s": 5.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_diff": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def json_diff(a, b):` Compares two JSON-like structures (dicts, lists, scalars). Returns a sorted list of dotted key paths where they differ: changed scalar/list values, keys present in only one side. Dicts are recursed into; lists and scalars are compared as whole values. Empty list means identical.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "<|channel|>analysis<|message|>We need to implement json_diff(a,b) that returns sorted list of dotted key paths where they differ. Input are JSON-like structures: dicts, lists, scalars (int, float, str, bool, None). The function should compare recursively dicts; for lists and scalars compare as whole values (i.e., if lists differ, the path is reported, not individual indices). Also keys present only in one side should be reported.\n\nWe need to produce dotted key paths: for dict keys, join with '.'; for list indices? The spec says lists are compared as whole values, not recursed, so we don't need to produce index paths. So only dict keys produce path components.\n\nEdge cases: root differences? If a and b are not both dicts? Then path is ''? Probably return ['']? But spec says dotted key paths where they differ. If top-level is scalar/list and they differ, maybe return ['']? Could also return [''] or maybe return ['']? Might be better to return [''] (empty string) to indicate root. Or maybe return ['']? Not sure. Could also return ['']? We'll decide to return [''].\n\nImplementation: define helper function rec(a,b, prefix) that yields differences.\n\nIf both are dicts: iterate over union of keys. For each key:\n- new_prefix = prefix + '.' + key if prefix else key\n- if key in both: rec(a[key], b[key], new_prefix)\n- else: yield new_prefix (key missing on one side)\n\nIf not both dicts: if a != b: yield prefix (if prefix else '')\n\nAlso need to treat list vs list: compare whole list equality (including order). If both lists, compare equality; if not equal, yield prefix.\n\nIf one is dict and other not: they differ, yield prefix.\n\nReturn sorted list of unique paths.\n\nImplementation details: Use set to collect.\n\nEdge: empty dict? If both empty dict, no diff.\n\nIf a dict missing key, we report that key path.\n\nIf a list is empty but both empty, no diff.\n\nOk.\n\nLet's code.<|end|><|start|>assistant<|channel|>final<|message|>```python\ndef json_diff(a, b):\n    \"\"\"\n    Compare two JSON\u2011like structures (dicts, lists, scalars) and return a\n    sorted list of dotted key paths where they differ.\n\n    * Dicts are recursed into.\n    * Lists and scalar values are compared as whole values.\n    * Keys that exist only on one side are reported.\n    * The empty string '' denotes a difference at the root level.\n    \"\"\"\n    diffs = set()\n\n    def _rec(x, y, path):\n        # Helper to add a diff for the current path\n        def add():\n            diffs.add(path if path else \"\")\n\n        # Both are dicts \u2192 recurse into keys\n        if isinstance(x, dict) and isinstance(y, dict):\n            all_keys = set(x) | set(y)\n            for k in all_keys:\n                sub_path = f\"{path}.{k}\" if path else k\n                if k in x and k in y:\n                    _rec(x[k], y[k], sub_path)\n                else:\n                    diffs.add(sub_path)\n            return\n\n        # Types differ or non\u2011dict values differ \u2192 record diff\n        if type(x) != type(y) or x != y:\n            add()\n\n    _rec(a, b, \"\")\n    return sorted(diffs)\n```",
+            "code": "def json_diff(a, b):\n    \"\"\"\n    Compare two JSON\u2011like structures (dicts, lists, scalars) and return a\n    sorted list of dotted key paths where they differ.\n\n    * Dicts are recursed into.\n    * Lists and scalar values are compared as whole values.\n    * Keys that exist only on one side are reported.\n    * The empty string '' denotes a difference at the root level.\n    \"\"\"\n    diffs = set()\n\n    def _rec(x, y, path):\n        # Helper to add a diff for the current path\n        def add():\n            diffs.add(path if path else \"\")\n\n        # Both are dicts \u2192 recurse into keys\n        if isinstance(x, dict) and isinstance(y, dict):\n            all_keys = set(x) | set(y)\n            for k in all_keys:\n                sub_path = f\"{path}.{k}\" if path else k\n                if k in x and k in y:\n                    _rec(x[k], y[k], sub_path)\n                else:\n                    diffs.add(sub_path)\n            return\n\n        # Types differ or non\u2011dict values differ \u2192 record diff\n        if type(x) != type(y) or x != y:\n            add()\n\n    _rec(a, b, \"\")\n    return sorted(diffs)",
+            "status": "pass",
+            "note": "",
+            "tokens": 716,
+            "time_s": 7.090552250156179
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 716,
+        "time_s": 7.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    }
+  }
+]

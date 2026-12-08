@@ -1,0 +1,2743 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>M5 Ultra</title><meta name='viewport' content='width=device-width, initial-scale=1'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js'></script><style>
+ :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9da7b3; --link:#58a6ff; }
+ * { box-sizing: border-box; }
+ body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; max-width: 1400px;
+        margin: 0 auto; padding: 0 1rem 4rem; background: var(--bg); color: var(--fg); }
+ a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+ h1 { font-size: 21px; margin: .6rem 0 .2rem; }
+ h2 { font-size: 17px; margin: 1.6rem 0 .4rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+ h3 { font-size: 14px; margin: .9rem 0 .2rem; }
+ h2 small, h3 small { color: var(--dim); font-weight: normal; }
+
+ nav { position: sticky; top: 0; z-index: 10; background: rgba(13,17,23,.94);
+       backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+       padding: .5rem 0; margin-bottom: .6rem; display: flex; gap: 1rem; align-items: center;
+       flex-wrap: wrap; font-size: 13px; }
+ nav select { background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+              border-radius: 5px; padding: 3px 6px; font-size: 13px; max-width: 230px; }
+ nav .sp { flex: 1; }
+ nav .brand { color: var(--fg); }
+ nav a.up { color: var(--dim); }
+
+ .machines-wrap { overflow-x: auto; }
+ .machines { display: grid; margin: 1rem 0; column-gap: 1.2rem; row-gap: .75rem;
+             grid-template-columns: repeat(var(--n, 3), minmax(280px, 1fr)); }
+ .machine { display: contents; }
+ .mresults { display: flex; flex-direction: column; min-width: 0; grid-row: 2; }
+ .mhead, .mcols, .mcell, .mfoot { background: var(--panel); border: 1px solid var(--line); }
+ .mhead { grid-row: 1; border-radius: 8px; padding: .8rem 1rem .45rem; }
+ .mhead h2 { border: 0; margin: 0 0 .3rem; padding: 0; }
+ .mhead h2 a { color: var(--fg); }
+ .mhead h2 a:hover { color: var(--link); }
+ .mlinks { font-size: 12px; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .75rem; }
+ .mresults table { table-layout: fixed; margin: 0; background: var(--panel); }
+ .mresults th, .mresults td { font-size: 12px; }
+ .mresults th:nth-child(2), .mresults td:nth-child(2) { width: 3.6em; }
+ .mresults th:nth-child(3), .mresults td:nth-child(3) { width: 4.8em; }
+ .mresults th:nth-child(4), .mresults td:nth-child(4) { width: 3.6em; }
+ .mresults td.n { overflow: hidden; text-overflow: ellipsis; }
+ .mresults td a { color: inherit; }
+ .mresults td a:hover { color: var(--link); }
+ .mresults tr.ph { color: var(--dim); }
+ .mfoot { border-radius: 0 0 8px 8px; border-top: 0; padding: .45rem 1rem .8rem;
+          font-size: 12px; line-height: 1.4; margin-top: auto; }
+ @media (max-width: 900px) {
+   .machines { grid-template-columns: 1fr; }
+   .machine { display: flex; flex-direction: column; gap: .75rem; }
+   .mhead, .mresults { grid-row: auto; }
+ }
+ .spec { font-size: 13px; color: var(--dim); margin: 0; line-height: 1.55; }
+ .spec b { color: var(--fg); font-weight: 600; }
+
+ table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.25; }
+ td, th { border: 1px solid var(--line); padding: 2px 6px; white-space: nowrap; }
+ th { background: var(--panel); position: sticky; top: 42px; cursor: pointer; user-select: none; }
+ th:hover { background: #1d242e; }
+ th.sorted::after { content: ' \25BE'; color: var(--link); }
+ th.sorted.asc::after { content: ' \25B4'; }
+ tbody tr:hover { background: #12181f; }
+
+ /* score shading — lets you scan a column without reading every number */
+ .s-hi  { background: rgba(63,185,80,.20); }
+ .s-mid { background: rgba(210,153,34,.16); }
+ .s-lo  { background: rgba(219,109,40,.16); }
+ .s-bad { background: rgba(248,81,73,.18); }
+ .s-err { background: #30363d; color: var(--dim); }
+ .s-mix { background: #6e7681; color: #e6edf3; }
+ td.s-hi > a, td.s-mid > a, td.s-lo > a, td.s-bad > a,
+ td.s-err > a, td.s-mix > a { color: inherit; display: block;
+   margin: -2px -6px; padding: 2px 6px; }
+ td.s-hi > a:hover, td.s-mid > a:hover, td.s-lo > a:hover, td.s-bad > a:hover,
+ td.s-err > a:hover, td.s-mix > a:hover { text-decoration: underline; }
+ .dim { color: var(--dim); }
+ .d-up { color: #3fb950; }
+ .d-dn { color: #f85149; }
+ .d-eq { color: var(--dim); }
+ .cmp { overflow-x: auto; margin: .6rem 0 1.2rem; }
+
+ .cards { display: flex; gap: .7rem; flex-wrap: wrap; margin: .6rem 0 .9rem; }
+ .card { flex: 1; min-width: 210px; background: var(--panel); border: 1px solid var(--line);
+         border-left: 3px solid var(--link); border-radius: 6px; padding: .5rem .7rem; }
+ .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+ .card .v { font-size: 15px; font-weight: 600; margin: .1rem 0; }
+ .card .d { font-size: 12px; color: var(--dim); line-height: 1.35; }
+ .refcard { border-left-color: #8b949e; flex-basis: 100%; }
+
+ .side { display: flex; gap: 1.5rem; align-items: flex-start; }
+ .side > div { flex: 1; min-width: 0; }
+ .note { background: var(--panel); border-left: 3px solid var(--link); font-size: 12px;
+         line-height: 1.4; padding: .4rem .7rem; margin: .35rem 0; border-radius: 0 5px 5px 0; }
+ .recap { font-size: 12.5px; color: var(--dim); margin: .1rem 0 .5rem; }
+ .recap b { color: var(--fg); }
+
+ pre { margin: 0 0 1rem; border-radius: 6px; } pre code { border-radius: 6px; }
+ pre.repro { border-left: 3px solid var(--link); }
+ pre.repro code { font-size: 12.5px; }
+ details { margin: .4rem 0 .4rem 1rem; } summary { cursor: pointer; }
+ details.chart-method { margin: .15rem 0 .5rem 0; font-size: 12.5px; color: var(--dim); }
+ details.chart-method > summary { color: var(--dim); }
+ details.chart-method[open] { color: var(--fg); }
+ details.chart-method p { margin: .35rem 0 0; }
+ details.example { border: 1px solid var(--line); border-left: 3px solid #7a8;
+   border-radius: 6px; padding: .3rem .7rem; margin: .5rem 0 1rem; }
+ details.example > summary { color: var(--link); font-size: 13px; }
+ details.prompt > summary { color: #7a8; font-size: .85rem; }
+ pre.prompt-text { white-space: pre-wrap; background: #10151c; border-left: 3px solid #7a8;
+   padding: .6rem .8rem; margin: .3rem 0 .6rem 0; font-size: .85rem; color: #cfd6dd; }
+ .promptlist { columns: 2; column-gap: 1.5rem; } .promptlist details { break-inside: avoid; }
+ .csvlist { font-size: 13px; line-height: 1.7; }
+ @media (max-width: 900px) { .promptlist { columns: 1; } }
+ summary:hover { color: var(--link); }
+ .meta { color: var(--dim); font-size: 12.5px; margin: .5rem 0 .2rem; }
+ .status { color: #f85149; }
+ .top { float: right; font-size: 11px; font-weight: normal; }
+ .fr-cell { scroll-margin-top: 56px; padding: .55rem .75rem; margin: 0 0 .8rem;
+            border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+ .fr-cell:target { outline: 2px solid var(--link); }
+ .fr-cell h3 { margin: .1rem 0 .35rem; border: 0; padding: 0; }
+ pre.fr-console { white-space: pre-wrap; background: #010409; border: 1px solid var(--line);
+   padding: .7rem .85rem; margin: .3rem 0 0; font-size: 12.5px; color: #c9d1d9; }
+
+figure { margin: .6rem 0 1.4rem; }
+figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px;
+             background: var(--panel); }
+figcaption { color: var(--dim); font-size: 12.5px; margin-top: .3rem; }
+</style></head><body>
+<nav id='top'><a class='up' href='../index.html'>machines</a> <a class='up' href='../compare.html'>compare</a> <a href='../how-testing-works.html'>how testing works</a> <a href='../prompt-catalogue.html'>prompt catalogue</a> <b class='brand'>M5 Ultra</b> <a href='report.html'>summary</a> <a href='analysis.html'>analysis</a> <a href='models.html'>models</a> <b>C</b> <a href='models-python.html'>Python</a> <a href='models-bash.html'>Bash</a> <a href='models-research.html'>research</a> <a href='coverage.html'>all models / coverage</a> <a href='models-operations.html'>operations</a> <a href='charts.html'>charts</a><span class='sp'></span><select id='jump'><option value=''>jump to model…</option><option value='#gptoss120'>gpt-oss-120b</option><option value='#gptoss'>gpt-oss-20b</option><option value='#gemma'>gemma-4-26b</option><option value='#qwen27'>qwen3.8-27b</option><option value='#coder-next'>qwen3-coder-next 80B</option><option value='#qwen35-122b'>qwen3.5-122b-a10b</option></select><a href='#' id='toggle-all'>expand all</a></nav>
+<h1>C — per-model detail</h1>
+<p class='note'>Every failing sample below is the real generated C, with the compiler or test error that rejected it.
+Pinned runs use temperature 0 and seed 42 on every trial. Legacy runs used
+temperature 0 for trial 0 and 0.7 afterward; consult each result’s execution profile.
+Models are ordered best first.
+Other technologies:
+<a href='models-c.html'>C</a> · <a href='models-python.html'>Python</a> ·
+<a href='models-bash.html'>Bash</a> · <a href='models-research.html'>research</a> ·
+<a href='models.html'>how to reproduce</a>.</p>
+<h2 id='reproduce'>Reproduce this benchmark</h2>
+<p class='note'>Setup and model serving are on the <a href='models.html'>models index</a> —
+including a <a href='models.html#lowlevel'>script-free version</a> using nothing but curl and a
+compiler; with a server running, this is the exact command that produced the samples below:</p>
+<pre class='repro'><code class='language-bash'># C suite (16 easy + 3 hard tasks, 3 trials each; trial 0 at temp 0, then 0.7)
+python scripts/eval_code.py --target &lt;model&gt; --set all --trials 3 \
+    --dump-failures results/failures
+# brutal set: 6 tasks where the textbook answer is wrong
+python scripts/eval_code.py --target &lt;model&gt; --set brutal --trials 3 \
+    --dump-failures results/failures --json &gt; results/&lt;model&gt;-brutal-c.json
+# grading is deterministic: cc -std=c11 -O2 -Wall must compile it, then hidden
+# asserts run. A referee re-graded every failure by hand.</code></pre>
+<h2 id='gptoss120'>gpt-oss-120b <small>82% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>140.0</b> tok/s · <b>60.8</b> GB RAM · coding total <b>103/126</b></p><h3>C — 42/48 <small>(2.0 min / 16.7k tok)</small></h3><details><summary>popcount — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+static inline unsigned popcount(unsigned x)
+{
+    /* Parallel bit count (SWAR) */
+    x = x - ((x &gt;&gt; 1) &amp; 0x55555555u);
+    x = (x &amp; 0x33333333u) + ((x &gt;&gt; 2) &amp; 0x33333333u);
+    x = (x + (x &gt;&gt; 4)) &amp; 0x0F0F0F0Fu;
+    x = x + (x &gt;&gt; 8);
+    x = x + (x &gt;&gt; 16);
+    return x &amp; 0x3Fu;   /* max 32 bits =&gt; result fits in 6 bits */
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+static inline unsigned popcount(unsigned x)
+{
+    /* Parallel bit count (SWAR) */
+    x = x - ((x &gt;&gt; 1) &amp; 0x55555555u);
+    x = (x &amp; 0x33333333u) + ((x &gt;&gt; 2) &amp; 0x33333333u);
+    x = (x + (x &gt;&gt; 4)) &amp; 0x0F0F0F0Fu;
+    x = x + (x &gt;&gt; 8);
+    x = x + (x &gt;&gt; 16);
+    return x &amp; 0x3Fu;   /* max 32 bits =&gt; result fits in 6 bits */
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+static inline unsigned popcount(unsigned x)
+{
+    /* Parallel bit count (SWAR) */
+    x = x - ((x &gt;&gt; 1) &amp; 0x55555555u);
+    x = (x &amp; 0x33333333u) + ((x &gt;&gt; 2) &amp; 0x33333333u);
+    x = (x + (x &gt;&gt; 4)) &amp; 0x0F0F0F0Fu;
+    x = x + (x &gt;&gt; 8);
+    x = x + (x &gt;&gt; 16);
+    return x &amp; 0x3Fu;   /* max 32 bits =&gt; result fits in 6 bits */
+}</code></pre></div></details><details><summary>bswap32 — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `uint32_t bswap32(uint32_t x)`. Returns x with its four bytes reversed (endian swap). Include &lt;stdint.h&gt; yourself.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stdint.h&gt;
+
+static inline uint32_t bswap32(uint32_t x)
+{
+    return ((x &amp; 0x000000FFu) &lt;&lt; 24) |
+           ((x &amp; 0x0000FF00u) &lt;&lt;  8) |
+           ((x &amp; 0x00FF0000u) &gt;&gt;  8) |
+           ((x &amp; 0xFF000000u) &gt;&gt; 24);
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stdint.h&gt;
+
+static inline uint32_t bswap32(uint32_t x)
+{
+    return ((x &amp; 0x000000FFu) &lt;&lt; 24) |
+           ((x &amp; 0x0000FF00u) &lt;&lt;  8) |
+           ((x &amp; 0x00FF0000u) &gt;&gt;  8) |
+           ((x &amp; 0xFF000000u) &gt;&gt; 24);
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>link_error</span> — <code>r architecture arm64
+clang: error: linker command failed with exit code 1 (use -v to see invocation)</code></div><pre><code class='language-c'>#include &lt;stdint.h&gt;
+
+static inline uint32_t bswap32(uint32_t x)
+{
+    return ((x &amp; 0x000000FFu) &lt;&lt; 24) |
+           ((x &amp; 0x0000FF00u) &lt;&lt;  8) |
+           ((x &amp; 0x00FF0000u) &gt;&gt;  8) |
+           ((x &amp; 0xFF000000u) &gt;&gt; 24);
+}</code></pre></div></details><h3>C (hard) — 9/9 <small>(1.7 min / 14.2k tok)</small></h3><p class='dim'>No failures.</p><h2 id='gptoss'>gpt-oss-20b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>200.2</b> tok/s · <b>14.0</b> GB RAM · coding total <b>102/126</b></p><h3>C — 48/48 <small>(2.4 min / 28.8k tok)</small></h3><p class='dim'>No failures.</p><h3>C (hard) — 6/9 <small>(1.1 min / 13.3k tok)</small></h3><details><summary>csv_field — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes &#x27;&quot;&quot;&#x27; which unescape to a single quote. Returns the field&#x27;s unescaped length, or -1 if idx is out of range.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;c&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap)
+{
+    if (cap == 0 || line == NULL || out == NULL)
+        return -1;
+
+    int field = 0;
+    const char *p = line;
+    size_t out_pos = 0;
+    size_t out_len = 0;
+
+    while (1) {
+        /* Start of a field */
+        int quoted = 0;
+        if (*p == &#x27;&quot;&#x27;) {
+            quoted = 1;
+            p++;
+        }
+
+        /* Parse the field */
+        while (*p) {
+            if (quoted) {
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {          /* escaped quote */
+                        if (field == idx &amp;&amp; out_pos &lt; cap - 1)
+                            out[out_pos++] = &#x27;&quot;&#x27;;
+                        out_len++;
+                        p += 2;
+                        continue;
+                    } else {                        /* end of quoted field */
+                        p++;
+                        break;
+                    }
+                } else {                            /* normal quoted char */
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1)
+                        out[out_pos++] = *p;
+                    out_len++;
+                    p++;
+                }
+            } else {                                /* unquoted field */
+                if (*p == &#x27;,&#x27;) {                    /* end of field */
+                    break;
+                } else {
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1)
+                        out[out_pos++] = *p;
+                    out_len++;
+                    p++;
+                }
+            }
+        }
+
+        /* Field finished */
+        if (field == idx)
+            break;          /* target field processed */
+
+        if (*p == &#x27;\0&#x27;)
+            break;          /* no more fields */
+
+        /* Skip the comma separator */
+        if (*p == &#x27;,&#x27;)
+            p++;
+
+        field++;
+    }
+
+    if (field != idx)
+        return -1;          /* idx out of range */
+
+    /* Null‑terminate the output */
+    if (out_pos &lt; cap - 1)
+        out[out_pos] = &#x27;\0&#x27;;
+    else
+        out[cap - 1] = &#x27;\0&#x27;;
+
+    return (int)out_len;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;c&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    int field = 0;
+    const char *p = line;
+    size_t out_pos = 0;      /* position in out buffer */
+    size_t out_len = 0;      /* unescaped length of the field */
+    int found = 0;           /* whether the requested field was found */
+
+    while (1) {
+        /* Determine if this field is quoted */
+        int quoted = 0;
+        if (*p == &#x27;&quot;&#x27;) {
+            quoted = 1;
+            p++; /* skip opening quote */
+        }
+
+        /* Parse the field */
+        while (*p) {
+            if (quoted) {
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {          /* escaped quote */
+                        if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                            out[out_pos++] = &#x27;&quot;&#x27;;
+                        }
+                        out_len++;
+                        p += 2;
+                        continue;
+                    } else {                         /* closing quote */
+                        p++; /* skip closing quote */
+                        break;
+                    }
+                } else { /* regular character inside quoted field */
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                        out[out_pos++] = *p;
+                    }
+                    out_len++;
+                    p++;
+                }
+            } else { /* unquoted field */
+                if (*p == &#x27;,&#x27;) { /* field separator */
+                    break;
+                } else {
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                        out[out_pos++] = *p;
+                    }
+                    out_len++;
+                    p++;
+                }
+            }
+        }
+
+        /* Handle the case where the line ends after a quoted field */
+        if (quoted &amp;&amp; *p == &#x27;\0&#x27;) {
+            /* nothing to do, just exit the inner loop */
+        }
+
+        /* Check if we have reached the requested field */
+        if (field == idx) {
+            found = 1;
+            break;
+        }
+
+        /* Move past the comma separator if present */
+        if (*p == &#x27;,&#x27;) {
+            p++; /* skip comma */
+        } else {
+            /* End of line reached */
+            field++; /* count the last field (possibly empty) */
+            break;
+        }
+
+        field++; /* move to next field */
+    }
+
+    /* Null-terminate the output buffer */
+    if (cap &gt; 0) {
+        if (out_pos &lt; cap - 1) {
+            out[out_pos] = &#x27;\0&#x27;;
+        } else {
+            out[cap - 1] = &#x27;\0&#x27;;
+        }
+    }
+
+    return found ? (int)out_len : -1;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;c&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    int field = 0;
+    const char *p = line;
+    size_t out_pos = 0;      /* position in out buffer */
+    size_t out_len = 0;      /* unescaped length of the field */
+    int found = 0;           /* whether the requested field was found */
+
+    while (1) {
+        /* Determine if this field is quoted */
+        int quoted = 0;
+        if (*p == &#x27;&quot;&#x27;) {
+            quoted = 1;
+            p++; /* skip opening quote */
+        }
+
+        /* Parse the field */
+        while (*p) {
+            if (quoted) {
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {          /* escaped quote */
+                        if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                            out[out_pos++] = &#x27;&quot;&#x27;;
+                        }
+                        out_len++;
+                        p += 2;
+                        continue;
+                    } else {                         /* closing quote */
+                        p++; /* skip closing quote */
+                        break;
+                    }
+                } else { /* regular character inside quoted field */
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                        out[out_pos++] = *p;
+                    }
+                    out_len++;
+                    p++;
+                }
+            } else { /* unquoted field */
+                if (*p == &#x27;,&#x27;) { /* field separator */
+                    break;
+                } else {
+                    if (field == idx &amp;&amp; out_pos &lt; cap - 1) {
+                        out[out_pos++] = *p;
+                    }
+                    out_len++;
+                    p++;
+                }
+            }
+        }
+
+        /* Handle the case where the line ends after a quoted field */
+        if (quoted &amp;&amp; *p == &#x27;\0&#x27;) {
+            /* nothing to do, just exit the inner loop */
+        }
+
+        /* Check if we have reached the requested field */
+        if (field == idx) {
+            found = 1;
+            break;
+        }
+
+        /* Move past the comma separator if present */
+        if (*p == &#x27;,&#x27;) {
+            p++; /* skip comma */
+        } else {
+            /* End of line reached */
+            field++; /* count the last field (possibly empty) */
+            break;
+        }
+
+        field++; /* move to next field */
+    }
+
+    /* Null-terminate the output buffer */
+    if (cap &gt; 0) {
+        if (out_pos &lt; cap - 1) {
+            out[out_pos] = &#x27;\0&#x27;;
+        } else {
+            out[cap - 1] = &#x27;\0&#x27;;
+        }
+    }
+
+    return found ? (int)out_len : -1;
+}</code></pre></div></details><h2 id='gemma'>gemma-4-26b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>141.4</b> tok/s · <b>20.8</b> GB RAM · coding total <b>102/126</b></p><h3>C — 42/48 <small>(0.9 min / 8.0k tok)</small></h3><details><summary>count_words — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;stdbool.h&gt;
+
+int count_words(const char *s) {
+    if (s == NULL) {
+        return 0;
+    }
+
+    int count = 0;
+    bool in_word = false;
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = false;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = true;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;stdbool.h&gt;
+
+int count_words(const char *s) {
+    if (s == NULL) {
+        return 0;
+    }
+
+    int count = 0;
+    bool in_word = false;
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = false;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = true;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;stdbool.h&gt;
+
+int count_words(const char *s) {
+    if (s == NULL) {
+        return 0;
+    }
+
+    int count = 0;
+    bool in_word = false;
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = false;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = true;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div></details><details><summary>cmp_desc — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL sorted[0]=-2147483648 want 2147483647</code></div><pre><code class='language-c'>int cmp_desc(const void *a, const void *b) {
+    int val_a = *(const int *)a;
+    int val_b = *(const int *)b;
+
+    if (val_a &gt; val_b) {
+        return 1;
+    } else if (val_a &lt; val_b) {
+        return -1;
+    } else {
+        return 0;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL sorted[0]=-2147483648 want 2147483647</code></div><pre><code class='language-c'>int cmp_desc(const void *a, const void *b) {
+    int val_a = *(const int *)a;
+    int val_b = *(const int *)b;
+
+    if (val_a &gt; val_b) {
+        return 1;
+    } else if (val_a &lt; val_b) {
+        return -1;
+    } else {
+        return 0;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL sorted[0]=-2147483648 want 2147483647</code></div><pre><code class='language-c'>int cmp_desc(const void *a, const void *b) {
+    int val_a = *(const int *)a;
+    int val_b = *(const int *)b;
+
+    if (val_a &gt; val_b) {
+        return 1;
+    } else if (val_a &lt; val_b) {
+        return -1;
+    } else {
+        return 0;
+    }
+}</code></pre></div></details><h3>C (hard) — 6/9 <small>(0.6 min / 4.8k tok)</small></h3><details><summary>csv_field — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes &#x27;&quot;&quot;&#x27; which unescape to a single quote. Returns the field&#x27;s unescaped length, or -1 if idx is out of range.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) return -1;
+
+    int current_idx = 0;
+    const char *p = line;
+
+    while (true) {
+        bool in_quotes = false;
+        size_t written = 0;
+        bool field_found = false;
+
+        // Check if we are at the start of a field
+        // If p is not at start of line, we must skip the previous field
+        if (p != line) {
+            // This logic is handled by the loop structure below
+        }
+
+        // We need to find the start of the target field.
+        // Instead of a complex skip, we iterate field by field.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        // Logic: Find the boundaries of the current field
+        const char *field_start = p;
+        bool field_in_quotes = false;
+        const char *curr = p;
+
+        // If the field starts with a quote
+        if (*curr == &#x27;&quot;&#x27;) {
+            field_in_quotes = true;
+            curr++; // skip opening quote
+            while (*curr != &#x27;\0&#x27;) {
+                if (*curr == &#x27;&quot;&#x27;) {
+                    if (*(curr + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        curr += 2;
+                    } else {
+                        // End of quoted field
+                        curr++;
+                        break;
+                    }
+                } else {
+                    curr++;
+                }
+                if (!field_in_quotes) break; // Should not happen in valid CSV
+            }
+            // After quoted field, must be comma or end of string
+            if (*curr == &#x27;,&#x27;) curr++;
+            else if (*curr != &#x27;\0&#x27;) {
+                // Malformed: text after closing quote before comma
+                // RFC 4180 says quoted fields are followed by delimiter
+            }
+        } else {
+            // Unquoted field
+            while (*curr != &#x27;\0&#x27; &amp;&amp; *curr != &#x27;,&#x27;) {
+                curr++;
+            }
+            if (*curr == &#x27;,&#x27;) curr++;
+        }
+
+        if (current_idx == idx) {
+            // We found our field. Now unescape it into &#x27;out&#x27;
+            const char *src = p;
+            bool is_quoted = (*src == &#x27;&quot;&#x27;);
+            if (is_quoted) src++;
+
+            size_t limit = cap - 1;
+            while (*src != &#x27;\0&#x27; &amp;&amp; written &lt; limit) {
+                if (is_quoted &amp;&amp; *src == &#x27;&quot;&#x27;) {
+                    if (*(src + 1) == &#x27;&quot;&#x27;) {
+                        // Double quote -&gt; single quote
+                        if (written &lt; limit) {
+                            out[written++] = &#x27;&quot;&#x27;;
+                        }
+                        src += 2;
+                    } else {
+                        // End of quoted field
+                        src++;
+                        break;
+                    }
+                } else if (is_quoted &amp;&amp; (src[0] == &#x27;\0&#x27; || src[-1] == &#x27;&quot;&#x27; &amp;&amp; src[0] == &#x27;&quot;&#x27;)) {
+                    // This is a simplified check; the loop condition handles it
+                    break;
+                } else {
+                    // Check if we hit the delimiter or end of string
+                    // But only if we aren&#x27;t in a quoted context
+                    if (!is_quoted &amp;&amp; (*src == &#x27;,&#x27; || *src == &#x27;\0&#x27;)) break;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+                    out[written++] = *src;
+                    src++;
+                }
+            }
+            // Re-parse logic to ensure we handle the unescaping correctly
+            // Let&#x27;s use a cleaner approach for the actual extraction
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            // Reset &#x27;out&#x27; and &#x27;written&#x27; for a clean pass
+            written = 0;
+            src = p;
+            is_quoted = (*src == &#x27;&quot;&#x27;);
+            if (is_quoted) src++;
+
+            while (*src != &#x27;\0&#x27; &amp;&amp; written &lt; limit) {
+                if (is_quoted &amp;&amp; *src == &#x27;&quot;&#x27;) {
+                    if (*(src + 1) == &#x27;&quot;&#x27;) {
+                        out[written++] = &#x27;&quot;&#x27;;
+                        src += 2;
+                    } else {
+                        src++; // skip closing quote
+                        break;
+                    }
+                } else {
+                    // If unquoted, stop at comma
+                    if (!is_quoted &amp;&amp; (*src == &#x27;,&#x27; || *src == &#x27;\0&#x27;)) break;
+                    out[written++] = *src;
+                    src++;
+                }
+            }
+            out[written]</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) return -1;
+
+    int current_idx = 0;
+    const char *p = line;
+
+    while (true) {
+        bool in_quotes = false;
+        size_t written = 0;
+        bool field_found = false;
+
+        // Check if we are at the start of a field
+        // If p is not at start of line, we must skip the previous field
+        if (p != line) {
+            // This logic is handled by the loop structure below
+        }
+
+        // We need to find the start of the target field.
+        // Instead of a complex skip, we iterate field by field.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        // Logic: Find the boundaries of the current field
+        const char *field_start = p;
+        bool field_in_quotes = false;
+        const char *curr = p;
+
+        // If the field starts with a quote
+        if (*curr == &#x27;&quot;&#x27;) {
+            field_in_quotes = true;
+            curr++; // skip opening quote
+            while (*curr != &#x27;\0&#x27;) {
+                if (*curr == &#x27;&quot;&#x27;) {
+                    if (*(curr + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        curr += 2;
+                    } else {
+                        // End of quoted field
+                        curr++;
+                        break;
+                    }
+                } else {
+                    curr++;
+                }
+                if (!field_in_quotes) break; // Should not happen in valid CSV
+            }
+            // After quoted field, must be comma or end of string
+            if (*curr == &#x27;,&#x27;) curr++;
+            else if (*curr != &#x27;\0&#x27;) {
+                // Malformed: text after closing quote before comma
+                // RFC 4180 is strict, but we&#x27;ll treat as end of field
+            }
+        } else {
+            // Unquoted field
+            while (*curr != &#x27;\0&#x27; &amp;&amp; *curr != &#x27;,&#x27;) {
+                curr++;
+            }
+            if (*curr == &#x27;,&#x27;) curr++;
+        }
+
+        if (current_idx == idx) {
+            // We found our field. Now unescape it into &#x27;out&#x27;.
+            const char *src = p;
+            size_t out_len = 0;
+            bool is_quoted = (*src == &#x27;&quot;&#x27;);
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            if (is_quoted) src++;
+
+            while (*src != &#x27;\0&#x27;) {
+                if (is_quoted &amp;&amp; *src == &#x27;&quot;&#x27;) {
+                    if (*(src + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        if (out_len &lt; cap - 1) out[out_len++] = &#x27;&quot;&#x27;;
+                        src += 2;
+                        continue;
+                    } else {
+                        // End of quoted field
+                        src++;
+                        break;
+                    }
+                } else if (!is_quoted &amp;&amp; *src == &#x27;,&#x27;) {
+                    break;
+                } else {
+                    if (out_len &lt; cap - 1) out[out_len++] = *src;
+                    src++;
+                }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+                // If we hit the end of the field boundary (comma or end of string)
+                // we must stop. The &#x27;curr&#x27; pointer calculated above marks the end.
+                if (src == curr) break;
+            }
+            out[out_len] = &#x27;\0&#x27;;
+            return (int)out_len;
+        }
+
+        // Move to next field
+        p = curr;
+        current_idx++;
+
+        if (*p == &#x27;\0&#x27; &amp;&amp; current_idx &lt;= idx) {
+            // If we reached end of string but haven&#x27;t reached idx,&#32;
+            // check if the last field was empty (trailing comma)
+            // Actually, if *p is \0, we&#x27;ve already consumed the delimiter or end.
+            // If we are here, it means the last field was the one we just processed.
+            // If idx is higher, it&#x27;s out of range.
+            if (current_idx &lt;= idx) return -1;
+        }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        // If we reached end of string and haven&#x27;t found idx
+        if (*p == &#x27;\0&#x27; &amp;&amp; current_idx &lt;= idx) return -1;
+        // Special case: if line ends with comma, there is one more empty field
+        // But the loop logic handles this via the &#x27;curr&#x27; advancement.</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+#include &lt;stdbool.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) return -1;
+
+    int current_idx = 0;
+    const char *p = line;
+
+    while (true) {
+        bool in_quotes = false;
+        size_t written = 0;
+        bool field_found = false;
+
+        // Check if we are at the start of a field
+        // If p is not at start of line, we must skip the previous field
+        if (p != line) {
+            // This logic is handled by the loop structure below
+        }
+
+        // We need to find the start of the target field.
+        // Instead of a complex skip, we iterate field by field.
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        // Logic: Find the boundaries of the current field
+        const char *field_start = p;
+        bool field_in_quotes = false;
+        const char *curr = p;
+
+        // If the field starts with a quote
+        if (*curr == &#x27;&quot;&#x27;) {
+            field_in_quotes = true;
+            curr++; // skip opening quote
+            while (*curr != &#x27;\0&#x27;) {
+                if (*curr == &#x27;&quot;&#x27;) {
+                    if (*(curr + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        curr += 2;
+                    } else {
+                        // End of quoted field
+                        curr++;
+                        break;
+                    }
+                } else {
+                    curr++;
+                }
+                if (!field_in_quotes) break; // Should not happen in valid CSV
+            }
+            // After quoted field, must be comma or end of string
+            if (*curr == &#x27;,&#x27;) curr++;
+            else if (*curr != &#x27;\0&#x27;) {
+                // Malformed: text after closing quote before comma
+                // RFC 4180 is strict, but we&#x27;ll treat as end of field
+            }
+        } else {
+            // Unquoted field
+            while (*curr != &#x27;\0&#x27; &amp;&amp; *curr != &#x27;,&#x27;) {
+                curr++;
+            }
+            if (*curr == &#x27;,&#x27;) curr++;
+        }
+
+        if (current_idx == idx) {
+            // We found our field. Now unescape it into &#x27;out&#x27;.
+            const char *src = p;
+            size_t out_len = 0;
+            bool is_quoted = (*src == &#x27;&quot;&#x27;);
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            if (is_quoted) src++;
+
+            while (*src != &#x27;\0&#x27;) {
+                if (is_quoted &amp;&amp; *src == &#x27;&quot;&#x27;) {
+                    if (*(src + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        if (out_len &lt; cap - 1) out[out_len++] = &#x27;&quot;&#x27;;
+                        src += 2;
+                        continue;
+                    } else {
+                        // End of quoted field
+                        src++;
+                        break;
+                    }
+                } else if (!is_quoted &amp;&amp; *src == &#x27;,&#x27;) {
+                    break;
+                } else {
+                    if (out_len &lt; cap - 1) out[out_len++] = *src;
+                    src++;
+                }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+                // If we hit the end of the field boundary (comma or end of string)
+                // we must stop. The &#x27;curr&#x27; pointer calculated above marks the end.
+                if (src == curr) break;
+            }
+            out[out_len] = &#x27;\0&#x27;;
+            return (int)out_len;
+        }
+
+        // Move to next field
+        p = curr;
+        current_idx++;
+
+        if (*p == &#x27;\0&#x27; &amp;&amp; current_idx &lt;= idx) {
+            // If we reached end of string but haven&#x27;t reached idx,&#32;
+            // check if the last field was empty (trailing comma)
+            // Actually, if *p is \0, we&#x27;ve already consumed the delimiter or end.
+            // If we are here, it means the last field was the one we just processed.
+            // If idx is higher, it&#x27;s out of range.
+            if (current_idx &lt;= idx) return -1;
+        }
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        // If we reached end of string and haven&#x27;t found idx
+        if (*p == &#x27;\0&#x27; &amp;&amp; current_idx &lt;= idx) return -1;
+        // Special case: if line ends with comma, there is one more empty field
+        // But the loop logic handles this via the &#x27;curr&#x27; advancement.</code></pre></div></details><h2 id='qwen27'>qwen3.8-27b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>47.1</b> tok/s · <b>25.6</b> GB RAM · coding total <b>102/126</b></p><h3>C — 45/48 <small>(2.5 min / 6.9k tok)</small></h3><details><summary>trim — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    char *end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+
+    if (start != s) {
+        size_t len = (size_t)(end - start + 1);
+        memmove(s, start, len);
+        s[len] = &#x27;\0&#x27;;
+    } else {
+        end[1] = &#x27;\0&#x27;;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    char *end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+
+    if (start != s) {
+        size_t len = (size_t)(end - start + 1);
+        memmove(s, start, len);
+        s[len] = &#x27;\0&#x27;;
+    } else {
+        end[1] = &#x27;\0&#x27;;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    char *end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+
+    if (start != s) {
+        size_t len = (size_t)(end - start + 1);
+        memmove(s, start, len);
+        s[len] = &#x27;\0&#x27;;
+    } else {
+        end[1] = &#x27;\0&#x27;;
+    }
+}</code></pre></div></details><h3>C (hard) — 6/9 <small>(1.1 min / 3.2k tok)</small></h3><details><summary>csv_field — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes &#x27;&quot;&quot;&#x27; which unescape to a single quote. Returns the field&#x27;s unescaped length, or -1 if idx is out of range.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;abc&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field_idx = 0;
+    size_t out_len = 0;
+
+    while (1) {
+        /* Skip leading whitespace? RFC 4180 doesn&#x27;t specify, but typically no.
+           We just process the field as-is. */
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        /* Check if field is quoted */
+        if (*p == &#x27;&quot;&#x27;) {
+            p++; /* skip opening quote */
+            while (1) {
+                if (*p == &#x27;\0&#x27;) {
+                    /* Unterminated quote; treat rest as field content?&#32;
+                       RFC 4180 says this is invalid, but we&#x27;ll just stop. */
+                    break;
+                }
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        /* Doubled quote: unescape to single quote */
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                    } else {
+                        /* Closing quote */
+                        p++;
+                        break;
+                    }
+                } else {
+                    if (out_len &lt; cap - 1) {
+                        out[out_len++] = *p;
+                    }
+                    p++;
+                }
+            }
+            /* After closing quote, expect comma or end of line */
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+            /* If not comma and not end, it&#x27;s malformed; we&#x27;ll just continue */
+        } else {
+            /* Unquoted field: read until comma or end of line */
+            while (*p != &#x27;\0&#x27; &amp;&amp; *p != &#x27;,&#x27;) {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+        }
+
+        /* We&#x27;ve parsed one field */
+        if (field_idx == idx) {
+            out[out_len] = &#x27;\0&#x27;;
+            return (int)out_len;
+        }
+
+        /* Check if we&#x27;ve reached end of line */
+        if (*p == &#x27;\0&#x27;) {
+            return -1; /* idx out of range */
+        }
+
+        field_idx++;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;abc&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field_idx = 0;
+    size_t out_len = 0;
+
+    while (1) {
+        /* Skip leading whitespace? RFC 4180 doesn&#x27;t specify, but typically no.
+           We just process the field as-is. */
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        /* Check if field is quoted */
+        if (*p == &#x27;&quot;&#x27;) {
+            p++; /* skip opening quote */
+            while (1) {
+                if (*p == &#x27;\0&#x27;) {
+                    /* Unterminated quote; treat rest as field content?&#32;
+                       RFC 4180 says this is invalid, but we&#x27;ll just stop. */
+                    break;
+                }
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        /* Doubled quote: unescape to single quote */
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                    } else {
+                        /* Closing quote */
+                        p++;
+                        break;
+                    }
+                } else {
+                    if (out_len &lt; cap - 1) {
+                        out[out_len++] = *p;
+                    }
+                    p++;
+                }
+            }
+            /* After closing quote, expect comma or end of line */
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+            /* If not comma and not end, it&#x27;s malformed; we&#x27;ll just continue */
+        } else {
+            /* Unquoted field: read until comma or end of line */
+            while (*p != &#x27;\0&#x27; &amp;&amp; *p != &#x27;,&#x27;) {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+        }
+
+        /* We&#x27;ve parsed one field */
+        if (field_idx == idx) {
+            out[out_len] = &#x27;\0&#x27;;
+            return (int)out_len;
+        }
+
+        /* Check if we&#x27;ve reached end of line */
+        if (*p == &#x27;\0&#x27;) {
+            return -1; /* idx out of range */
+        }
+
+        field_idx++;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 2) = &quot;abc&quot; (3), want &quot;c&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field_idx = 0;
+    size_t out_len = 0;
+
+    while (1) {
+        /* Skip leading whitespace? RFC 4180 doesn&#x27;t specify, but typically no.
+           We just process the field as-is. */
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        /* Check if field is quoted */
+        if (*p == &#x27;&quot;&#x27;) {
+            p++; /* skip opening quote */
+            while (1) {
+                if (*p == &#x27;\0&#x27;) {
+                    /* Unterminated quote; treat rest as field content?&#32;
+                       RFC 4180 says this is invalid, but we&#x27;ll just stop. */
+                    break;
+                }
+                if (*p == &#x27;&quot;&#x27;) {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        /* Doubled quote: unescape to single quote */
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                    } else {
+                        /* Closing quote */
+                        p++;
+                        break;
+                    }
+                } else {
+                    if (out_len &lt; cap - 1) {
+                        out[out_len++] = *p;
+                    }
+                    p++;
+                }
+            }
+            /* After closing quote, expect comma or end of line */
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+            /* If not comma and not end, it&#x27;s malformed; we&#x27;ll just continue */
+        } else {
+            /* Unquoted field: read until comma or end of line */
+            while (*p != &#x27;\0&#x27; &amp;&amp; *p != &#x27;,&#x27;) {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+            if (*p == &#x27;,&#x27;) {
+                p++;
+            }
+        }
+
+        /* We&#x27;ve parsed one field */
+        if (field_idx == idx) {
+            out[out_len] = &#x27;\0&#x27;;
+            return (int)out_len;
+        }
+
+        /* Check if we&#x27;ve reached end of line */
+        if (*p == &#x27;\0&#x27;) {
+            return -1; /* idx out of range */
+        }
+
+        field_idx++;
+    }
+}</code></pre></div></details><h2 id='coder-next'>qwen3-coder-next 80B <small>79% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>118.6</b> tok/s · <b>52.4</b> GB RAM · coding total <b>99/126</b></p><h3>C — 42/48 <small>(1.0 min / 6.9k tok)</small></h3><details><summary>trim — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL || *s == &#x27;\0&#x27;)</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL || *s == &#x27;\0&#x27;) return;
+&#32;&#32;&#32;&#32;
+    // Find start of trimmed string
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+&#32;&#32;&#32;&#32;
+    // If string is all whitespace
+    if (*start == &#x27;\0&#x27;) {
+        *s = &#x27;\0&#x27;;
+        return;
+    }
+&#32;&#32;&#32;&#32;
+    // Find end of trimmed string
+    char *end = start;
+    while (*end &amp;&amp; !isspace((unsigned char)*end)) {
+        end++;
+    }
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*(end - 1))) {
+        end--;
+    }
+&#32;&#32;&#32;&#32;
+    // Move trimmed string to beginning
+    memmove(s, start, end - start);
+    s[end - start] = &#x27;\0&#x27;;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL || *s == &#x27;\0&#x27;)</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL || *s == &#x27;\0&#x27;) return;
+&#32;&#32;&#32;&#32;
+    // Find start of trimmed string
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+&#32;&#32;&#32;&#32;
+    // If string is all whitespace
+    if (*start == &#x27;\0&#x27;) {
+        *s = &#x27;\0&#x27;;
+        return;
+    }
+&#32;&#32;&#32;&#32;
+    // Find end of trimmed string
+    char *end = start;
+    while (*end &amp;&amp; !isspace((unsigned char)*end)) {
+        end++;
+    }
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*(end - 1))) {
+        end--;
+    }
+&#32;&#32;&#32;&#32;
+    // Move trimmed string to beginning
+    memmove(s, start, end - start);
+    s[end - start] = &#x27;\0&#x27;;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL || *s == &#x27;\0&#x27;)</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL || *s == &#x27;\0&#x27;) return;
+&#32;&#32;&#32;&#32;
+    // Find start of trimmed string
+    char *start = s;
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+&#32;&#32;&#32;&#32;
+    // If string is all whitespace
+    if (*start == &#x27;\0&#x27;) {
+        *s = &#x27;\0&#x27;;
+        return;
+    }
+&#32;&#32;&#32;&#32;
+    // Find end of trimmed string
+    char *end = start;
+    while (*end &amp;&amp; !isspace((unsigned char)*end)) {
+        end++;
+    }
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*(end - 1))) {
+        end--;
+    }
+&#32;&#32;&#32;&#32;
+    // Move trimmed string to beginning
+    memmove(s, start, end - start);
+    s[end - start] = &#x27;\0&#x27;;
+}</code></pre></div></details><details><summary>atoi_strict — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL atoi_strict(&quot; 12&quot;) should fail</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (!s || !out) return -1;
+&#32;&#32;&#32;&#32;
+    const char *p = s;
+    int sign = 1;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Check for sign
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) return -1;
+&#32;&#32;&#32;&#32;
+    int result = 0;
+    while (isdigit((unsigned char)*p)) {
+        result = result * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Skip trailing whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Must have consumed entire string
+    if (*p != &#x27;\0&#x27;) return -1;
+&#32;&#32;&#32;&#32;
+    *out = sign * result;
+    return 0;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL atoi_strict(&quot; 12&quot;) should fail</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (!s || !out) return -1;
+&#32;&#32;&#32;&#32;
+    const char *p = s;
+    int sign = 1;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Check for sign
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) return -1;
+&#32;&#32;&#32;&#32;
+    int result = 0;
+    while (isdigit((unsigned char)*p)) {
+        result = result * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Skip trailing whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Must have consumed entire string
+    if (*p != &#x27;\0&#x27;) return -1;
+&#32;&#32;&#32;&#32;
+    *out = sign * result;
+    return 0;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL atoi_strict(&quot; 12&quot;) should fail</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (!s || !out) return -1;
+&#32;&#32;&#32;&#32;
+    const char *p = s;
+    int sign = 1;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Check for sign
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) return -1;
+&#32;&#32;&#32;&#32;
+    int result = 0;
+    while (isdigit((unsigned char)*p)) {
+        result = result * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+&#32;&#32;&#32;&#32;
+    // Skip trailing whitespace
+    while (isspace((unsigned char)*p)) p++;
+&#32;&#32;&#32;&#32;
+    // Must have consumed entire string
+    if (*p != &#x27;\0&#x27;) return -1;
+&#32;&#32;&#32;&#32;
+    *out = sign * result;
+    return 0;
+}</code></pre></div></details><h3>C (hard) — 6/9 <small>(0.3 min / 2.2k tok)</small></h3><details><summary>csv_field — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes &#x27;&quot;&quot;&#x27; which unescape to a single quote. Returns the field&#x27;s unescaped length, or -1 if idx is out of range.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 0) = &quot;a,&quot; (2), want &quot;a&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+#include &lt;string.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field = 0;
+    int in_quotes = 0;
+    size_t out_pos = 0;
+
+    while (*p != &#x27;\0&#x27;) {
+        if (field == idx) {
+            if (out_pos &lt; cap - 1) {
+                out[out_pos++] = *p;
+            }
+            if (*p == &#x27;&quot;&#x27;) {
+                if (p[1] == &#x27;&quot;&#x27;) {
+                    p++;
+                    if (out_pos &lt; cap - 1) {
+                        out[out_pos++] = &#x27;&quot;&#x27;;
+                    }
+                } else {
+                    in_quotes = !in_quotes;
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                in_quotes = !in_quotes;
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                field++;
+                if (field &gt; idx) {
+                    break;
+                }
+            }
+        }
+        p++;
+    }
+
+    if (field != idx) {
+        return -1;
+    }
+
+    out[out_pos] = &#x27;\0&#x27;;
+    return (int)out_pos;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 0) = &quot;a,&quot; (2), want &quot;a&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+#include &lt;string.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field = 0;
+    int in_quotes = 0;
+    size_t out_pos = 0;
+
+    while (*p != &#x27;\0&#x27;) {
+        if (field == idx) {
+            if (out_pos &lt; cap - 1) {
+                out[out_pos++] = *p;
+            }
+            if (*p == &#x27;&quot;&#x27;) {
+                if (p[1] == &#x27;&quot;&#x27;) {
+                    p++;
+                    if (out_pos &lt; cap - 1) {
+                        out[out_pos++] = &#x27;&quot;&#x27;;
+                    }
+                } else {
+                    in_quotes = !in_quotes;
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                in_quotes = !in_quotes;
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                field++;
+                if (field &gt; idx) {
+                    break;
+                }
+            }
+        }
+        p++;
+    }
+
+    if (field != idx) {
+        return -1;
+    }
+
+    out[out_pos] = &#x27;\0&#x27;;
+    return (int)out_pos;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>wrong_answer</span> — <code>FAIL csv_field(&quot;a,b,c&quot;, 0) = &quot;a,&quot; (2), want &quot;a&quot; (1)</code></div><pre><code class='language-c'>#include &lt;stddef.h&gt;
+#include &lt;string.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (line == NULL || out == NULL || cap == 0) {
+        return -1;
+    }
+
+    const char *p = line;
+    int field = 0;
+    int in_quotes = 0;
+    size_t out_pos = 0;
+
+    while (*p != &#x27;\0&#x27;) {
+        if (field == idx) {
+            if (out_pos &lt; cap - 1) {
+                out[out_pos++] = *p;
+            }
+            if (*p == &#x27;&quot;&#x27;) {
+                if (p[1] == &#x27;&quot;&#x27;) {
+                    p++;
+                    if (out_pos &lt; cap - 1) {
+                        out[out_pos++] = &#x27;&quot;&#x27;;
+                    }
+                } else {
+                    in_quotes = !in_quotes;
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                in_quotes = !in_quotes;
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                field++;
+                if (field &gt; idx) {
+                    break;
+                }
+            }
+        }
+        p++;
+    }
+
+    if (field != idx) {
+        return -1;
+    }
+
+    out[out_pos] = &#x27;\0&#x27;;
+    return (int)out_pos;
+}</code></pre></div></details><h2 id='qwen35-122b'>qwen3.5-122b-a10b <small>71% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>78.5</b> tok/s · <b>81.1</b> GB RAM · coding total <b>90/126</b></p><h3>C — 33/48 <small>(2.0 min / 9.4k tok)</small></h3><details><summary>count_words — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:7:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    7 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int count_words(const char *s) {
+    int count = 0;
+    int in_word = 0;
+
+    if (s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = 0;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = 1;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:7:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    7 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int count_words(const char *s) {
+    int count = 0;
+    int in_word = 0;
+
+    if (s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = 0;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = 1;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:7:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    7 |     if (s == NULL) {
+      |    </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+int count_words(const char *s) {
+    int count = 0;
+    int in_word = 0;
+
+    if (s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27;) {
+        if (isspace((unsigned char)*s)) {
+            in_word = 0;
+        } else {
+            if (!in_word) {
+                count++;
+                in_word = 1;
+            }
+        }
+        s++;
+    }
+
+    return count;
+}</code></pre></div></details><details><summary>rot13 — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void rot13(char *s) {
+    if (s == NULL) return;
+    for (; *s != &#x27;\0&#x27;; ++s) {
+        if (isalpha((unsigned char)*s)) {
+            char base = isupper((unsigned char)*s) ? &#x27;A&#x27; : &#x27;a&#x27;;
+            *s = (char)(((*s - base + 13) % 26) + base);
+        }
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void rot13(char *s) {
+    if (s == NULL) return;
+    for (; *s != &#x27;\0&#x27;; ++s) {
+        if (isalpha((unsigned char)*s)) {
+            char base = isupper((unsigned char)*s) ? &#x27;A&#x27; : &#x27;a&#x27;;
+            *s = (char)(((*s - base + 13) % 26) + base);
+        }
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void rot13(char *s) {
+    if (s == NULL) return;
+    for (; *s != &#x27;\0&#x27;; ++s) {
+        if (isalpha((unsigned char)*s)) {
+            char base = isupper((unsigned char)*s) ? &#x27;A&#x27; : &#x27;a&#x27;;
+            *s = (char)(((*s - base + 13) % 26) + base);
+        }
+    }
+}</code></pre></div></details><details><summary>parse_csv_ints — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int parse_csv_ints(const char *s, int *out, int max)`. Parses comma-separated integers from s into out (at most max). Returns the count stored. Input is well-formed (digits, optional leading minus, commas).
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:6:26: error: use of undeclared identifier &#x27;NULL&#x27;
+    6 |     if (max &lt;= 0 || s == NULL) {</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int parse_csv_ints(const char *s, int *out, int max) {
+    int count = 0;
+    if (max &lt;= 0 || s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27; &amp;&amp; count &lt; max) {
+        int sign = 1;
+        int val = 0;
+        int overflow = 0;
+
+        // Skip leading whitespace if any (though input is well-formed, robustness helps)
+        while (*s == &#x27; &#x27; || *s == &#x27;\t&#x27;) {
+            s++;
+        }
+
+        if (*s == &#x27;\0&#x27;) break;
+
+        // Handle sign
+        if (*s == &#x27;-&#x27;) {
+            sign = -1;
+            s++;
+        } else if (*s == &#x27;+&#x27;) {
+            s++;
+        }
+
+        // Parse digits
+        if (!isdigit((unsigned char)*s)) {
+            // If no digits found after optional sign, stop or skip?&#32;
+            // Problem says well-formed, so we assume digits follow sign if present.
+            // If we hit a comma or end immediately without digits, it&#x27;s malformed per spec,
+            // but we&#x27;ll just break to be safe.
+            break;
+        }
+
+        while (isdigit((unsigned char)*s)) {
+            int digit = *s - &#x27;0&#x27;;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            // Check for overflow before multiplying
+            if (val &gt; (INT_MAX - digit) / 10) {
+                overflow = 1;
+                break;
+            }
+            val = val * 10 + digit;
+            s++;
+        }
+
+        if (overflow) {
+            // Handle overflow by clamping or breaking?&#32;
+            // Spec says well-formed, so overflow shouldn&#x27;t happen on valid int input.
+            // We&#x27;ll break to avoid undefined behavior.
+            break;
+        }
+
+        if (sign == -1) {
+            val = -val;
+        }
+
+        out[count++] = val;
+
+        // Skip comma if present
+        if (*s == &#x27;,&#x27;) {
+            s++;
+        }
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:6:26: error: use of undeclared identifier &#x27;NULL&#x27;
+    6 |     if (max &lt;= 0 || s == NULL) {</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int parse_csv_ints(const char *s, int *out, int max) {
+    int count = 0;
+    if (max &lt;= 0 || s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27; &amp;&amp; count &lt; max) {
+        int sign = 1;
+        int val = 0;
+        int overflow = 0;
+
+        // Skip leading whitespace if any (though input is well-formed, robustness helps)
+        while (*s == &#x27; &#x27; || *s == &#x27;\t&#x27;) {
+            s++;
+        }
+
+        if (*s == &#x27;\0&#x27;) break;
+
+        // Handle sign
+        if (*s == &#x27;-&#x27;) {
+            sign = -1;
+            s++;
+        } else if (*s == &#x27;+&#x27;) {
+            s++;
+        }
+
+        // Parse digits
+        if (!isdigit((unsigned char)*s)) {
+            // If no digits found after optional sign, stop or skip?&#32;
+            // Problem says well-formed, so we assume digits follow sign if present.
+            // If we hit a comma or end immediately without digits, it&#x27;s malformed per spec,
+            // but we&#x27;ll just break to be safe.
+            break;
+        }
+
+        while (isdigit((unsigned char)*s)) {
+            int digit = *s - &#x27;0&#x27;;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            // Check for overflow before multiplying
+            if (val &gt; (INT_MAX - digit) / 10) {
+                overflow = 1;
+                break;
+            }
+            val = val * 10 + digit;
+            s++;
+        }
+
+        if (overflow) {
+            // Handle overflow by clamping or breaking?&#32;
+            // Spec says well-formed, so overflow shouldn&#x27;t happen on valid int input.
+            // We&#x27;ll break to avoid undefined behavior.
+            break;
+        }
+
+        if (sign == -1) {
+            val = -val;
+        }
+
+        out[count++] = val;
+
+        // Skip comma if present
+        if (*s == &#x27;,&#x27;) {
+            s++;
+        }
+    }
+
+    return count;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:6:26: error: use of undeclared identifier &#x27;NULL&#x27;
+    6 |     if (max &lt;= 0 || s == NULL) {</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int parse_csv_ints(const char *s, int *out, int max) {
+    int count = 0;
+    if (max &lt;= 0 || s == NULL) {
+        return 0;
+    }
+
+    while (*s != &#x27;\0&#x27; &amp;&amp; count &lt; max) {
+        int sign = 1;
+        int val = 0;
+        int overflow = 0;
+
+        // Skip leading whitespace if any (though input is well-formed, robustness helps)
+        while (*s == &#x27; &#x27; || *s == &#x27;\t&#x27;) {
+            s++;
+        }
+
+        if (*s == &#x27;\0&#x27;) break;
+
+        // Handle sign
+        if (*s == &#x27;-&#x27;) {
+            sign = -1;
+            s++;
+        } else if (*s == &#x27;+&#x27;) {
+            s++;
+        }
+
+        // Parse digits
+        if (!isdigit((unsigned char)*s)) {
+            // If no digits found after optional sign, stop or skip?&#32;
+            // Problem says well-formed, so we assume digits follow sign if present.
+            // If we hit a comma or end immediately without digits, it&#x27;s malformed per spec,
+            // but we&#x27;ll just break to be safe.
+            break;
+        }
+
+        while (isdigit((unsigned char)*s)) {
+            int digit = *s - &#x27;0&#x27;;
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+            // Check for overflow before multiplying
+            if (val &gt; (INT_MAX - digit) / 10) {
+                overflow = 1;
+                break;
+            }
+            val = val * 10 + digit;
+            s++;
+        }
+
+        if (overflow) {
+            // Handle overflow by clamping or breaking?&#32;
+            // Spec says well-formed, so overflow shouldn&#x27;t happen on valid int input.
+            // We&#x27;ll break to avoid undefined behavior.
+            break;
+        }
+
+        if (sign == -1) {
+            val = -val;
+        }
+
+        out[count++] = val;
+
+        // Skip comma if present
+        if (*s == &#x27;,&#x27;) {
+            s++;
+        }
+    }
+
+    return count;
+}</code></pre></div></details><details><summary>trim — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `void trim(char *s)`. Strips leading and trailing whitespace (space, tab, newline) from s in place.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    char *end;
+
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    if (*start == &#x27;\0&#x27;) {
+        s[0] = &#x27;\0&#x27;;
+        return;
+    }
+
+    end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+    *(end + 1) = &#x27;\0&#x27;;
+
+    if (start != s) {
+        char *dst = s;
+        while (start &lt;= end) {
+            *dst++ = *start++;
+        }
+        *dst = &#x27;\0&#x27;;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    char *end;
+
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    if (*start == &#x27;\0&#x27;) {
+        s[0] = &#x27;\0&#x27;;
+        return;
+    }
+
+    end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+    *(end + 1) = &#x27;\0&#x27;;
+
+    if (start != s) {
+        char *dst = s;
+        while (start &lt;= end) {
+            *dst++ = *start++;
+        }
+        *dst = &#x27;\0&#x27;;
+    }
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     if (s == NULL) return;
+     </code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+
+void trim(char *s) {
+    if (s == NULL) return;
+
+    char *start = s;
+    char *end;
+
+    while (*start &amp;&amp; isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    if (*start == &#x27;\0&#x27;) {
+        s[0] = &#x27;\0&#x27;;
+        return;
+    }
+
+    end = start + strlen(start) - 1;
+    while (end &gt; start &amp;&amp; isspace((unsigned char)*end)) {
+        end--;
+    }
+    *(end + 1) = &#x27;\0&#x27;;
+
+    if (start != s) {
+        char *dst = s;
+        while (start &lt;= end) {
+            *dst++ = *start++;
+        }
+        *dst = &#x27;\0&#x27;;
+    }
+}</code></pre></div></details><details><summary>atoi_strict — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL || out == NULL</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (s == NULL || out == NULL) {
+        return -1;
+    }
+
+    const char *p = s;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) {
+        p++;
+    }
+
+    // Check for empty string after whitespace
+    if (*p == &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Handle optional sign
+    int sign = 1;
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) {
+        return -1;
+    }
+
+    long long val = 0;
+    while (isdigit((unsigned char)*p)) {
+        val = val * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+
+    // Check for trailing characters (must be end of string)
+    if (*p != &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Apply sign
+    if (sign == -1) {
+        val = -val;
+    }
+
+    // No overflow tests required per spec, but cast to int
+    *out = (int)val;
+    return 0;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL || out == NULL</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (s == NULL || out == NULL) {
+        return -1;
+    }
+
+    const char *p = s;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) {
+        p++;
+    }
+
+    // Check for empty string after whitespace
+    if (*p == &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Handle optional sign
+    int sign = 1;
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) {
+        return -1;
+    }
+
+    long long val = 0;
+    while (isdigit((unsigned char)*p)) {
+        val = val * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+
+    // Check for trailing characters (must be end of string)
+    if (*p != &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Apply sign
+    if (sign == -1) {
+        val = -val;
+    }
+
+    // No overflow tests required per spec, but cast to int
+    *out = (int)val;
+    return 0;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:5:14: error: use of undeclared identifier &#x27;NULL&#x27;
+    5 |     if (s == NULL || out == NULL</code></div><pre><code class='language-c'>#include &lt;ctype.h&gt;
+#include &lt;limits.h&gt;
+
+int atoi_strict(const char *s, int *out) {
+    if (s == NULL || out == NULL) {
+        return -1;
+    }
+
+    const char *p = s;
+&#32;&#32;&#32;&#32;
+    // Skip leading whitespace
+    while (isspace((unsigned char)*p)) {
+        p++;
+    }
+
+    // Check for empty string after whitespace
+    if (*p == &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Handle optional sign
+    int sign = 1;
+    if (*p == &#x27;-&#x27;) {
+        sign = -1;
+        p++;
+    } else if (*p == &#x27;+&#x27;) {
+        p++;
+    }
+
+    // Must have at least one digit
+    if (!isdigit((unsigned char)*p)) {
+        return -1;
+    }
+
+    long long val = 0;
+    while (isdigit((unsigned char)*p)) {
+        val = val * 10 + (*p - &#x27;0&#x27;);
+        p++;
+    }
+
+    // Check for trailing characters (must be end of string)
+    if (*p != &#x27;\0&#x27;) {
+        return -1;
+    }
+
+    // Apply sign
+    if (sign == -1) {
+        val = -val;
+    }
+
+    // No overflow tests required per spec, but cast to int
+    *out = (int)val;
+    return 0;
+}</code></pre></div></details><h3>C (hard) — 3/9 <small>(1.0 min / 4.8k tok)</small></h3><details><summary>glob_match — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. &#x27;*&#x27; matches any sequence (including empty), &#x27;?&#x27; matches exactly one character. All other characters match literally. The whole string must match.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:28: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     const char *star_pat = NULL;</code></div><pre><code class='language-c'>#include &lt;stdbool.h&gt;
+
+int glob_match(const char *pat, const char *str) {
+    const char *star_pat = NULL;
+    const char *star_str = NULL;
+
+    while (*str != &#x27;\0&#x27;) {
+        if (*pat == &#x27;*&#x27;) {
+            star_pat = pat;
+            star_str = str;
+            pat++;
+        } else if (*pat == &#x27;?&#x27; || *pat == *str) {
+            pat++;
+            str++;
+        } else if (star_pat != NULL) {
+            pat = star_pat + 1;
+            str = star_str + 1;
+            star_str = str;
+        } else {
+            return 0;
+        }
+    }
+
+    while (*pat == &#x27;*&#x27;) {
+        pat++;
+    }
+
+    return (*pat == &#x27;\0&#x27;);
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:28: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     const char *star_pat = NULL;</code></div><pre><code class='language-c'>#include &lt;stdbool.h&gt;
+
+int glob_match(const char *pat, const char *str) {
+    const char *star_pat = NULL;
+    const char *star_str = NULL;
+
+    while (*str != &#x27;\0&#x27;) {
+        if (*pat == &#x27;*&#x27;) {
+            star_pat = pat;
+            star_str = str;
+            pat++;
+        } else if (*pat == &#x27;?&#x27; || *pat == *str) {
+            pat++;
+            str++;
+        } else if (star_pat != NULL) {
+            pat = star_pat + 1;
+            str = star_str + 1;
+            star_str = str;
+        } else {
+            return 0;
+        }
+    }
+
+    while (*pat == &#x27;*&#x27;) {
+        pat++;
+    }
+
+    return (*pat == &#x27;\0&#x27;);
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>compile_error</span> — <code>solution.c:4:28: error: use of undeclared identifier &#x27;NULL&#x27;
+    4 |     const char *star_pat = NULL;</code></div><pre><code class='language-c'>#include &lt;stdbool.h&gt;
+
+int glob_match(const char *pat, const char *str) {
+    const char *star_pat = NULL;
+    const char *star_str = NULL;
+
+    while (*str != &#x27;\0&#x27;) {
+        if (*pat == &#x27;*&#x27;) {
+            star_pat = pat;
+            star_str = str;
+            pat++;
+        } else if (*pat == &#x27;?&#x27; || *pat == *str) {
+            pat++;
+            str++;
+        } else if (star_pat != NULL) {
+            pat = star_pat + 1;
+            str = star_str + 1;
+            star_str = str;
+        } else {
+            return 0;
+        }
+    }
+
+    while (*pat == &#x27;*&#x27;) {
+        pat++;
+    }
+
+    return (*pat == &#x27;\0&#x27;);
+}</code></pre></div></details><details><summary>csv_field — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes &#x27;&quot;&quot;&#x27; which unescape to a single quote. Returns the field&#x27;s unescaped length, or -1 if idx is out of range.
+Reply with only a C code block. No main function, no tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (cap == 0) return -1;
+&#32;&#32;&#32;&#32;
+    int current_idx = 0;
+    const char *p = line;
+    size_t out_len = 0;
+    int in_quotes = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            // We are inside the target field
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    // Start of quoted field
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    // Inside quoted field
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        // End of quoted field
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                // End of field
+                break;
+            } else {
+                // Regular character
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            // Skipping previous fields
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Check if we found the field
+    if (current_idx != idx) {
+        // If we reached end of string and current_idx matches, it&#x27;s the last field
+        if (current_idx == idx &amp;&amp; out_len &gt; 0) {
+            // Already processed
+        } else if (current_idx == idx &amp;&amp; out_len == 0 &amp;&amp; *p == &#x27;\0&#x27;) {
+            // Empty last field
+        } else {
+            return -1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Re-scan to get exact length if we were in the target field
+    // Actually, the logic above processes the target field.&#32;
+    // But we need to handle the case where the field is empty or we just finished it.
+    // Let&#x27;s refine the logic to be more robust.
+&#32;&#32;&#32;&#32;
+    // Reset and do a cleaner pass
+    p = line;
+    current_idx = 0;
+    out_len = 0;
+    in_quotes = 0;
+    int found = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            found = 1;
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            } else {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        // Check if it&#x27;s the last field (empty or not)
+        if (current_idx == idx) {
+            found = 1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        return -1</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (cap == 0) return -1;
+&#32;&#32;&#32;&#32;
+    int current_idx = 0;
+    const char *p = line;
+    size_t out_len = 0;
+    int in_quotes = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            // We are inside the target field
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    // Start of quoted field
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    // Inside quoted field
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        // End of quoted field
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                // End of field
+                break;
+            } else {
+                // Regular character
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            // Skipping previous fields
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Check if we found the field
+    if (current_idx != idx) {
+        // If we reached end of string and current_idx matches, it&#x27;s the last field
+        if (current_idx == idx &amp;&amp; out_len &gt; 0) {
+            // Already processed
+        } else if (current_idx == idx &amp;&amp; out_len == 0 &amp;&amp; *p == &#x27;\0&#x27;) {
+            // Empty last field
+        } else {
+            return -1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Re-scan to get exact length if we were in the target field
+    // Actually, the logic above processes the target field.&#32;
+    // But we need to handle the case where the field is empty or we just finished it.
+    // Let&#x27;s refine the logic to be more robust.
+&#32;&#32;&#32;&#32;
+    // Reset and do a cleaner pass
+    p = line;
+    current_idx = 0;
+    out_len = 0;
+    in_quotes = 0;
+    int found = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            found = 1;
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            } else {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        // Check if it&#x27;s the last field (empty or not)
+        if (current_idx == idx) {
+            found = 1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        return -1</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0) — <span class='status'>truncated</span> — <code>hit the 1024-token cap</code></div><pre><code class='language-c'>```c
+#include &lt;stddef.h&gt;
+
+int csv_field(const char *line, int idx, char *out, size_t cap) {
+    if (cap == 0) return -1;
+&#32;&#32;&#32;&#32;
+    int current_idx = 0;
+    const char *p = line;
+    size_t out_len = 0;
+    int in_quotes = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            // We are inside the target field
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    // Start of quoted field
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    // Inside quoted field
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        // Escaped quote
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        // End of quoted field
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                // End of field
+                break;
+            } else {
+                // Regular character
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            // Skipping previous fields
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Check if we found the field
+    if (current_idx != idx) {
+        // If we reached end of string and current_idx matches, it&#x27;s the last field
+        if (current_idx == idx &amp;&amp; out_len &gt; 0) {
+            // Already processed
+        } else if (current_idx == idx &amp;&amp; out_len == 0 &amp;&amp; *p == &#x27;\0&#x27;) {
+            // Empty last field
+        } else {
+            return -1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    // Re-scan to get exact length if we were in the target field
+    // Actually, the logic above processes the target field.&#32;
+    // But we need to handle the case where the field is empty or we just finished it.
+    // Let&#x27;s refine the logic to be more robust.
+&#32;&#32;&#32;&#32;
+    // Reset and do a cleaner pass
+    p = line;
+    current_idx = 0;
+    out_len = 0;
+    in_quotes = 0;
+    int found = 0;
+&#32;&#32;&#32;&#32;
+    while (*p != &#x27;\0&#x27;) {
+        if (current_idx == idx) {
+            found = 1;
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                    p++;
+                    continue;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        if (out_len &lt; cap - 1) {
+                            out[out_len++] = &#x27;&quot;&#x27;;
+                        }
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                        p++;
+                        continue;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                break;
+            } else {
+                if (out_len &lt; cap - 1) {
+                    out[out_len++] = *p;
+                }
+                p++;
+            }
+        } else {
+            if (*p == &#x27;&quot;&#x27;) {
+                if (!in_quotes) {
+                    in_quotes = 1;
+                } else {
+                    if (*(p + 1) == &#x27;&quot;&#x27;) {
+                        p += 2;
+                        continue;
+                    } else {
+                        in_quotes = 0;
+                    }
+                }
+            } else if (*p == &#x27;,&#x27; &amp;&amp; !in_quotes) {
+                current_idx++;
+            }
+            p++;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        // Check if it&#x27;s the last field (empty or not)
+        if (current_idx == idx) {
+            found = 1;
+        }
+    }
+&#32;&#32;&#32;&#32;
+    if (!found) {
+        return -1</code></pre></div></details>
+<script>
+if (typeof hljs !== 'undefined') hljs.highlightAll();
+
+// Parse a cell into a sortable number: "43/48" -> .896, "12.2k" -> 12200,
+// "1.9 min" -> 1.9, "83.3" -> 83.3, "—" -> -Infinity (always sorts last).
+function cellVal(td) {
+  const raw = (td.getAttribute('data-v') ?? td.textContent).trim();
+  if (!raw || raw === '\u2014') return -Infinity;
+  const frac = raw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  const k = raw.match(/^(\d+(?:\.\d+)?)k/);
+  if (k) return parseFloat(k[1]) * 1000;
+  const num = raw.match(/-?\d+(?:\.\d+)?/);
+  if (num) return parseFloat(num[0]);
+  return raw.toLowerCase();
+}
+
+document.querySelectorAll('table').forEach(table => {
+  const heads = table.tHead ? table.tHead.rows[0] : table.rows[0];
+  if (!heads) return;
+  Array.from(heads.cells).forEach((th, i) => {
+    th.addEventListener('click', () => {
+      const body = table.tBodies[0] || table;
+      const rows = Array.from(body.rows).filter(r => r !== heads);
+      // First click: descending (matches the default ranking). Click again to reverse.
+      const asc = th.classList.contains('sorted') && !th.classList.contains('asc');
+      rows.sort((a, b) => {
+        const x = cellVal(a.cells[i]), y = cellVal(b.cells[i]);
+        if (typeof x === 'string' || typeof y === 'string')
+          return asc ? String(x).localeCompare(String(y)) : String(y).localeCompare(String(x));
+        return asc ? x - y : y - x;
+      });
+      rows.forEach(r => body.appendChild(r));
+      Array.from(heads.cells).forEach(h => h.classList.remove('sorted', 'asc'));
+      th.classList.add('sorted');
+      if (asc) th.classList.add('asc');
+    });
+  });
+});
+
+// Jump-to-model dropdown
+const jump = document.getElementById('jump');
+if (jump) jump.addEventListener('change', e => {
+  if (e.target.value) location.hash = e.target.value;
+});
+
+// Expand/collapse every <details> in one click
+const toggle = document.getElementById('toggle-all');
+if (toggle) toggle.addEventListener('click', e => {
+  e.preventDefault();
+  const items = document.querySelectorAll('details');
+  const anyClosed = Array.from(items).some(d => !d.open);
+  items.forEach(d => d.open = anyClosed);
+  toggle.textContent = anyClosed ? 'collapse all' : 'expand all';
+});
+</script>
+</body></html>

@@ -1,0 +1,4 @@
+- **IPv6 address parsing bug fix** – ReaR now correctly interprets square‑bracketed IPv6 addresses in `nfs://` URLs, eliminating the “Invalid scheme” error and allowing clients to mount NFS shares using IPv6 without quoting or escaping.  
+- **Default NFS read/write buffer size** – RHEL 10 sets the client/server maximum `rsize` and `wsize` to 1 048 576 bytes (1 MiB) by default, enabling larger single‑transfer chunks and improving throughput for both NFSv3 and NFSv4.  
+- **FS‑Cache enabled for NFS** – The `cachefiles` back‑end and `cachefilesd` daemon are now supported for NFS mounts, providing client‑side caching that reduces server load and network traffic, at the cost of some local I/O overhead.  
+- **NFS TLS support (new feature)** – NFS traffic can now be encrypted with Transport Layer Security (TLS) via the kernel TLS (kTLS) preview, adding security at the expense of additional CPU overhead for encryption/decryption.

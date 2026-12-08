@@ -1,0 +1,1341 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>M5 Ultra</title><meta name='viewport' content='width=device-width, initial-scale=1'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js'></script><script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js'></script><style>
+ :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9da7b3; --link:#58a6ff; }
+ * { box-sizing: border-box; }
+ body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; max-width: 1400px;
+        margin: 0 auto; padding: 0 1rem 4rem; background: var(--bg); color: var(--fg); }
+ a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+ h1 { font-size: 21px; margin: .6rem 0 .2rem; }
+ h2 { font-size: 17px; margin: 1.6rem 0 .4rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+ h3 { font-size: 14px; margin: .9rem 0 .2rem; }
+ h2 small, h3 small { color: var(--dim); font-weight: normal; }
+
+ nav { position: sticky; top: 0; z-index: 10; background: rgba(13,17,23,.94);
+       backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+       padding: .5rem 0; margin-bottom: .6rem; display: flex; gap: 1rem; align-items: center;
+       flex-wrap: wrap; font-size: 13px; }
+ nav select { background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+              border-radius: 5px; padding: 3px 6px; font-size: 13px; max-width: 230px; }
+ nav .sp { flex: 1; }
+ nav .brand { color: var(--fg); }
+ nav a.up { color: var(--dim); }
+
+ .machines-wrap { overflow-x: auto; }
+ .machines { display: grid; margin: 1rem 0; column-gap: 1.2rem; row-gap: .75rem;
+             grid-template-columns: repeat(var(--n, 3), minmax(280px, 1fr)); }
+ .machine { display: contents; }
+ .mresults { display: flex; flex-direction: column; min-width: 0; grid-row: 2; }
+ .mhead, .mcols, .mcell, .mfoot { background: var(--panel); border: 1px solid var(--line); }
+ .mhead { grid-row: 1; border-radius: 8px; padding: .8rem 1rem .45rem; }
+ .mhead h2 { border: 0; margin: 0 0 .3rem; padding: 0; }
+ .mhead h2 a { color: var(--fg); }
+ .mhead h2 a:hover { color: var(--link); }
+ .mlinks { font-size: 12px; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .75rem; }
+ .mresults table { table-layout: fixed; margin: 0; background: var(--panel); }
+ .mresults th, .mresults td { font-size: 12px; }
+ .mresults th:nth-child(2), .mresults td:nth-child(2) { width: 3.6em; }
+ .mresults th:nth-child(3), .mresults td:nth-child(3) { width: 4.8em; }
+ .mresults th:nth-child(4), .mresults td:nth-child(4) { width: 3.6em; }
+ .mresults td.n { overflow: hidden; text-overflow: ellipsis; }
+ .mresults td a { color: inherit; }
+ .mresults td a:hover { color: var(--link); }
+ .mresults tr.ph { color: var(--dim); }
+ .mfoot { border-radius: 0 0 8px 8px; border-top: 0; padding: .45rem 1rem .8rem;
+          font-size: 12px; line-height: 1.4; margin-top: auto; }
+ @media (max-width: 900px) {
+   .machines { grid-template-columns: 1fr; }
+   .machine { display: flex; flex-direction: column; gap: .75rem; }
+   .mhead, .mresults { grid-row: auto; }
+ }
+ .spec { font-size: 13px; color: var(--dim); margin: 0; line-height: 1.55; }
+ .spec b { color: var(--fg); font-weight: 600; }
+
+ table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.25; }
+ td, th { border: 1px solid var(--line); padding: 2px 6px; white-space: nowrap; }
+ th { background: var(--panel); position: sticky; top: 42px; cursor: pointer; user-select: none; }
+ th:hover { background: #1d242e; }
+ th.sorted::after { content: ' \25BE'; color: var(--link); }
+ th.sorted.asc::after { content: ' \25B4'; }
+ tbody tr:hover { background: #12181f; }
+
+ /* score shading — lets you scan a column without reading every number */
+ .s-hi  { background: rgba(63,185,80,.20); }
+ .s-mid { background: rgba(210,153,34,.16); }
+ .s-lo  { background: rgba(219,109,40,.16); }
+ .s-bad { background: rgba(248,81,73,.18); }
+ .s-err { background: #30363d; color: var(--dim); }
+ .s-mix { background: #6e7681; color: #e6edf3; }
+ td.s-hi > a, td.s-mid > a, td.s-lo > a, td.s-bad > a,
+ td.s-err > a, td.s-mix > a { color: inherit; display: block;
+   margin: -2px -6px; padding: 2px 6px; }
+ td.s-hi > a:hover, td.s-mid > a:hover, td.s-lo > a:hover, td.s-bad > a:hover,
+ td.s-err > a:hover, td.s-mix > a:hover { text-decoration: underline; }
+ .dim { color: var(--dim); }
+ .d-up { color: #3fb950; }
+ .d-dn { color: #f85149; }
+ .d-eq { color: var(--dim); }
+ .cmp { overflow-x: auto; margin: .6rem 0 1.2rem; }
+
+ .cards { display: flex; gap: .7rem; flex-wrap: wrap; margin: .6rem 0 .9rem; }
+ .card { flex: 1; min-width: 210px; background: var(--panel); border: 1px solid var(--line);
+         border-left: 3px solid var(--link); border-radius: 6px; padding: .5rem .7rem; }
+ .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
+ .card .v { font-size: 15px; font-weight: 600; margin: .1rem 0; }
+ .card .d { font-size: 12px; color: var(--dim); line-height: 1.35; }
+ .refcard { border-left-color: #8b949e; flex-basis: 100%; }
+
+ .side { display: flex; gap: 1.5rem; align-items: flex-start; }
+ .side > div { flex: 1; min-width: 0; }
+ .note { background: var(--panel); border-left: 3px solid var(--link); font-size: 12px;
+         line-height: 1.4; padding: .4rem .7rem; margin: .35rem 0; border-radius: 0 5px 5px 0; }
+ .recap { font-size: 12.5px; color: var(--dim); margin: .1rem 0 .5rem; }
+ .recap b { color: var(--fg); }
+
+ pre { margin: 0 0 1rem; border-radius: 6px; } pre code { border-radius: 6px; }
+ pre.repro { border-left: 3px solid var(--link); }
+ pre.repro code { font-size: 12.5px; }
+ details { margin: .4rem 0 .4rem 1rem; } summary { cursor: pointer; }
+ details.chart-method { margin: .15rem 0 .5rem 0; font-size: 12.5px; color: var(--dim); }
+ details.chart-method > summary { color: var(--dim); }
+ details.chart-method[open] { color: var(--fg); }
+ details.chart-method p { margin: .35rem 0 0; }
+ details.example { border: 1px solid var(--line); border-left: 3px solid #7a8;
+   border-radius: 6px; padding: .3rem .7rem; margin: .5rem 0 1rem; }
+ details.example > summary { color: var(--link); font-size: 13px; }
+ details.prompt > summary { color: #7a8; font-size: .85rem; }
+ pre.prompt-text { white-space: pre-wrap; background: #10151c; border-left: 3px solid #7a8;
+   padding: .6rem .8rem; margin: .3rem 0 .6rem 0; font-size: .85rem; color: #cfd6dd; }
+ .promptlist { columns: 2; column-gap: 1.5rem; } .promptlist details { break-inside: avoid; }
+ .csvlist { font-size: 13px; line-height: 1.7; }
+ @media (max-width: 900px) { .promptlist { columns: 1; } }
+ summary:hover { color: var(--link); }
+ .meta { color: var(--dim); font-size: 12.5px; margin: .5rem 0 .2rem; }
+ .status { color: #f85149; }
+ .top { float: right; font-size: 11px; font-weight: normal; }
+ .fr-cell { scroll-margin-top: 56px; padding: .55rem .75rem; margin: 0 0 .8rem;
+            border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+ .fr-cell:target { outline: 2px solid var(--link); }
+ .fr-cell h3 { margin: .1rem 0 .35rem; border: 0; padding: 0; }
+ pre.fr-console { white-space: pre-wrap; background: #010409; border: 1px solid var(--line);
+   padding: .7rem .85rem; margin: .3rem 0 0; font-size: 12.5px; color: #c9d1d9; }
+
+figure { margin: .6rem 0 1.4rem; }
+figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px;
+             background: var(--panel); }
+figcaption { color: var(--dim); font-size: 12.5px; margin-top: .3rem; }
+</style></head><body>
+<nav id='top'><a class='up' href='../index.html'>machines</a> <a class='up' href='../compare.html'>compare</a> <a href='../how-testing-works.html'>how testing works</a> <a href='../prompt-catalogue.html'>prompt catalogue</a> <b class='brand'>M5 Ultra</b> <a href='report.html'>summary</a> <a href='analysis.html'>analysis</a> <a href='models.html'>models</a> <a href='models-c.html'>C</a> <a href='models-python.html'>Python</a> <b>Bash</b> <a href='models-research.html'>research</a> <a href='coverage.html'>all models / coverage</a> <a href='models-operations.html'>operations</a> <a href='charts.html'>charts</a><span class='sp'></span><select id='jump'><option value=''>jump to model…</option><option value='#gptoss120'>gpt-oss-120b</option><option value='#gptoss'>gpt-oss-20b</option><option value='#gemma'>gemma-4-26b</option><option value='#qwen27'>qwen3.8-27b</option><option value='#coder-next'>qwen3-coder-next 80B</option><option value='#qwen35-122b'>qwen3.5-122b-a10b</option></select><a href='#' id='toggle-all'>expand all</a></nav>
+<h1>Bash — per-model detail</h1>
+<p class='note'>Every failing sample below is the real generated shell script, with the stdout/exit-code mismatch that rejected it.
+Pinned runs use temperature 0 and seed 42 on every trial. Legacy runs used
+temperature 0 for trial 0 and 0.7 afterward; consult each result’s execution profile.
+Models are ordered best first.
+Other technologies:
+<a href='models-c.html'>C</a> · <a href='models-python.html'>Python</a> ·
+<a href='models-bash.html'>Bash</a> · <a href='models-research.html'>research</a> ·
+<a href='models.html'>how to reproduce</a>.</p>
+<h2 id='reproduce'>Reproduce this benchmark</h2>
+<p class='note'>Setup and model serving are on the <a href='models.html'>models index</a> —
+including a <a href='models.html#lowlevel'>script-free version</a> using nothing but curl and a
+compiler; with a server running, this is the exact command that produced the samples below:</p>
+<pre class='repro'><code class='language-bash'># Bash suite (8 easy + 3 hard tasks, 3 trials each)
+python scripts/eval_bash.py --target &lt;model&gt; --set all --trials 3 \
+    --dump-failures results/failures
+python scripts/eval_bash.py --target &lt;model&gt; --set brutal --trials 3 \
+    --dump-failures results/failures --json &gt; results/&lt;model&gt;-brutal-bash.json
+# stdout must match exactly and the exit code must be 0.</code></pre>
+<h2 id='gptoss120'>gpt-oss-120b <small>82% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>140.0</b> tok/s · <b>60.8</b> GB RAM · coding total <b>103/126</b></p><h3>Bash — 12/24 <small>(1.1 min / 9.1k tok)</small></h3><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>       cut -f list [-s] [-w | -d delim] [file ...]</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=&quot;${1:-.}&quot;
+    find &quot;$dir&quot; -type f -printf &#x27;%s %p\0&#x27; 2&gt;/dev/null |
+        sort -z -nr |
+        head -z -n1 |
+        cut -z -d&#x27; &#x27; -f2- |
+        tr -d &#x27;\0&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>       cut -f list [-s] [-w | -d delim] [file ...]</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=${1:-.}
+    find &quot;$dir&quot; -type f -printf &#x27;%s\t%p\n&#x27; 2&gt;/dev/null |
+        sort -nr -k1,1 |
+        head -n1 |
+        cut -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>       cut -f list [-s] [-w | -d delim] [file ...]</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=${1:-.}
+    find &quot;$dir&quot; -type f -printf &#x27;%s\t%p\n&#x27; 2&gt;/dev/null |
+        sort -nr -k1,1 |
+        head -n1 |
+        cut -f2-
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    # Read from stdin (or from files passed as arguments)
+    if [[ $# -gt 0 ]]; then
+        cat &quot;$@&quot; |
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    else
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    fi
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    # Read from stdin (or from files passed as arguments)
+    if [[ $# -gt 0 ]]; then
+        cat &quot;$@&quot; |
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    else
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    fi
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    # Read from stdin (or from files passed as arguments)
+    if [[ $# -gt 0 ]]; then
+        cat &quot;$@&quot; |
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    else
+        grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;]+&#x27;
+    fi
+}</code></pre></div></details><details><summary>csv_col — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `csv_col &lt;name&gt;`. Reads a CSV from stdin (first line is a header). Prints the values of the column named &lt;name&gt;, one per line, in order.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local col=&quot;$1&quot;
+    awk -v col=&quot;$col&quot; &#x27;
+        BEGIN {
+            # FPAT matches CSV fields, handling quoted fields with escaped double quotes
+            FPAT = &quot;([^,]*|\&quot;([^\&quot;]|\&quot;\&quot;)*\&quot;)*&quot;
+        }
+        NR == 1 {
+            for (i = 1; i &lt;= NF; i++) {
+                hdr = $i
+                if (hdr ~ /^&quot;.*&quot;$/) {
+                    hdr = substr(hdr, 2, length(hdr) - 2)
+                    gsub(/&quot;&quot;/, &quot;\&quot;&quot;, hdr)
+                }
+                if (hdr == col) {
+                    idx = i
+                    break
+                }
+            }
+            if (!idx) exit 1   # column not found
+            next
+        }
+        {
+            if (idx &gt; NF) next
+            val = $idx
+            if (val ~ /^&quot;.*&quot;$/) {
+                val = substr(val, 2, length(val) - 2)
+                gsub(/&quot;&quot;/, &quot;\&quot;&quot;, val)
+            }
+            print val
+        }
+    &#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local col=&quot;$1&quot;
+    awk -v col=&quot;$col&quot; &#x27;
+        BEGIN {
+            # FPAT matches CSV fields, handling quoted fields with escaped double quotes
+            FPAT = &quot;([^,]*|\&quot;([^\&quot;]|\&quot;\&quot;)*\&quot;)*&quot;
+        }
+        NR == 1 {
+            for (i = 1; i &lt;= NF; i++) {
+                hdr = $i
+                if (hdr ~ /^&quot;.*&quot;$/) {
+                    hdr = substr(hdr, 2, length(hdr) - 2)
+                    gsub(/&quot;&quot;/, &quot;\&quot;&quot;, hdr)
+                }
+                if (hdr == col) {
+                    idx = i
+                    break
+                }
+            }
+            if (!idx) exit 1   # column not found
+            next
+        }
+        {
+            if (idx &gt; NF) next
+            val = $idx
+            if (val ~ /^&quot;.*&quot;$/) {
+                val = substr(val, 2, length(val) - 2)
+                gsub(/&quot;&quot;/, &quot;\&quot;&quot;, val)
+            }
+            print val
+        }
+    &#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local col=&quot;$1&quot;
+    awk -v col=&quot;$col&quot; &#x27;
+        BEGIN {
+            # FPAT matches CSV fields, handling quoted fields with escaped double quotes
+            FPAT = &quot;([^,]*|\&quot;([^\&quot;]|\&quot;\&quot;)*\&quot;)*&quot;
+        }
+        NR == 1 {
+            for (i = 1; i &lt;= NF; i++) {
+                hdr = $i
+                if (hdr ~ /^&quot;.*&quot;$/) {
+                    hdr = substr(hdr, 2, length(hdr) - 2)
+                    gsub(/&quot;&quot;/, &quot;\&quot;&quot;, hdr)
+                }
+                if (hdr == col) {
+                    idx = i
+                    break
+                }
+            }
+            if (!idx) exit 1   # column not found
+            next
+        }
+        {
+            if (idx &gt; NF) next
+            val = $idx
+            if (val ~ /^&quot;.*&quot;$/) {
+                val = substr(val, 2, length(val) - 2)
+                gsub(/&quot;&quot;/, &quot;\&quot;&quot;, val)
+            }
+            print val
+        }
+    &#x27;
+}</code></pre></div></details><details><summary>json_get — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `json_get &lt;key&gt;`. Reads a flat JSON object on stdin and prints the string value of top-level &lt;key&gt;. python3 is available; jq is not.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+    local key=$1
+    python3 - &quot;$key&quot; &lt;&lt;&#x27;PY&#x27;
+import sys, json
+key = sys.argv[1]
+obj = json.load(sys.stdin)
+val = obj.get(key)
+if isinstance(val, (dict, list)):
+    print(json.dumps(val))
+elif val is None:
+    print(&#x27;null&#x27;)
+elif isinstance(val, str):
+    print(val)
+else:
+    print(val)
+PY
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+    local key=$1
+    python3 - &quot;$key&quot; &lt;&lt;&#x27;PY&#x27;
+import sys, json
+key = sys.argv[1]
+obj = json.load(sys.stdin)
+val = obj.get(key)
+if isinstance(val, (dict, list)):
+    print(json.dumps(val))
+elif val is None:
+    print(&#x27;null&#x27;)
+elif isinstance(val, str):
+    print(val)
+else:
+    print(val)
+PY
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+    local key=$1
+    python3 - &quot;$key&quot; &lt;&lt;&#x27;PY&#x27;
+import sys, json
+key = sys.argv[1]
+obj = json.load(sys.stdin)
+val = obj.get(key)
+if isinstance(val, (dict, list)):
+    print(json.dumps(val))
+elif val is None:
+    print(&#x27;null&#x27;)
+elif isinstance(val, str):
+    print(val)
+else:
+    print(val)
+PY
+}</code></pre></div></details><h3>Bash (hard) — 4/9 <small>(0.9 min / 7.4k tok)</small></h3><details><summary>find_dupes — 1/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `find_dupes &lt;dir&gt;`. Finds groups of regular files under &lt;dir&gt; (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum — use md5 -r).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>find_dupes() {
+    # Verify argument
+    [[ -d $1 ]] || { echo &quot;Usage: find_dupes &lt;dir&gt;&quot; &gt;&amp;2; return 1; }
+
+    # Associative array: hash -&gt; NUL‑separated list of files
+    declare -A hash_map
+
+    # Gather hashes
+    while IFS= read -r -d &#x27;&#x27; file; do
+        # md5 -q prints only the hash (macOS)
+        hash=$(md5 -q &quot;$file&quot;)
+        if [[ -z ${hash_map[$hash]} ]]; then
+            hash_map[$hash]=&quot;$file&quot;
+        else
+            hash_map[$hash]+=$&#x27;\0&#x27;&quot;$file&quot;
+        fi
+    done &lt; &lt;(find &quot;$1&quot; -type f -print0)
+
+    # Build groups with 2+ members
+    declare -a groups
+    for hash in &quot;${!hash_map[@]}&quot;; do
+        IFS=$&#x27;\0&#x27; read -r -a files &lt;&lt;&lt; &quot;${hash_map[$hash]}&quot;
+        (( ${#files[@]} &lt; 2 )) &amp;&amp; continue
+
+        # Sort paths within the group
+        sorted=$(printf &#x27;%s\n&#x27; &quot;${files[@]}&quot; | sort)
+
+        # Join with spaces
+        line=$(printf &#x27;%s &#x27; $sorted)
+        groups+=(&quot;${line% }&quot;)   # strip trailing space
+    done
+
+    # Sort groups by their first path and output
+    printf &#x27;%s\n&#x27; &quot;${groups[@]}&quot; | sort -k1,1
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>find_dupes() {
+    # Verify argument
+    [[ -d $1 ]] || { echo &quot;Usage: find_dupes &lt;dir&gt;&quot; &gt;&amp;2; return 1; }
+
+    # Associative array: hash -&gt; NUL‑separated list of files
+    declare -A hash_map
+
+    # Gather hashes
+    while IFS= read -r -d &#x27;&#x27; file; do
+        # md5 -q prints only the hash (macOS)
+        hash=$(md5 -q &quot;$file&quot;)
+        if [[ -z ${hash_map[$hash]} ]]; then
+            hash_map[$hash]=&quot;$file&quot;
+        else
+            hash_map[$hash]+=$&#x27;\0&#x27;&quot;$file&quot;
+        fi
+    done &lt; &lt;(find &quot;$1&quot; -type f -print0)
+
+    # Build groups with 2+ members
+    declare -a groups
+    for hash in &quot;${!hash_map[@]}&quot;; do
+        IFS=$&#x27;\0&#x27; read -r -a files &lt;&lt;&lt; &quot;${hash_map[$hash]}&quot;
+        (( ${#files[@]} &lt; 2 )) &amp;&amp; continue
+
+        # Sort paths within the group
+        sorted=$(printf &#x27;%s\n&#x27; &quot;${files[@]}&quot; | sort)
+
+        # Join with spaces
+        line=$(printf &#x27;%s &#x27; $sorted)
+        groups+=(&quot;${line% }&quot;)   # strip trailing space
+    done
+
+    # Sort groups by their first path and output
+    printf &#x27;%s\n&#x27; &quot;${groups[@]}&quot; | sort -k1,1
+}</code></pre></div></details><details><summary>backup_rotate — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `backup_rotate &lt;dir&gt; &lt;keep&gt;`. In &lt;dir&gt;, deletes all but the &lt;keep&gt; newest files matching backup-*.tar.gz (newest = lexicographically greatest names). Prints each deleted file&#x27;s name (not path), one per line, oldest first. Deletes nothing if there are &lt;= &lt;keep&gt; backups (prints nothing).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=$1 keep=$2
+    [[ -d $dir ]] || return 1
+
+    # Collect matching files, sorted lexicographically (oldest first)
+    local files=()
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\0&#x27; | sort -z)
+
+    local total=${#files[@]}
+    local del=$(( total - keep ))
+    (( del &lt;= 0 )) &amp;&amp; return 0
+
+    for ((i=0; i&lt;del; i++)); do
+        local file=&quot;${files[i]}&quot;
+        rm -f -- &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=$1 keep=$2
+    [[ -d $dir ]] || return 1
+
+    # Collect matching files, sorted lexicographically (oldest first)
+    local files=()
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\0&#x27; | sort -z)
+
+    local total=${#files[@]}
+    local del=$(( total - keep ))
+    (( del &lt;= 0 )) &amp;&amp; return 0
+
+    for ((i=0; i&lt;del; i++)); do
+        local file=&quot;${files[i]}&quot;
+        rm -f -- &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=$1 keep=$2
+    [[ -d $dir ]] || return 1
+
+    # Collect matching files, sorted lexicographically (oldest first)
+    local files=()
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\0&#x27; | sort -z)
+
+    local total=${#files[@]}
+    local del=$(( total - keep ))
+    (( del &lt;= 0 )) &amp;&amp; return 0
+
+    for ((i=0; i&lt;del; i++)); do
+        local file=&quot;${files[i]}&quot;
+        rm -f -- &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div></details><h2 id='gptoss'>gpt-oss-20b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>200.2</b> tok/s · <b>14.0</b> GB RAM · coding total <b>102/126</b></p><h3>Bash — 10/24 <small>(2.1 min / 25.3k tok)</small></h3><details><summary>count_matches — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `count_matches &lt;pattern&gt; &lt;file&gt;`. Prints the number of lines in &lt;file&gt; matching &lt;pattern&gt; (fixed string). Prints 0 when nothing matches.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; || echo 0
+}</code></pre></div></details><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+  local dir=&quot;$1&quot;
+  find &quot;$dir&quot; -type f -printf &quot;%s\t%p\n&quot; 2&gt;/dev/null | sort -nr | head -n1 | cut -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+  local dir=&quot;$1&quot;
+  find &quot;$dir&quot; -type f -printf &quot;%s\t%p\n&quot; 2&gt;/dev/null | sort -nr | head -n1 | cut -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+  local dir=&quot;$1&quot;
+  find &quot;$dir&quot; -type f -printf &quot;%s\t%p\n&quot; 2&gt;/dev/null | sort -nr | head -n1 | cut -f2-
+}</code></pre></div></details><details><summary>retry3 — 2/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `retry3 &lt;cmd...&gt;`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt&#x27;s exit code.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span></div><pre><code class='language-bash'>retry3() {
+  local attempts=3
+  local exit_code=1
+  for ((i=1; i&lt;=attempts; i++)); do
+    &quot;$@&quot; || exit_code=$?
+    if [[ $exit_code -eq 0 ]]; then
+      exit 0
+    fi
+  done
+  exit $exit_code
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div></details><details><summary>rotate — 2/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `rotate &lt;file&gt;`. Rotates logs one level: &lt;file&gt;.1 becomes &lt;file&gt;.2, then &lt;file&gt; becomes &lt;file&gt;.1. If &lt;file&gt;.1 does not exist, just rename &lt;file&gt; to &lt;file&gt;.1.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>truncated</span> — <code>hit the 4096-token cap</code></div><pre><code class='language-bash'>(no code extracted)</code></pre></div></details><details><summary>json_get — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `json_get &lt;key&gt;`. Reads a flat JSON object on stdin and prints the string value of top-level &lt;key&gt;. python3 is available; jq is not.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+  local key=&quot;$1&quot;
+  python3 - &quot;$key&quot; &lt;&lt;&#x27;PY&#x27; &lt;&amp;0
+import sys, json
+data = json.load(sys.stdin)
+value = data.get(sys.argv[1])
+if value is None:
+    sys.exit(0)
+print(value)
+PY
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+  local key=&quot;$1&quot;
+  python3 - &lt;&lt;&#x27;PY&#x27; &quot;$key&quot;
+import sys, json
+key = sys.argv[1]
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+value = data.get(key)
+if value is not None:
+    if isinstance(value, str):
+        print(value)
+    else:
+        print(value)
+PY
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</code></div><pre><code class='language-bash'>json_get() {
+  local key=&quot;$1&quot;
+  python3 - &lt;&lt;&#x27;PY&#x27; &quot;$key&quot;
+import sys, json
+key = sys.argv[1]
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+value = data.get(key)
+if value is not None:
+    if isinstance(value, str):
+        print(value)
+    else:
+        print(value)
+PY
+}</code></pre></div></details><h3>Bash (hard) — 5/9 <small>(2.1 min / 25.0k tok)</small></h3><details><summary>find_dupes — 2/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `find_dupes &lt;dir&gt;`. Finds groups of regular files under &lt;dir&gt; (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum — use md5 -r).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>truncated</span> — <code>hit the 4096-token cap</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    if [[ ! -d &quot;$dir&quot; ]]; then
+        echo &quot;find_dupes: $dir: No such directory&quot; &gt;&amp;2
+        return 1
+    fi
+
+    find &quot;$dir&quot; -type f -print0 | while IFS= read -r -d &#x27;&#x27; file; do
+        local hash
+        hash=$(md5 -r &quot;$file&quot; | awk &#x27;{print $1}&#x27;)
+        printf &quot;%s\x1f%s\n&quot; &quot;$hash&quot; &quot;$file&quot;
+    done | sort -t$&#x27;\x1f&#x27; -k1,1 -k2,2 | awk -F&#x27;\x1f&#x27; &#x27;
+        { files[$1] = files[$1] &quot; &quot; $2 }
+        END {
+            for (h in files) {
+                sub(/^ /, &quot;&quot;, files[h])
+                split(files[h], arr, &quot; &quot;)
+                if (length(arr) &gt; 1) print files[h]
+            }
+        }
+    &#x27; | sort -k1,1
+}</code></pre></div></details><details><summary>backup_rotate — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `backup_rotate &lt;dir&gt; &lt;keep&gt;`. In &lt;dir&gt;, deletes all but the &lt;keep&gt; newest files matching backup-*.tar.gz (newest = lexicographically greatest names). Prints each deleted file&#x27;s name (not path), one per line, oldest first. Deletes nothing if there are &lt;= &lt;keep&gt; backups (prints nothing).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=&quot;$1&quot;
+    local keep=&quot;$2&quot;
+    [[ -d &quot;$dir&quot; ]] || return
+
+    local -a files
+    mapfile -t files &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\n&#x27; | sort)
+
+    local total=${#files[@]}
+    (( total &lt;= keep )) &amp;&amp; return
+
+    local delete_count=$(( total - keep ))
+    for (( i=0; i&lt;delete_count; i++ )); do
+        local file=&quot;${files[i]}&quot;
+        rm -f &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>truncated</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=&quot;$1&quot;
+    local keep=&quot;$2&quot;
+    [[ -d &quot;$dir&quot; ]] || return
+    local files
+    mapfile -t files &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\n&#x27; | sort)
+    local total=${#files[@]}
+    if (( total &lt;= keep )); then
+        return
+    fi
+    local delete_count=$(( total - keep ))
+    local i
+    for (( i=0; i&lt;delete_count; i++ )); do
+        local file=&quot;${files[i]}&quot;
+        rm -f &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>truncated</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>backup_rotate() {
+    local dir=&quot;$1&quot;
+    local keep=&quot;$2&quot;
+    [[ -d &quot;$dir&quot; ]] || return
+    local files
+    mapfile -t files &lt; &lt;(find &quot;$dir&quot; -maxdepth 1 -type f -name &#x27;backup-*.tar.gz&#x27; -printf &#x27;%f\n&#x27; | sort)
+    local total=${#files[@]}
+    if (( total &lt;= keep )); then
+        return
+    fi
+    local delete_count=$(( total - keep ))
+    local i
+    for (( i=0; i&lt;delete_count; i++ )); do
+        local file=&quot;${files[i]}&quot;
+        rm -f &quot;$dir/$file&quot;
+        printf &#x27;%s\n&#x27; &quot;$file&quot;
+    done
+}</code></pre></div></details><h2 id='gemma'>gemma-4-26b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>141.4</b> tok/s · <b>20.8</b> GB RAM · coding total <b>102/126</b></p><h3>Bash — 12/24 <small>(0.2 min / 1.4k tok)</small></h3><details><summary>count_matches — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `count_matches &lt;pattern&gt; &lt;file&gt;`. Prints the number of lines in &lt;file&gt; matching &lt;pattern&gt; (fixed string). Prints 0 when nothing matches.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    grep -F -c &quot;$1&quot; &quot;$2&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    grep -F -c &quot;$1&quot; &quot;$2&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    grep -F -c &quot;$1&quot; &quot;$2&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div></details><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &quot;%s %p\n&quot; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &quot;%s %p\n&quot; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &quot;%s %p\n&quot; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div></details><details><summary>retry3 — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `retry3 &lt;cmd...&gt;`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt&#x27;s exit code.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL flaky never succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local n=0
+    local exit_code=0
+    while [ $n -lt 3 ]; do
+        &quot;$@&quot; &amp;&amp; return 0
+        exit_code=$?
+        n=$((n + 1))
+    done
+    return $exit_code
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL flaky never succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local n=0
+    local exit_code=0
+    while [ $n -lt 3 ]; do
+        &quot;$@&quot; &amp;&amp; return 0
+        exit_code=$?
+        n=$((n + 1))
+    done
+    return $exit_code
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL flaky never succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local n=0
+    local exit_code=0
+    while [ $n -lt 3 ]; do
+        &quot;$@&quot; &amp;&amp; return 0
+        exit_code=$?
+        n=$((n + 1))
+    done
+    return $exit_code
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+  grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+  grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+  grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]+&#x27;
+}</code></pre></div></details><h3>Bash (hard) — 6/9 <small>(0.2 min / 1.9k tok)</small></h3><details><summary>find_dupes — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `find_dupes &lt;dir&gt;`. Finds groups of regular files under &lt;dir&gt; (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum — use md5 -r).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code> source line number 13</code></div><pre><code class='language-bash'>find_dupes() {
+    local search_dir=&quot;$1&quot;
+    find &quot;$search_dir&quot; -type f -exec md5 -r {} + | \
+    awk &#x27;{
+        hash = $1;
+        $1 = &quot;&quot;;
+        sub(/^ /, &quot;&quot;, $0);
+        paths[hash] = paths[hash] ? paths[hash] &quot; &quot; $0 : $0;
+        count[hash]++;
+    }
+    END {
+        for (h in count) {
+            if (count[h] &gt; 1) {
+                split(paths[h], p, &quot; &quot;);
+                # Sort paths within the group
+                asort(p);
+                line = &quot;&quot;;
+                for (i=1; i&lt;=length(p); i++) {
+                    line = (line == &quot;&quot; ? p[i] : line &quot; &quot; p[i]);
+                }
+                print line;
+            }
+        }
+    }&#x27; | sort
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code> source line number 13</code></div><pre><code class='language-bash'>find_dupes() {
+    local search_dir=&quot;$1&quot;
+    find &quot;$search_dir&quot; -type f -exec md5 -r {} + | \
+    awk &#x27;{
+        hash = $1;
+        $1 = &quot;&quot;;
+        sub(/^ /, &quot;&quot;, $0);
+        paths[hash] = paths[hash] ? paths[hash] &quot; &quot; $0 : $0;
+        count[hash]++;
+    }
+    END {
+        for (h in count) {
+            if (count[h] &gt; 1) {
+                split(paths[h], p, &quot; &quot;);
+                # Sort paths within the group
+                asort(p);
+                line = &quot;&quot;;
+                for (i=1; i&lt;=length(p); i++) {
+                    line = (line == &quot;&quot; ? p[i] : line &quot; &quot; p[i]);
+                }
+                print line;
+            }
+        }
+    }&#x27; | sort
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code> source line number 13</code></div><pre><code class='language-bash'>find_dupes() {
+    local search_dir=&quot;$1&quot;
+    find &quot;$search_dir&quot; -type f -exec md5 -r {} + | \
+    awk &#x27;{
+        hash = $1;
+        $1 = &quot;&quot;;
+        sub(/^ /, &quot;&quot;, $0);
+        paths[hash] = paths[hash] ? paths[hash] &quot; &quot; $0 : $0;
+        count[hash]++;
+    }
+    END {
+        for (h in count) {
+            if (count[h] &gt; 1) {
+                split(paths[h], p, &quot; &quot;);
+                # Sort paths within the group
+                asort(p);
+                line = &quot;&quot;;
+                for (i=1; i&lt;=length(p); i++) {
+                    line = (line == &quot;&quot; ? p[i] : line &quot; &quot; p[i]);
+                }
+                print line;
+            }
+        }
+    }&#x27; | sort
+}</code></pre></div></details><h2 id='qwen27'>qwen3.8-27b <small>81% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>47.1</b> tok/s · <b>25.6</b> GB RAM · coding total <b>102/126</b></p><h3>Bash — 12/24 <small>(0.6 min / 1.6k tok)</small></h3><details><summary>count_matches — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `count_matches &lt;pattern&gt; &lt;file&gt;`. Prints the number of lines in &lt;file&gt; matching &lt;pattern&gt; (fixed string). Prints 0 when nothing matches.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -cF -- &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -cF -- &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -cF -- &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div></details><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=&quot;$1&quot;
+    find &quot;$dir&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} + 2&gt;/dev/null | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=&quot;$1&quot;
+    find &quot;$dir&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} + 2&gt;/dev/null | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    local dir=&quot;$1&quot;
+    find &quot;$dir&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} + 2&gt;/dev/null | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]]+&#x27;
+}</code></pre></div></details><details><summary>csv_col — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `csv_col &lt;name&gt;`. Reads a CSV from stdin (first line is a header). Prints the values of the column named &lt;name&gt;, one per line, in order.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local name=&quot;$1&quot;
+    local header
+    header=$(head -n 1)
+    local idx
+    idx=$(echo &quot;$header&quot; | awk -F&#x27;,&#x27; -v col=&quot;$name&quot; &#x27;{for(i=1;i&lt;=NF;i++) if($i==col){print i; exit}}&#x27;)
+    if [[ -z &quot;$idx&quot; ]]; then
+        return 1
+    fi
+    tail -n +2 | awk -F&#x27;,&#x27; -v idx=&quot;$idx&quot; &#x27;{print $idx}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local name=&quot;$1&quot;
+    local header
+    header=$(head -n 1)
+    local idx
+    idx=$(echo &quot;$header&quot; | awk -F&#x27;,&#x27; -v col=&quot;$name&quot; &#x27;{for(i=1;i&lt;=NF;i++) if($i==col){print i; exit}}&#x27;)
+    if [[ -z &quot;$idx&quot; ]]; then
+        return 1
+    fi
+    tail -n +2 | awk -F&#x27;,&#x27; -v idx=&quot;$idx&quot; &#x27;{print $idx}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got:</code></div><pre><code class='language-bash'>csv_col() {
+    local name=&quot;$1&quot;
+    local header
+    header=$(head -n 1)
+    local idx
+    idx=$(echo &quot;$header&quot; | awk -F&#x27;,&#x27; -v col=&quot;$name&quot; &#x27;{for(i=1;i&lt;=NF;i++) if($i==col){print i; exit}}&#x27;)
+    if [[ -z &quot;$idx&quot; ]]; then
+        return 1
+    fi
+    tail -n +2 | awk -F&#x27;,&#x27; -v idx=&quot;$idx&quot; &#x27;{print $idx}&#x27;
+}</code></pre></div></details><h3>Bash (hard) — 3/9 <small>(0.8 min / 2.2k tok)</small></h3><details><summary>find_dupes — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `find_dupes &lt;dir&gt;`. Finds groups of regular files under &lt;dir&gt; (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum — use md5 -r).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>d/y.bin</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local -a files=()
+    local -A md5_map=()
+    local -a md5s=()
+
+    # Collect all regular files
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -type f -print0)
+
+    # Compute MD5 for each file and group by hash
+    local f hash
+    for f in &quot;${files[@]}&quot;; do
+        hash=$(md5 -r &quot;$f&quot; | awk &#x27;{print $1}&#x27;)
+        if [[ -n &quot;${md5_map[$hash]+x}&quot; ]]; then
+            md5_map[$hash]+=&quot; $f&quot;
+        else
+            md5_map[$hash]=&quot;$f&quot;
+            md5s+=(&quot;$hash&quot;)
+        fi
+    done
+
+    # Collect groups with 2+ files
+    local -a groups=()
+    local h
+    for h in &quot;${md5s[@]}&quot;; do
+        local -a group_files=()
+        read -ra group_files &lt;&lt;&lt; &quot;${md5_map[$h]}&quot;
+        if (( ${#group_files[@]} &gt;= 2 )); then
+            # Sort the files in this group
+            local sorted
+            sorted=$(printf &#x27;%s\n&#x27; &quot;${group_files[@]}&quot; | sort)
+            groups+=(&quot;$sorted&quot;)
+        fi
+    done
+
+    # Sort groups by first path
+    if (( ${#groups[@]} &gt; 0 )); then
+        printf &#x27;%s\n&#x27; &quot;${groups[@]}&quot; | sort | while IFS= read -r line; do
+            printf &#x27;%s\n&#x27; &quot;$line&quot;
+        done
+    fi
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>d/y.bin</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local -a files=()
+    local -A md5_map=()
+    local -a md5s=()
+
+    # Collect all regular files
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -type f -print0)
+
+    # Compute MD5 for each file and group by hash
+    local f hash
+    for f in &quot;${files[@]}&quot;; do
+        hash=$(md5 -r &quot;$f&quot; | awk &#x27;{print $1}&#x27;)
+        if [[ -n &quot;${md5_map[$hash]+x}&quot; ]]; then
+            md5_map[$hash]+=&quot; $f&quot;
+        else
+            md5_map[$hash]=&quot;$f&quot;
+            md5s+=(&quot;$hash&quot;)
+        fi
+    done
+
+    # Collect groups with 2+ files
+    local -a groups=()
+    local h
+    for h in &quot;${md5s[@]}&quot;; do
+        local -a group_files=()
+        read -ra group_files &lt;&lt;&lt; &quot;${md5_map[$h]}&quot;
+        if (( ${#group_files[@]} &gt;= 2 )); then
+            # Sort the files in this group
+            local sorted
+            sorted=$(printf &#x27;%s\n&#x27; &quot;${group_files[@]}&quot; | sort)
+            groups+=(&quot;$sorted&quot;)
+        fi
+    done
+
+    # Sort groups by first path
+    if (( ${#groups[@]} &gt; 0 )); then
+        printf &#x27;%s\n&#x27; &quot;${groups[@]}&quot; | sort | while IFS= read -r line; do
+            printf &#x27;%s\n&#x27; &quot;$line&quot;
+        done
+    fi
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>d/y.bin</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local -a files=()
+    local -A md5_map=()
+    local -a md5s=()
+
+    # Collect all regular files
+    while IFS= read -r -d &#x27;&#x27; f; do
+        files+=(&quot;$f&quot;)
+    done &lt; &lt;(find &quot;$dir&quot; -type f -print0)
+
+    # Compute MD5 for each file and group by hash
+    local f hash
+    for f in &quot;${files[@]}&quot;; do
+        hash=$(md5 -r &quot;$f&quot; | awk &#x27;{print $1}&#x27;)
+        if [[ -n &quot;${md5_map[$hash]+x}&quot; ]]; then
+            md5_map[$hash]+=&quot; $f&quot;
+        else
+            md5_map[$hash]=&quot;$f&quot;
+            md5s+=(&quot;$hash&quot;)
+        fi
+    done
+
+    # Collect groups with 2+ files
+    local -a groups=()
+    local h
+    for h in &quot;${md5s[@]}&quot;; do
+        local -a group_files=()
+        read -ra group_files &lt;&lt;&lt; &quot;${md5_map[$h]}&quot;
+        if (( ${#group_files[@]} &gt;= 2 )); then
+            # Sort the files in this group
+            local sorted
+            sorted=$(printf &#x27;%s\n&#x27; &quot;${group_files[@]}&quot; | sort)
+            groups+=(&quot;$sorted&quot;)
+        fi
+    done
+
+    # Sort groups by first path
+    if (( ${#groups[@]} &gt; 0 )); then
+        printf &#x27;%s\n&#x27; &quot;${groups[@]}&quot; | sort | while IFS= read -r line; do
+            printf &#x27;%s\n&#x27; &quot;$line&quot;
+        done
+    fi
+}</code></pre></div></details><details><summary>top_errors — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `top_errors &lt;logfile&gt; &lt;n&gt;`. Prints the n most frequent ERROR signatures in &lt;logfile&gt;. A signature is the text after &#x27;ERROR: &#x27; with every run of digits replaced by &#x27;#&#x27;. Output one per line as &#x27;&lt;count&gt; &lt;signature&gt;&#x27;, sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>3 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    # Extract ERROR lines, get text after &#x27;ERROR: &#x27;, replace digit runs with #
+    # Then count, sort by count desc then signature asc, take top n
+    grep -E &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed -E &#x27;s/.*ERROR: //&#x27; | \
+    sed -E &#x27;s/[0-9]+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    awk &#x27;{print $1, $2}&#x27; | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>3 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    # Extract ERROR lines, get text after &#x27;ERROR: &#x27;, replace digit runs with #
+    # Then count, sort by count desc then signature asc, take top n
+    grep -E &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed -E &#x27;s/.*ERROR: //&#x27; | \
+    sed -E &#x27;s/[0-9]+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    awk &#x27;{print $1, $2}&#x27; | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>3 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    # Extract ERROR lines, get text after &#x27;ERROR: &#x27;, replace digit runs with #
+    # Then count, sort by count desc then signature asc, take top n
+    grep -E &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed -E &#x27;s/.*ERROR: //&#x27; | \
+    sed -E &#x27;s/[0-9]+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    awk &#x27;{print $1, $2}&#x27; | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot;
+}</code></pre></div></details><h2 id='coder-next'>qwen3-coder-next 80B <small>79% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>118.6</b> tok/s · <b>52.4</b> GB RAM · coding total <b>99/126</b></p><h3>Bash — 15/24 <small>(0.2 min / 1.6k tok)</small></h3><details><summary>count_matches — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `count_matches &lt;pattern&gt; &lt;file&gt;`. Prints the number of lines in &lt;file&gt; matching &lt;pattern&gt; (fixed string). Prints 0 when nothing matches.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL count foo</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null | wc -l
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count foo</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null | wc -l
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count foo</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null | wc -l
+}</code></pre></div></details><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} \; 2&gt;/dev/null | sort -nr | head -n1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} \; 2&gt;/dev/null | sort -nr | head -n1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL got</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -exec stat -c &#x27;%s %n&#x27; {} \; 2&gt;/dev/null | sort -nr | head -n1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]*&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]*&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&quot;&lt;&gt;]*&#x27;
+}</code></pre></div></details><h3>Bash (hard) — 3/9 <small>(0.3 min / 2.2k tok)</small></h3><details><summary>find_dupes — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `find_dupes &lt;dir&gt;`. Finds groups of regular files under &lt;dir&gt; (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum — use md5 -r).
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code> source line number 7</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local tmp_file
+    tmp_file=$(mktemp)
+&#32;&#32;&#32;&#32;
+    # Find all regular files, compute MD5, store hash and path
+    find &quot;$dir&quot; -type f -print0 | while IFS= read -r -d &#x27;&#x27; file; do
+        hash=$(md5 -r &quot;$file&quot; | cut -d&#x27; &#x27; -f1)
+        printf &#x27;%s\t%s\n&#x27; &quot;$hash&quot; &quot;$file&quot;
+    done | sort -t$&#x27;\t&#x27; -k1,1 -k2,2 &gt; &quot;$tmp_file&quot;
+&#32;&#32;&#32;&#32;
+    # Group by hash and output groups with 2+ files
+    awk -F&#x27;\t&#x27; &#x27;
+    {
+        if ($1 == prev_hash) {
+            paths[NR] = $2
+            count++
+        } else {
+            if (count &gt;= 2) {
+                # Sort paths and print
+                n = asorti(paths, sorted_idx)
+                for (i = 1; i &lt;= n; i++) {
+                    printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+                }
+            }
+            delete paths
+            paths[NR] = $2
+            count = 1
+            prev_hash = $1
+        }
+    }
+    END {
+        if (count &gt;= 2) {
+            n = asorti(paths, sorted_idx)
+            for (i = 1; i &lt;= n; i++) {
+                printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+            }
+        }
+    }
+    &#x27; &quot;$tmp_file&quot; | sort
+&#32;&#32;&#32;&#32;
+    rm -f &quot;$tmp_file&quot;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code> source line number 7</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local tmp_file
+    tmp_file=$(mktemp)
+&#32;&#32;&#32;&#32;
+    # Find all regular files, compute MD5, store hash and path
+    find &quot;$dir&quot; -type f -print0 | while IFS= read -r -d &#x27;&#x27; file; do
+        hash=$(md5 -r &quot;$file&quot; | cut -d&#x27; &#x27; -f1)
+        printf &#x27;%s\t%s\n&#x27; &quot;$hash&quot; &quot;$file&quot;
+    done | sort -t$&#x27;\t&#x27; -k1,1 -k2,2 &gt; &quot;$tmp_file&quot;
+&#32;&#32;&#32;&#32;
+    # Group by hash and output groups with 2+ files
+    awk -F&#x27;\t&#x27; &#x27;
+    {
+        if ($1 == prev_hash) {
+            paths[NR] = $2
+            count++
+        } else {
+            if (count &gt;= 2) {
+                # Sort paths and print
+                n = asorti(paths, sorted_idx)
+                for (i = 1; i &lt;= n; i++) {
+                    printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+                }
+            }
+            delete paths
+            paths[NR] = $2
+            count = 1
+            prev_hash = $1
+        }
+    }
+    END {
+        if (count &gt;= 2) {
+            n = asorti(paths, sorted_idx)
+            for (i = 1; i &lt;= n; i++) {
+                printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+            }
+        }
+    }
+    &#x27; &quot;$tmp_file&quot; | sort
+&#32;&#32;&#32;&#32;
+    rm -f &quot;$tmp_file&quot;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code> source line number 7</code></div><pre><code class='language-bash'>find_dupes() {
+    local dir=&quot;$1&quot;
+    local tmp_file
+    tmp_file=$(mktemp)
+&#32;&#32;&#32;&#32;
+    # Find all regular files, compute MD5, store hash and path
+    find &quot;$dir&quot; -type f -print0 | while IFS= read -r -d &#x27;&#x27; file; do
+        hash=$(md5 -r &quot;$file&quot; | cut -d&#x27; &#x27; -f1)
+        printf &#x27;%s\t%s\n&#x27; &quot;$hash&quot; &quot;$file&quot;
+    done | sort -t$&#x27;\t&#x27; -k1,1 -k2,2 &gt; &quot;$tmp_file&quot;
+&#32;&#32;&#32;&#32;
+    # Group by hash and output groups with 2+ files
+    awk -F&#x27;\t&#x27; &#x27;
+    {
+        if ($1 == prev_hash) {
+            paths[NR] = $2
+            count++
+        } else {
+            if (count &gt;= 2) {
+                # Sort paths and print
+                n = asorti(paths, sorted_idx)
+                for (i = 1; i &lt;= n; i++) {
+                    printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+                }
+            }
+            delete paths
+            paths[NR] = $2
+            count = 1
+            prev_hash = $1
+        }
+    }
+    END {
+        if (count &gt;= 2) {
+            n = asorti(paths, sorted_idx)
+            for (i = 1; i &lt;= n; i++) {
+                printf &quot;%s%s&quot;, paths[sorted_idx[i]], (i &lt; n ? &quot; &quot; : &quot;\n&quot;)
+            }
+        }
+    }
+    &#x27; &quot;$tmp_file&quot; | sort
+&#32;&#32;&#32;&#32;
+    rm -f &quot;$tmp_file&quot;
+}</code></pre></div></details><details><summary>top_errors — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `top_errors &lt;logfile&gt; &lt;n&gt;`. Prints the n most frequent ERROR signatures in &lt;logfile&gt;. A signature is the text after &#x27;ERROR: &#x27; with every run of digits replaced by &#x27;#&#x27;. Output one per line as &#x27;&lt;count&gt; &lt;signature&gt;&#x27;, sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL top1 got:</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+&#32;&#32;&#32;&#32;
+    grep -oP &#x27;ERROR: \K.*&#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{count=$1; $1=&quot;&quot;; sub(/^ /, &quot;&quot;); print count &quot; &quot; $0}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL top1 got:</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+&#32;&#32;&#32;&#32;
+    grep -oP &#x27;ERROR: \K.*&#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{count=$1; $1=&quot;&quot;; sub(/^ /, &quot;&quot;); print count &quot; &quot; $0}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL top1 got:</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+&#32;&#32;&#32;&#32;
+    grep -oP &#x27;ERROR: \K.*&#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{count=$1; $1=&quot;&quot;; sub(/^ /, &quot;&quot;); print count &quot; &quot; $0}&#x27;
+}</code></pre></div></details><h2 id='qwen35-122b'>qwen3.5-122b-a10b <small>71% overall</small><a class='top' href='#top'>↑ top</a></h2><p class='recap'>Served via <b>llama.cpp</b> · <b>78.5</b> tok/s · <b>81.1</b> GB RAM · coding total <b>90/126</b></p><h3>Bash — 12/24 <small>(0.4 min / 1.8k tok)</small></h3><details><summary>count_matches — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `count_matches &lt;pattern&gt; &lt;file&gt;`. Prints the number of lines in &lt;file&gt; matching &lt;pattern&gt; (fixed string). Prints 0 when nothing matches.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL count zzz</code></div><pre><code class='language-bash'>count_matches() {
+    local pattern=&quot;$1&quot;
+    local file=&quot;$2&quot;
+    grep -F -c &quot;$pattern&quot; &quot;$file&quot; 2&gt;/dev/null || echo 0
+}</code></pre></div></details><details><summary>largest_file — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `largest_file &lt;dir&gt;`. Prints the path of the largest regular file under &lt;dir&gt; (recursive). Exactly one line, the path.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &#x27;%s %p\n&#x27; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &#x27;%s %p\n&#x27; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>find: -printf: unknown primary or operator</code></div><pre><code class='language-bash'>largest_file() {
+    find &quot;$1&quot; -type f -printf &#x27;%s %p\n&#x27; | sort -rn | head -n 1 | cut -d&#x27; &#x27; -f2-
+}</code></pre></div></details><details><summary>retry3 — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `retry3 &lt;cmd...&gt;`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt&#x27;s exit code.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>FAIL false succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local cmd=(&quot;$@&quot;)
+    local max_attempts=3
+    local attempt=1
+
+    while [ $attempt -le $max_attempts ]; do
+        if &quot;${cmd[@]}&quot;; then
+            return 0
+        fi
+        ((attempt++))
+    done
+
+    return $?
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL false succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local cmd=(&quot;$@&quot;)
+    local max_attempts=3
+    local attempt=1
+
+    while [ $attempt -le $max_attempts ]; do
+        if &quot;${cmd[@]}&quot;; then
+            return 0
+        fi
+        ((attempt++))
+    done
+
+    return $?
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>FAIL false succeeded</code></div><pre><code class='language-bash'>retry3() {
+    local cmd=(&quot;$@&quot;)
+    local max_attempts=3
+    local attempt=1
+
+    while [ $attempt -le $max_attempts ]; do
+        if &quot;${cmd[@]}&quot;; then
+            return 0
+        fi
+        ((attempt++))
+    done
+
+    return $?
+}</code></pre></div></details><details><summary>extract_urls — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;&#x27;\&#x27;&#x27;]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;&#x27;\&#x27;&#x27;]+&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>https://c.net</code></div><pre><code class='language-bash'>extract_urls() {
+    grep -oE &#x27;https?://[^[:space:]&lt;&gt;&quot;&#x27;\&#x27;&#x27;]+&#x27;
+}</code></pre></div></details><h3>Bash (hard) — 6/9 <small>(0.5 min / 2.3k tok)</small></h3><details><summary>top_errors — 0/3 passed</summary><details class='prompt'><summary>prompt sent to the model</summary><pre class='prompt-text'>Implement in bash: `top_errors &lt;logfile&gt; &lt;n&gt;`. Prints the n most frequent ERROR signatures in &lt;logfile&gt;. A signature is the text after &#x27;ERROR: &#x27; with every run of digits replaced by &#x27;#&#x27;. Output one per line as &#x27;&lt;count&gt; &lt;signature&gt;&#x27;, sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.
+Reply with only a bash code block defining the function. No tests, no explanation.</pre></details><div class='sample'><div class='meta'>trial 0 (temp 0) — <span class='status'>fail</span> — <code>1 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    if [[ ! -f &quot;$logfile&quot; ]]; then
+        return
+    fi
+
+    grep &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/.*ERROR: //&#x27; | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{print $1, $2}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 1 (temp 0.7) — <span class='status'>fail</span> — <code>1 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    if [[ ! -f &quot;$logfile&quot; ]]; then
+        return
+    fi
+
+    grep &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/.*ERROR: //&#x27; | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{print $1, $2}&#x27;
+}</code></pre></div><div class='sample'><div class='meta'>trial 2 (temp 0.7) — <span class='status'>fail</span> — <code>1 disk</code></div><pre><code class='language-bash'>top_errors() {
+    local logfile=&quot;$1&quot;
+    local n=&quot;$2&quot;
+
+    if [[ ! -f &quot;$logfile&quot; ]]; then
+        return
+    fi
+
+    grep &#x27;ERROR: &#x27; &quot;$logfile&quot; 2&gt;/dev/null | \
+    sed &#x27;s/.*ERROR: //&#x27; | \
+    sed &#x27;s/[0-9]\+/#/g&#x27; | \
+    sort | \
+    uniq -c | \
+    sort -k1,1nr -k2,2 | \
+    head -n &quot;$n&quot; | \
+    awk &#x27;{print $1, $2}&#x27;
+}</code></pre></div></details>
+<script>
+if (typeof hljs !== 'undefined') hljs.highlightAll();
+
+// Parse a cell into a sortable number: "43/48" -> .896, "12.2k" -> 12200,
+// "1.9 min" -> 1.9, "83.3" -> 83.3, "—" -> -Infinity (always sorts last).
+function cellVal(td) {
+  const raw = (td.getAttribute('data-v') ?? td.textContent).trim();
+  if (!raw || raw === '\u2014') return -Infinity;
+  const frac = raw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  const k = raw.match(/^(\d+(?:\.\d+)?)k/);
+  if (k) return parseFloat(k[1]) * 1000;
+  const num = raw.match(/-?\d+(?:\.\d+)?/);
+  if (num) return parseFloat(num[0]);
+  return raw.toLowerCase();
+}
+
+document.querySelectorAll('table').forEach(table => {
+  const heads = table.tHead ? table.tHead.rows[0] : table.rows[0];
+  if (!heads) return;
+  Array.from(heads.cells).forEach((th, i) => {
+    th.addEventListener('click', () => {
+      const body = table.tBodies[0] || table;
+      const rows = Array.from(body.rows).filter(r => r !== heads);
+      // First click: descending (matches the default ranking). Click again to reverse.
+      const asc = th.classList.contains('sorted') && !th.classList.contains('asc');
+      rows.sort((a, b) => {
+        const x = cellVal(a.cells[i]), y = cellVal(b.cells[i]);
+        if (typeof x === 'string' || typeof y === 'string')
+          return asc ? String(x).localeCompare(String(y)) : String(y).localeCompare(String(x));
+        return asc ? x - y : y - x;
+      });
+      rows.forEach(r => body.appendChild(r));
+      Array.from(heads.cells).forEach(h => h.classList.remove('sorted', 'asc'));
+      th.classList.add('sorted');
+      if (asc) th.classList.add('asc');
+    });
+  });
+});
+
+// Jump-to-model dropdown
+const jump = document.getElementById('jump');
+if (jump) jump.addEventListener('change', e => {
+  if (e.target.value) location.hash = e.target.value;
+});
+
+// Expand/collapse every <details> in one click
+const toggle = document.getElementById('toggle-all');
+if (toggle) toggle.addEventListener('click', e => {
+  e.preventDefault();
+  const items = document.querySelectorAll('details');
+  const anyClosed = Array.from(items).some(d => !d.open);
+  items.forEach(d => d.open = anyClosed);
+  toggle.textContent = anyClosed ? 'collapse all' : 'expand all';
+});
+</script>
+</body></html>
