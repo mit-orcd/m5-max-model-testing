@@ -1,0 +1,320 @@
+gemma count_matches: pass r1 rounds=1 tok=26
+gemma largest_file: pass r2 rounds=2 tok=106
+gemma retry3: pass r1 rounds=1 tok=68
+gemma extract_urls: pass r3 rounds=3 tok=96
+gemma find_dupes: pass r3 rounds=3 tok=863
+gemma top_errors: pass r2 rounds=2 tok=490
+gemma backup_rotate: pass r1 rounds=1 tok=285
+gemma rotate: pass r1 rounds=1 tok=58
+gemma csv_col: pass r1 rounds=1 tok=125
+gemma sum_stdin: pass r1 rounds=1 tok=57
+gemma json_get: pass r1 rounds=1 tok=49
+[
+  {
+    "target": "gemma",
+    "model": "mlx-community/gemma-4-26b-a4b-it-4bit",
+    "lang": "bash",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": false,
+      "seed": null,
+      "os": "Darwin 27.0.0 arm64",
+      "python": "3.14.7",
+      "cc": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+      "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+      "c_std": "c11",
+      "server": null
+    },
+    "tasks": 11,
+    "one_shot": 7,
+    "repaired": 4,
+    "never": 0,
+    "repair_rate": 1.0,
+    "median_rounds_repaired": 2.5,
+    "total_tokens": 2223,
+    "waste_tokens": 1555,
+    "total_time_s": 17.6,
+    "per_task": {
+      "count_matches": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `count_matches <pattern> <file>`. Prints the number of lines in <file> matching <pattern> (fixed string). Prints 0 when nothing matches.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncount_matches() {\n    grep -F -c \"$1\" \"$2\"\n}\n```",
+            "code": "count_matches() {\n    grep -F -c \"$1\" \"$2\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 26,
+            "time_s": 0.25947949988767505
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 26,
+        "time_s": 0.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "largest_file": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `largest_file <dir>`. Prints the path of the largest regular file under <dir> (recursive). Exactly one line, the path.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nlargest_file() {\n    find \"$1\" -type f -printf '%s %p\\n' | sort -rn | head -n 1 | sed 's/^[0-9]* //'\n}\n```",
+            "code": "largest_file() {\n    find \"$1\" -type f -printf '%s %p\\n' | sort -rn | head -n 1 | sed 's/^[0-9]* //'\n}",
+            "status": "fail",
+            "note": "FAIL got \nfind: -printf: unknown primary or operator",
+            "tokens": 52,
+            "time_s": 0.43729254184290767
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `largest_file <dir>` failed its tests.\n\nTask: Prints the path of the largest regular file under <dir> (recursive). Exactly one line, the path.\n\nYour code:\n```bash\nlargest_file() {\n    find \"$1\" -type f -printf '%s %p\\n' | sort -rn | head -n 1 | sed 's/^[0-9]* //'\n}\n```\n\nTest output:\n```\nFAIL got \nfind: -printf: unknown primary or operator\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nlargest_file() {\n    find \"$1\" -type f -exec ls -l {} + | sort -rn -k5 | head -n 1 | sed 's/.* \\(.*\\)$/\\1/'\n}\n```",
+            "code": "largest_file() {\n    find \"$1\" -type f -exec ls -l {} + | sort -rn -k5 | head -n 1 | sed 's/.* \\(.*\\)$/\\1/'\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 54,
+            "time_s": 0.4564367081038654
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 106,
+        "time_s": 0.9,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "retry3": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `retry3 <cmd...>`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt's exit code.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nretry3() {\n    local exit_code\n    for i in {1..3}; do\n        \"$@\" && return 0\n        exit_code=$?\n        [ $i -lt 3 ] && sleep 1\n    done\n    return $exit_code\n}\n```",
+            "code": "retry3() {\n    local exit_code\n    for i in {1..3}; do\n        \"$@\" && return 0\n        exit_code=$?\n        [ $i -lt 3 ] && sleep 1\n    done\n    return $exit_code\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 68,
+            "time_s": 0.5447377078235149
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 68,
+        "time_s": 0.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "extract_urls": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n  grep -oP 'https?://\\S+'\n}\n```",
+            "code": "extract_urls() {\n  grep -oP 'https?://\\S+'\n}",
+            "status": "fail",
+            "note": "FAIL got:\n\ngrep: invalid option -- P\nusage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]\n\t[-e pattern] [-f file] [--binary-files=value] [--color=when]\n\t[--context[=num]] [--directories=action] [--label] [--line-buffered]\n\t[--null] [pattern] [file ...]",
+            "tokens": 26,
+            "time_s": 0.4045320828445256
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `extract_urls` failed its tests.\n\nTask: Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\n\nYour code:\n```bash\nextract_urls() {\n  grep -oP 'https?://\\S+'\n}\n```\n\nTest output:\n```\nFAIL got:\n\ngrep: invalid option -- P\nusage: grep [-abcdDEFGHhIiJLlMmnOopqRSsUVvwXxZz] [-A num] [-B num] [-C[num]]\n\t[-e pattern] [-f file] [--binary-files=value] [--color=when]\n\t[--context[=num]] [--directories=action] [--label] [--line-buffered]\n\t[--null] [pattern] [file ...]\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}\n```",
+            "code": "extract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}",
+            "status": "fail",
+            "note": "FAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net",
+            "tokens": 29,
+            "time_s": 0.280392250046134
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous bash solution to `extract_urls` failed its tests.\n\nTask: Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\n\nYour code:\n```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}\n```\n\nTest output:\n```\nFAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+' | sed 's/[.,!?;:]*$//'\n}\n```",
+            "code": "extract_urls() {\n  grep -oE 'https?://[^[:space:]]+' | sed 's/[.,!?;:]*$//'\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 41,
+            "time_s": 0.3603815829847008
+          }
+        ],
+        "passed_round": 3,
+        "rounds_used": 3,
+        "tokens": 96,
+        "time_s": 1.0,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "find_dupes": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `find_dupes <dir>`. Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        paths[hash] = paths[hash] ? paths[hash] \" \" $0 : $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n            split(paths[h], arr, \" \")\n            asort(arr)\n            for (i=1; i<=length(arr); i++) {\n                printf \"%s%s\", arr[i], (i == length(arr) ? \"\" : \" \")\n            }\n            print \"\"\n            }\n        }\n    }' | sort -k1,1\n}\n```",
+            "code": "find_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        paths[hash] = paths[hash] ? paths[hash] \" \" $0 : $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n            split(paths[h], arr, \" \")\n            asort(arr)\n            for (i=1; i<=length(arr); i++) {\n                printf \"%s%s\", arr[i], (i == length(arr) ? \"\" : \" \")\n            }\n            print \"\"\n            }\n        }\n    }' | sort -k1,1\n}",
+            "status": "fail",
+            "note": "FAIL got:\n\nawk: calling undefined function asort\n input record number 6, file \n source line number 9",
+            "tokens": 213,
+            "time_s": 1.6058934580069035
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        paths[hash] = paths[hash] ? paths[hash] \" \" $0 : $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n            split(paths[h], arr, \" \")\n            asort(arr)\n            for (i=1; i<=length(arr); i++) {\n                printf \"%s%s\", arr[i], (i == length(arr) ? \"\" : \" \")\n            }\n            print \"\"\n            }\n        }\n    }' | sort -k1,1\n}\n```\n\nTest output:\n```\nFAIL got:\n\nawk: calling undefined function asort\n input record number 6, file \n source line number 9\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        # Use a delimiter that won't appear in filenames to store paths\n        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\t\") $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n                # Split by tab to handle paths containing spaces\n                n = split(paths[h], arr, \"\\t\")\n                # Sort the array manually (Bubble Sort) since asort is GNU-only\n                for (i = 1; i <= n; i++) {\n                    for (j = i + 1; j <= n; j++) {\n                        if (arr[i] > arr[j]) {\n                            tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp\n                        }\n                    }\n                }\n                # Print the sorted group\n                for (i = 1; i <= n; i++) {\n                    printf \"%s%s\", arr[i], (i == n ? \"\" : \" \")\n                }\n                print \"\"\n            }\n        }\n    }' | sort\n}\n```",
+            "code": "find_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        # Use a delimiter that won't appear in filenames to store paths\n        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\t\") $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n                # Split by tab to handle paths containing spaces\n                n = split(paths[h], arr, \"\\t\")\n                # Sort the array manually (Bubble Sort) since asort is GNU-only\n                for (i = 1; i <= n; i++) {\n                    for (j = i + 1; j <= n; j++) {\n                        if (arr[i] > arr[j]) {\n                            tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp\n                        }\n                    }\n                }\n                # Print the sorted group\n                for (i = 1; i <= n; i++) {\n                    printf \"%s%s\", arr[i], (i == n ? \"\" : \" \")\n                }\n                print \"\"\n            }\n        }\n    }' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n\nsolution.sh: line 9: syntax error near unexpected token `('\nsolution.sh: line 9: `        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\t\") $0'\ntest.sh: line 10: find_dupes: command not found",
+            "tokens": 335,
+            "time_s": 2.6027148328721523
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        # Use a delimiter that won't appear in filenames to store paths\n        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\t\") $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n                # Split by tab to handle paths containing spaces\n                n = split(paths[h], arr, \"\\t\")\n                # Sort the array manually (Bubble Sort) since asort is GNU-only\n                for (i = 1; i <= n; i++) {\n                    for (j = i + 1; j <= n; j++) {\n                        if (arr[i] > arr[j]) {\n                            tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp\n                        }\n                    }\n                }\n                # Print the sorted group\n                for (i = 1; i <= n; i++) {\n                    printf \"%s%s\", arr[i], (i == n ? \"\" : \" \")\n                }\n                print \"\"\n            }\n        }\n    }' | sort\n}\n```\n\nTest output:\n```\nFAIL got:\n\nsolution.sh: line 9: syntax error near unexpected token `('\nsolution.sh: line 9: `        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\t\") $0'\ntest.sh: line 10: find_dupes: command not found\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        # Use a non-printable delimiter to separate paths\n        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\027\") $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n                n = split(paths[h], arr, \"\\027\")\n                # Sort the paths within the group\n                for (i = 1; i <= n; i++) {\n                    for (j = i + 1; j <= n; j++) {\n                        if (arr[i] > arr[j]) {\n                            tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp\n                        }\n                    }\n                }\n                # Print the sorted group\n                for (i = 1; i <= n; i++) {\n                    printf \"%s%s\", arr[i], (i == n ? \"\" : \" \")\n                }\n                print \"\"\n            }\n        }\n    }' | sort\n}\n```",
+            "code": "find_dupes() {\n    local search_dir=\"$1\"\n    find \"$search_dir\" -type f -exec md5 -r {} + | sort | awk '\n    {\n        hash = $1\n        $1 = \"\"\n        sub(/^ /, \"\", $0)\n        # Use a non-printable delimiter to separate paths\n        paths[hash] = (paths[hash] == \"\" ? \"\" : paths[hash] \"\\027\") $0\n        count[hash]++\n    }\n    END {\n        for (h in paths) {\n            if (count[h] > 1) {\n                n = split(paths[h], arr, \"\\027\")\n                # Sort the paths within the group\n                for (i = 1; i <= n; i++) {\n                    for (j = i + 1; j <= n; j++) {\n                        if (arr[i] > arr[j]) {\n                            tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp\n                        }\n                    }\n                }\n                # Print the sorted group\n                for (i = 1; i <= n; i++) {\n                    printf \"%s%s\", arr[i], (i == n ? \"\" : \" \")\n                }\n                print \"\"\n            }\n        }\n    }' | sort\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 315,
+            "time_s": 2.491578040877357
+          }
+        ],
+        "passed_round": 3,
+        "rounds_used": 3,
+        "tokens": 863,
+        "time_s": 6.7,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "top_errors": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `top_errors <logfile> <n>`. Prints the n most frequent ERROR signatures in <logfile>. A signature is the text after 'ERROR: ' with every run of digits replaced by '#'. Output one per line as '<count> <signature>', sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ntop_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2d | \\\n    head -n \"$n\" | \\\n    awk '{print $1, $2}' | \\\n    sed 's/ / /' | \\\n    while read -r count sig; do\n        echo \"$count $sig\"\n    done\n}\n```\n\nWait, the `awk` and `sed` logic above might mangle signatures with spaces. Let's provide a more robust version:\n\n```bash\ntop_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2d | \\\n    head -n \"$n\" | \\\n    sed -E 's/^[[:space:]]*([0-9]+)[[:space:]]+(.*)/\\1 \\2/'\n}\n```",
+            "code": "top_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2d | \\\n    head -n \"$n\" | \\\n    awk '{print $1, $2}' | \\\n    sed 's/ / /' | \\\n    while read -r count sig; do\n        echo \"$count $sig\"\n    done\n}",
+            "status": "fail",
+            "note": "FAIL top1 got:\n3 disk",
+            "tokens": 342,
+            "time_s": 2.5537874579895288
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `top_errors <logfile> <n>` failed its tests.\n\nTask: Prints the n most frequent ERROR signatures in <logfile>. A signature is the text after 'ERROR: ' with every run of digits replaced by '#'. Output one per line as '<count> <signature>', sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.\n\nYour code:\n```bash\ntop_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2d | \\\n    head -n \"$n\" | \\\n    awk '{print $1, $2}' | \\\n    sed 's/ / /' | \\\n    while read -r count sig; do\n        echo \"$count $sig\"\n    done\n}\n```\n\nTest output:\n```\nFAIL top1 got:\n3 disk\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ntop_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2 | \\\n    head -n \"$n\" | \\\n    sed -E 's/^[[:space:]]*([0-9]+)[[:space:]]+(.*)/\\1 \\2/'\n}\n```",
+            "code": "top_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n\n    [ ! -f \"$logfile\" ] && return\n\n    sed -n 's/.*ERROR: \\(.*\\)/\\1/p' \"$logfile\" | \\\n    sed -E 's/[0-9]+/#/g' | \\\n    sort | \\\n    uniq -c | \\\n    sort -k1,1nr -k2,2 | \\\n    head -n \"$n\" | \\\n    sed -E 's/^[[:space:]]*([0-9]+)[[:space:]]+(.*)/\\1 \\2/'\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 148,
+            "time_s": 1.1729017500765622
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 490,
+        "time_s": 3.7,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "backup_rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `backup_rotate <dir> <keep>`. In <dir>, deletes all but the <keep> newest files matching backup-*.tar.gz (newest = lexicographically greatest names). Prints each deleted file's name (not path), one per line, oldest first. Deletes nothing if there are <= <keep> backups (prints nothing).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nbackup_rotate() {\n    local dir=\"$1\"\n    local keep=\"$2\"\n    local files=()\n\n    # Use nullglob to handle empty matches gracefully\n    shopt -s nullglob\n    # Use globstar if needed, but here we just need the dir\n    for f in \"$dir\"/backup-*.tar.gz; do\n        [[ -e \"$f\" ]] && files+=(\"$f\")\n    done\n    shopt -u nullglob\n\n    # If we have more than 'keep' files, we need to delete the oldest\n    if [ \"${#files[@]}\" -gt \"$keep\" ]; then\n        # Sort files lexicographically (ascending)\n        # The newest files are at the end of the array\n        IFS=$'\\n' sorted_files=($(sort <<<\"${files[*]}\"))\n        unset IFS\n\n        # Calculate how many to delete\n        local num_to_delete=$(( ${#sorted_files[@]} - keep ))\n\n        # Print names of files to be deleted (oldest first)\n        for (( i=0; i<num_to_delete; i++ )); do\n            echo \"${sorted_files[i]##*/}\"\n            rm -f \"${sorted_files[i]}\"\n        done\n    fi\n}\n```",
+            "code": "backup_rotate() {\n    local dir=\"$1\"\n    local keep=\"$2\"\n    local files=()\n\n    # Use nullglob to handle empty matches gracefully\n    shopt -s nullglob\n    # Use globstar if needed, but here we just need the dir\n    for f in \"$dir\"/backup-*.tar.gz; do\n        [[ -e \"$f\" ]] && files+=(\"$f\")\n    done\n    shopt -u nullglob\n\n    # If we have more than 'keep' files, we need to delete the oldest\n    if [ \"${#files[@]}\" -gt \"$keep\" ]; then\n        # Sort files lexicographically (ascending)\n        # The newest files are at the end of the array\n        IFS=$'\\n' sorted_files=($(sort <<<\"${files[*]}\"))\n        unset IFS\n\n        # Calculate how many to delete\n        local num_to_delete=$(( ${#sorted_files[@]} - keep ))\n\n        # Print names of files to be deleted (oldest first)\n        for (( i=0; i<num_to_delete; i++ )); do\n            echo \"${sorted_files[i]##*/}\"\n            rm -f \"${sorted_files[i]}\"\n        done\n    fi\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 285,
+            "time_s": 2.1332320000510663
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 285,
+        "time_s": 2.1,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `rotate <file>`. Rotates logs one level: <file>.1 becomes <file>.2, then <file> becomes <file>.1. If <file>.1 does not exist, just rename <file> to <file>.1.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nrotate() {\n    local file=\"$1\"\n    if [[ -f \"$file.1\" ]]; then\n        mv \"$file.1\" \"$file.2\"\n    fi\n    mv \"$file\" \"$file.1\"\n}\n```",
+            "code": "rotate() {\n    local file=\"$1\"\n    if [[ -f \"$file.1\" ]]; then\n        mv \"$file.1\" \"$file.2\"\n    fi\n    mv \"$file\" \"$file.1\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 58,
+            "time_s": 0.47351391706615686
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 58,
+        "time_s": 0.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_col": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `csv_col <name>`. Reads a CSV from stdin (first line is a header). Prints the values of the column named <name>, one per line, in order.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncsv_col() {\n    local target_name=\"$1\"\n    awk -F, -v target=\"$target_name\" '\n        NR == 1 {\n            for (i = 1; i <= NF; i++) {\n                if ($i == target) {\n                    col_idx = i\n                    break\n                }\n            }\n            if (!col_idx) exit 1\n        }\n        NR > 1 {\n            if (col_idx) print $col_idx\n        }\n    '\n}\n```",
+            "code": "csv_col() {\n    local target_name=\"$1\"\n    awk -F, -v target=\"$target_name\" '\n        NR == 1 {\n            for (i = 1; i <= NF; i++) {\n                if ($i == target) {\n                    col_idx = i\n                    break\n                }\n            }\n            if (!col_idx) exit 1\n        }\n        NR > 1 {\n            if (col_idx) print $col_idx\n        }\n    '\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 125,
+            "time_s": 0.9555871249176562
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 125,
+        "time_s": 1.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "sum_stdin": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `sum_stdin`. Reads integers from stdin, one per line, ignoring blank lines. Prints their sum.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nsum_stdin() {\n    local sum=0\n    while read -r line; do\n        [[ -z \"$line\" ]] && continue\n        sum=$((sum + line))\n    done\n    echo \"$sum\"\n}\n```",
+            "code": "sum_stdin() {\n    local sum=0\n    while read -r line; do\n        [[ -z \"$line\" ]] && continue\n        sum=$((sum + line))\n    done\n    echo \"$sum\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 57,
+            "time_s": 0.4699878329411149
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 57,
+        "time_s": 0.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `json_get <key>`. Reads a flat JSON object on stdin and prints the string value of top-level <key>. python3 is available; jq is not.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\njson_get() {\n    python3 -c \"import sys, json; print(json.load(sys.stdin).get(sys.argv[1], ''))\" \"$1\"\n}\n```",
+            "code": "json_get() {\n    python3 -c \"import sys, json; print(json.load(sys.stdin).get(sys.argv[1], ''))\" \"$1\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 49,
+            "time_s": 0.40575191704556346
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 49,
+        "time_s": 0.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    }
+  }
+]

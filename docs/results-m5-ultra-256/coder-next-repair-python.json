@@ -1,0 +1,270 @@
+coder-next flatten: pass r1 rounds=1 tok=22
+coder-next parse_json_safely: pass r1 rounds=1 tok=39
+coder-next top_k_words: pass r1 rounds=1 tok=81
+coder-next is_valid_ipv4: pass r1 rounds=1 tok=96
+coder-next merge_intervals: pass r1 rounds=1 tok=140
+coder-next run_length_encode: pass r1 rounds=1 tok=95
+coder-next deep_get: pass r1 rounds=1 tok=60
+coder-next csv_column_sum: pass r2 rounds=2 tok=218
+coder-next topological_sort: pass r1 rounds=1 tok=254
+coder-next lru_cache: pass r1 rounds=1 tok=139
+coder-next json_diff: pass r1 rounds=1 tok=173
+[
+  {
+    "target": "coder-next",
+    "model": "mlx-community/Qwen3-Coder-Next-4bit",
+    "lang": "python",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": false,
+      "seed": null,
+      "os": "Darwin 27.0.0 arm64",
+      "python": "3.14.7",
+      "cc": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+      "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)",
+      "c_std": "c11",
+      "server": null
+    },
+    "tasks": 11,
+    "one_shot": 10,
+    "repaired": 1,
+    "never": 0,
+    "repair_rate": 1.0,
+    "median_rounds_repaired": 2,
+    "total_tokens": 1317,
+    "waste_tokens": 218,
+    "total_time_s": 14.4,
+    "per_task": {
+      "flatten": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```",
+            "code": "def flatten(lst):\n    return [item for sublist in lst for item in sublist]",
+            "status": "pass",
+            "note": "",
+            "tokens": 22,
+            "time_s": 0.3229867920745164
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 22,
+        "time_s": 0.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "parse_json_safely": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```",
+            "code": "import json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None",
+            "status": "pass",
+            "note": "",
+            "tokens": 39,
+            "time_s": 0.4455100828781724
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 39,
+        "time_s": 0.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "top_k_words": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text)\n    words = [word.lower() for word in words]\n    counter = Counter(words)\n    sorted_words = sorted(counter.items(), key=lambda x: (-x[1], x[0]))\n    return sorted_words[:k]\n```",
+            "code": "import re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text)\n    words = [word.lower() for word in words]\n    counter = Counter(words)\n    sorted_words = sorted(counter.items(), key=lambda x: (-x[1], x[0]))\n    return sorted_words[:k]",
+            "status": "pass",
+            "note": "",
+            "tokens": 81,
+            "time_s": 0.8759615840390325
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 81,
+        "time_s": 0.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "is_valid_ipv4": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        num = int(part)\n        if num < 0 or num > 255:\n            return False\n    return True\n```",
+            "code": "def is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        num = int(part)\n        if num < 0 or num > 255:\n            return False\n    return True",
+            "status": "pass",
+            "note": "",
+            "tokens": 96,
+            "time_s": 1.027448250213638
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 96,
+        "time_s": 1.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "merge_intervals": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def merge_intervals(intervals):` intervals is a list of [start, end] pairs (start <= end, any order). Returns the merged list of non-overlapping intervals sorted by start. Touching intervals merge ([1,4] and [4,5] -> [1,5]).\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    \n    # Sort intervals by start time\n    intervals.sort(key=lambda x: x[0])\n    \n    merged = [intervals[0]]\n    \n    for current in intervals[1:]:\n        last = merged[-1]\n        # If current interval overlaps or touches the last merged interval\n        if current[0] <= last[1]:\n            # Merge by updating the end time\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            # No overlap, add current interval\n            merged.append(current)\n    \n    return merged\n```",
+            "code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    \n    # Sort intervals by start time\n    intervals.sort(key=lambda x: x[0])\n    \n    merged = [intervals[0]]\n    \n    for current in intervals[1:]:\n        last = merged[-1]\n        # If current interval overlaps or touches the last merged interval\n        if current[0] <= last[1]:\n            # Merge by updating the end time\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            # No overlap, add current interval\n            merged.append(current)\n    \n    return merged",
+            "status": "pass",
+            "note": "",
+            "tokens": 140,
+            "time_s": 1.478725624969229
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 140,
+        "time_s": 1.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "run_length_encode": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def run_length_encode(s):` Returns run-length encoding of s as a list of (char, count) tuples.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    result.append((current_char, count))\n    return result\n```",
+            "code": "def run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    result.append((current_char, count))\n    return result",
+            "status": "pass",
+            "note": "",
+            "tokens": 95,
+            "time_s": 1.0206835828721523
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 95,
+        "time_s": 1.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "deep_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def deep_get(d, path, default=None):` Follows a dotted path through nested dicts (deep_get({'a': {'b': 1}}, 'a.b') == 1). Returns default if any key is missing or a non-dict is encountered mid-path.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef deep_get(d, path, default=None):\n    keys = path.split('.')\n    current = d\n    for key in keys:\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current\n```",
+            "code": "def deep_get(d, path, default=None):\n    keys = path.split('.')\n    current = d\n    for key in keys:\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current",
+            "status": "pass",
+            "note": "",
+            "tokens": 60,
+            "time_s": 0.67338129109703
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 60,
+        "time_s": 0.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_column_sum": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, 'r', newline='') as f:\n        reader = csv.reader(f)\n        next(reader)  # Skip header row\n        for row in reader:\n            if col < len(row):\n                try:\n                    total += float(row[col])\n                except (ValueError, TypeError):\n                    pass  # Skip non-numeric values\n    return total\n```",
+            "code": "import csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, 'r', newline='') as f:\n        reader = csv.reader(f)\n        next(reader)  # Skip header row\n        for row in reader:\n            if col < len(row):\n                try:\n                    total += float(row[col])\n                except (ValueError, TypeError):\n                    pass  # Skip non-numeric values\n    return total",
+            "status": "fail",
+            "note": "Traceback (most recent call last):\n  File \"/private/var/folders/0b/kpvcyy054kscb4tq08n80_q40000gn/T/tmp235nkvzj/test.py\", line 6, in <module>\n    assert csv_column_sum(\"t.csv\", \"a\") == 2.5\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/0b/kpvcyy054kscb4tq08n80_q40000gn/T/tmp235nkvzj/solution.py\", line 9, in csv_column_sum\n    if col < len(row):\n       ^^^^^^^^^^^^^^\nTypeError: '<' not supported between instances of 'str' and 'int'",
+            "tokens": 99,
+            "time_s": 1.0487807081080973
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous Python solution to `def csv_column_sum(path, col):` failed its tests.\n\nTask: Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\n\nYour code:\n```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, 'r', newline='') as f:\n        reader = csv.reader(f)\n        next(reader)  # Skip header row\n        for row in reader:\n            if col < len(row):\n                try:\n                    total += float(row[col])\n                except (ValueError, TypeError):\n                    pass  # Skip non-numeric values\n    return total\n```\n\nTest output:\n```\nTraceback (most recent call last):\n  File \"/private/var/folders/0b/kpvcyy054kscb4tq08n80_q40000gn/T/tmp235nkvzj/test.py\", line 6, in <module>\n    assert csv_column_sum(\"t.csv\", \"a\") == 2.5\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/private/var/folders/0b/kpvcyy054kscb4tq08n80_q40000gn/T/tmp235nkvzj/solution.py\", line 9, in csv_column_sum\n    if col < len(row):\n       ^^^^^^^^^^^^^^\nTypeError: '<' not supported between instances of 'str' and 'int'\n```\n\nReturn only the corrected complete Python code block. No tests, no explanation.",
+            "response": "```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, 'r', newline='') as f:\n        reader = csv.reader(f)\n        header = next(reader)\n        try:\n            col_index = header.index(col)\n        except ValueError:\n            return 0.0\n        for row in reader:\n            if col_index < len(row):\n                try:\n                    total += float(row[col_index])\n                except (ValueError, TypeError):\n                    pass  # Skip non-numeric values\n    return total\n```",
+            "code": "import csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, 'r', newline='') as f:\n        reader = csv.reader(f)\n        header = next(reader)\n        try:\n            col_index = header.index(col)\n        except ValueError:\n            return 0.0\n        for row in reader:\n            if col_index < len(row):\n                try:\n                    total += float(row[col_index])\n                except (ValueError, TypeError):\n                    pass  # Skip non-numeric values\n    return total",
+            "status": "pass",
+            "note": "",
+            "tokens": 119,
+            "time_s": 1.326880207983777
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 218,
+        "time_s": 2.4,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "topological_sort": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def topological_sort(deps):` deps maps each node (str) to a list of nodes it depends on. Returns a list of all nodes in an order where every node comes after its dependencies. Returns None if the graph has a cycle (including self-dependencies). Nodes mentioned only as dependencies are included.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef topological_sort(deps):\n    # Build the graph and collect all nodes\n    all_nodes = set(deps.keys())\n    for node in deps:\n        all_nodes.update(deps[node])\n    \n    # Calculate in-degrees for all nodes\n    in_degree = {node: 0 for node in all_nodes}\n    for node in all_nodes:\n        if node in deps:\n            for dep in deps[node]:\n                in_degree[node] += 1\n    \n    # Find all nodes with no dependencies (in-degree 0)\n    queue = [node for node in all_nodes if in_degree[node] == 0]\n    result = []\n    \n    while queue:\n        node = queue.pop(0)\n        result.append(node)\n        \n        # For each node that depends on the current node\n        for other_node in all_nodes:\n            if other_node in deps and node in deps[other_node]:\n                in_degree[other_node] -= 1\n                if in_degree[other_node] == 0:\n                    queue.append(other_node)\n    \n    # If we didn't process all nodes, there's a cycle\n    if len(result) != len(all_nodes):\n        return None\n    \n    return result\n```",
+            "code": "def topological_sort(deps):\n    # Build the graph and collect all nodes\n    all_nodes = set(deps.keys())\n    for node in deps:\n        all_nodes.update(deps[node])\n    \n    # Calculate in-degrees for all nodes\n    in_degree = {node: 0 for node in all_nodes}\n    for node in all_nodes:\n        if node in deps:\n            for dep in deps[node]:\n                in_degree[node] += 1\n    \n    # Find all nodes with no dependencies (in-degree 0)\n    queue = [node for node in all_nodes if in_degree[node] == 0]\n    result = []\n    \n    while queue:\n        node = queue.pop(0)\n        result.append(node)\n        \n        # For each node that depends on the current node\n        for other_node in all_nodes:\n            if other_node in deps and node in deps[other_node]:\n                in_degree[other_node] -= 1\n                if in_degree[other_node] == 0:\n                    queue.append(other_node)\n    \n    # If we didn't process all nodes, there's a cycle\n    if len(result) != len(all_nodes):\n        return None\n    \n    return result",
+            "status": "pass",
+            "note": "",
+            "tokens": 254,
+            "time_s": 2.7818026249296963
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 254,
+        "time_s": 2.8,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "lru_cache": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `class LRUCache:` A fixed-capacity LRU cache. __init__(self, capacity) with capacity >= 1; get(self, key, default=None) returns the value (marking it most-recently-used) or default; put(self, key, value) inserts/updates (marking most-recently-used) and evicts the least-recently-used item when over capacity.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def get(self, key, default=None):\n        if key in self.cache:\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return default\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.order.remove(key)\n        elif len(self.cache) >= self.capacity:\n            lru_key = self.order.pop(0)\n            del self.cache[lru_key]\n        self.cache[key] = value\n        self.order.append(key)\n```",
+            "code": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def get(self, key, default=None):\n        if key in self.cache:\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return default\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.order.remove(key)\n        elif len(self.cache) >= self.capacity:\n            lru_key = self.order.pop(0)\n            del self.cache[lru_key]\n        self.cache[key] = value\n        self.order.append(key)",
+            "status": "pass",
+            "note": "",
+            "tokens": 139,
+            "time_s": 1.4976958751212806
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 139,
+        "time_s": 1.5,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_diff": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in Python 3: `def json_diff(a, b):` Compares two JSON-like structures (dicts, lists, scalars). Returns a sorted list of dotted key paths where they differ: changed scalar/list values, keys present in only one side. Dicts are recursed into; lists and scalars are compared as whole values. Empty list means identical.\nReply with only a Python code block. No tests, no explanation.",
+            "response": "```python\ndef json_diff(a, b):\n    def _diff(path, a, b):\n        diffs = []\n        \n        if type(a) != type(b):\n            diffs.append(path)\n        elif isinstance(a, dict):\n            all_keys = set(a.keys()) | set(b.keys())\n            for key in all_keys:\n                new_path = f\"{path}.{key}\" if path else key\n                if key not in a:\n                    diffs.append(new_path)\n                elif key not in b:\n                    diffs.append(new_path)\n                else:\n                    diffs.extend(_diff(new_path, a[key], b[key]))\n        elif isinstance(a, list):\n            if a != b:\n                diffs.append(path)\n        else:\n            if a != b:\n                diffs.append(path)\n        \n        return diffs\n    \n    return sorted(_diff(\"\", a, b))\n```",
+            "code": "def json_diff(a, b):\n    def _diff(path, a, b):\n        diffs = []\n        \n        if type(a) != type(b):\n            diffs.append(path)\n        elif isinstance(a, dict):\n            all_keys = set(a.keys()) | set(b.keys())\n            for key in all_keys:\n                new_path = f\"{path}.{key}\" if path else key\n                if key not in a:\n                    diffs.append(new_path)\n                elif key not in b:\n                    diffs.append(new_path)\n                else:\n                    diffs.extend(_diff(new_path, a[key], b[key]))\n        elif isinstance(a, list):\n            if a != b:\n                diffs.append(path)\n        else:\n            if a != b:\n                diffs.append(path)\n        \n        return diffs\n    \n    return sorted(_diff(\"\", a, b))",
+            "status": "pass",
+            "note": "",
+            "tokens": 173,
+            "time_s": 1.8895594589412212
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 173,
+        "time_s": 1.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    }
+  }
+]
