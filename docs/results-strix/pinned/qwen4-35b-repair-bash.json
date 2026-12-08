@@ -1,0 +1,361 @@
+[
+  {
+    "target": "qwen4-35b",
+    "model": "qwen4-35b",
+    "lang": "bash",
+    "max_rounds": 5,
+    "harness": {
+      "pinned": true,
+      "seed": 42,
+      "os": "Linux 7.0.0-44-generic x86_64",
+      "python": "3.11.15",
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+      "c_std": "gnu11",
+      "server": {
+        "build": "b1-309dc34",
+        "model_path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/qwen4-35b/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "n_ctx_per_slot": 16384,
+        "total_slots": 1,
+        "chat_template_sha": "47d1c0680ffa"
+      }
+    },
+    "tasks": 11,
+    "one_shot": 9,
+    "repaired": 1,
+    "never": 1,
+    "repair_rate": 0.5,
+    "median_rounds_repaired": 2,
+    "total_tokens": 2449,
+    "waste_tokens": 1631,
+    "total_time_s": 60.0,
+    "per_task": {
+      "count_matches": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `count_matches <pattern> <file>`. Prints the number of lines in <file> matching <pattern> (fixed string). Prints 0 when nothing matches.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncount_matches() {\n    local pattern=\"$1\"\n    local file=\"$2\"\n    local count=0\n    while IFS= read -r line || [[ -n \"$line\" ]]; do\n        if [[ \"$line\" == *\"$pattern\"* ]]; then\n            ((count++))\n        fi\n    done < \"$file\"\n    echo \"$count\"\n}\n```",
+            "code": "count_matches() {\n    local pattern=\"$1\"\n    local file=\"$2\"\n    local count=0\n    while IFS= read -r line || [[ -n \"$line\" ]]; do\n        if [[ \"$line\" == *\"$pattern\"* ]]; then\n            ((count++))\n        fi\n    done < \"$file\"\n    echo \"$count\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 87,
+            "time_s": 2.1566003460320644
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 87,
+        "time_s": 2.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "largest_file": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `largest_file <dir>`. Prints the path of the largest regular file under <dir> (recursive). Exactly one line, the path.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nlargest_file() {\n    find \"$1\" -type f -printf '%s %p\\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-\n}\n```",
+            "code": "largest_file() {\n    find \"$1\" -type f -printf '%s %p\\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 53,
+            "time_s": 1.4334035689826123
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 53,
+        "time_s": 1.4,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "retry3": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `retry3 <cmd...>`. Runs the command; if it fails, retries up to 3 total attempts. Exits 0 if any attempt succeeds, otherwise exits with the last attempt's exit code.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nretry3() {\n  local attempt\n  local exit_code\n  for attempt in 1 2 3; do\n    \"$@\"\n    exit_code=$?\n    if [ \"$exit_code\" -eq 0 ]; then\n      return 0\n    fi\n  done\n  return \"$exit_code\"\n}\n```",
+            "code": "retry3() {\n  local attempt\n  local exit_code\n  for attempt in 1 2 3; do\n    \"$@\"\n    exit_code=$?\n    if [ \"$exit_code\" -eq 0 ]; then\n      return 0\n    fi\n  done\n  return \"$exit_code\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 76,
+            "time_s": 2.0039031429914758
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 76,
+        "time_s": 2.0,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "extract_urls": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `extract_urls`. Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}\n```",
+            "code": "extract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}",
+            "status": "fail",
+            "note": "FAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net",
+            "tokens": 28,
+            "time_s": 0.8741643960238434
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `extract_urls` failed its tests.\n\nTask: Reads stdin, prints every http:// or https:// URL found, one per line, in order of appearance. Nothing else.\n\nYour code:\n```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+'\n}\n```\n\nTest output:\n```\nFAIL got:\nhttps://a.com/x\nhttp://b.org/y?z=1,\nhttps://c.net\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nextract_urls() {\n  grep -oE 'https?://[^[:space:]]+' | sed 's/[.,;:!?]*$//'\n}\n```",
+            "code": "extract_urls() {\n  grep -oE 'https?://[^[:space:]]+' | sed 's/[.,;:!?]*$//'\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 40,
+            "time_s": 1.2898000159766525
+          }
+        ],
+        "passed_round": 2,
+        "rounds_used": 2,
+        "tokens": 68,
+        "time_s": 2.2,
+        "first_status": "fail",
+        "last_status": "pass"
+      },
+      "find_dupes": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `find_dupes <dir>`. Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    md5 -r \"$f\"\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          # sort the paths\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```",
+            "code": "find_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    md5 -r \"$f\"\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          # sort the paths\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found",
+            "tokens": 295,
+            "time_s": 6.889955850027036
+          },
+          {
+            "round": 2,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    md5 -r \"$f\"\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          # sort the paths\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```\n\nTest output:\n```\nFAIL got:\n\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\nsolution.sh: line 4: md5: command not found\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```",
+            "code": "find_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin",
+            "tokens": 317,
+            "time_s": 7.884077007009182
+          },
+          {
+            "round": 3,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```\n\nTest output:\n```\nFAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```",
+            "code": "find_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin",
+            "tokens": 317,
+            "time_s": 7.835789709002711
+          },
+          {
+            "round": 4,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```\n\nTest output:\n```\nFAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```",
+            "code": "find_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin",
+            "tokens": 317,
+            "time_s": 7.121315705997404
+          },
+          {
+            "round": 5,
+            "prompt": "Your previous bash solution to `find_dupes <dir>` failed its tests.\n\nTask: Finds groups of regular files under <dir> (recursive) with identical content (compare by MD5). Prints one group per line: space-separated paths, sorted, only groups of 2+ files. Groups sorted by first path. Must work on macOS (BSD userland: no GNU find -printf, no md5sum \u2014 use md5 -r).\n\nYour code:\n```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```\n\nTest output:\n```\nFAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin\n```\n\nReturn only the corrected complete bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nfind_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}\n```",
+            "code": "find_dupes() {\n  local dir=\"$1\"\n  find \"$dir\" -type f -print0 | while IFS= read -r -d '' f; do\n    if command -v md5 &>/dev/null; then\n      md5 -r \"$f\"\n    else\n      md5sum \"$f\"\n    fi\n  done | sort | awk '\n    {\n      hash = $1\n      path = substr($0, length(hash) + 2)\n      if (hash in paths) {\n        paths[hash] = paths[hash] \"\\n\" path\n      } else {\n        paths[hash] = path\n      }\n    }\n    END {\n      for (h in paths) {\n        n = split(paths[h], arr, \"\\n\")\n        if (n >= 2) {\n          for (i = 2; i <= n; i++) {\n            key = arr[i]\n            j = i - 1\n            while (j >= 1 && arr[j] > key) {\n              arr[j+1] = arr[j]\n              j--\n            }\n            arr[j+1] = key\n          }\n          line = arr[1]\n          for (i = 2; i <= n; i++) line = line \" \" arr[i]\n          print line\n        }\n      }\n    }\n  ' | sort\n}",
+            "status": "fail",
+            "note": "FAIL got:\n d/a/one.txt  d/b/two.txt  d/c/three.txt\n d/x.bin  d/y.bin",
+            "tokens": 317,
+            "time_s": 7.1459992520394735
+          }
+        ],
+        "passed_round": 0,
+        "rounds_used": 5,
+        "tokens": 1563,
+        "time_s": 36.9,
+        "first_status": "fail",
+        "last_status": "fail"
+      },
+      "top_errors": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `top_errors <logfile> <n>`. Prints the n most frequent ERROR signatures in <logfile>. A signature is the text after 'ERROR: ' with every run of digits replaced by '#'. Output one per line as '<count> <signature>', sorted by count descending, then signature ascending. Print nothing if there are no ERROR lines.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ntop_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n    grep 'ERROR: ' \"$logfile\" \\\n        | sed 's/.*ERROR: //' \\\n        | sed 's/[0-9][0-9]*/#/g' \\\n        | sort \\\n        | uniq -c \\\n        | sort -rn -k1,1 -k2 \\\n        | head -n \"$n\" \\\n        | awk '{count=$1; $1=\"\"; sub(/^ /,\"\"); print count, $0}'\n}\n```",
+            "code": "top_errors() {\n    local logfile=\"$1\"\n    local n=\"$2\"\n    grep 'ERROR: ' \"$logfile\" \\\n        | sed 's/.*ERROR: //' \\\n        | sed 's/[0-9][0-9]*/#/g' \\\n        | sort \\\n        | uniq -c \\\n        | sort -rn -k1,1 -k2 \\\n        | head -n \"$n\" \\\n        | awk '{count=$1; $1=\"\"; sub(/^ /,\"\"); print count, $0}'\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 130,
+            "time_s": 3.2545819869847037
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 130,
+        "time_s": 3.3,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "backup_rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `backup_rotate <dir> <keep>`. In <dir>, deletes all but the <keep> newest files matching backup-*.tar.gz (newest = lexicographically greatest names). Prints each deleted file's name (not path), one per line, oldest first. Deletes nothing if there are <= <keep> backups (prints nothing).\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nbackup_rotate() {\n    local dir=\"$1\" keep=\"$2\"\n    local files=()\n    while IFS= read -r f; do\n        files+=(\"$f\")\n    done < <(find \"$dir\" -maxdepth 1 -name 'backup-*.tar.gz' -type f -printf '%f\\n' | sort)\n    local count=${#files[@]}\n    (( count <= keep )) && return\n    local i\n    for (( i = 0; i < count - keep; i++ )); do\n        echo \"${files[$i]}\"\n        rm \"$dir/${files[$i]}\"\n    done\n}\n```",
+            "code": "backup_rotate() {\n    local dir=\"$1\" keep=\"$2\"\n    local files=()\n    while IFS= read -r f; do\n        files+=(\"$f\")\n    done < <(find \"$dir\" -maxdepth 1 -name 'backup-*.tar.gz' -type f -printf '%f\\n' | sort)\n    local count=${#files[@]}\n    (( count <= keep )) && return\n    local i\n    for (( i = 0; i < count - keep; i++ )); do\n        echo \"${files[$i]}\"\n        rm \"$dir/${files[$i]}\"\n    done\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 146,
+            "time_s": 3.6150008480180986
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 146,
+        "time_s": 3.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "rotate": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `rotate <file>`. Rotates logs one level: <file>.1 becomes <file>.2, then <file> becomes <file>.1. If <file>.1 does not exist, just rename <file> to <file>.1.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nrotate() {\n    local file=\"$1\"\n    local i=9\n    while [ -e \"${file}.$((i))\" ]; do\n        mv \"${file}.$i\" \"${file}.$((i + 1))\"\n        i=$((i - 1))\n    done\n    [ -e \"${file}.1\" ] && mv \"${file}.1\" \"${file}.2\"\n    mv \"${file}\" \"${file}.1\"\n}\n```",
+            "code": "rotate() {\n    local file=\"$1\"\n    local i=9\n    while [ -e \"${file}.$((i))\" ]; do\n        mv \"${file}.$i\" \"${file}.$((i + 1))\"\n        i=$((i - 1))\n    done\n    [ -e \"${file}.1\" ] && mv \"${file}.1\" \"${file}.2\"\n    mv \"${file}\" \"${file}.1\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 106,
+            "time_s": 2.70188256300753
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 106,
+        "time_s": 2.7,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "csv_col": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `csv_col <name>`. Reads a CSV from stdin (first line is a header). Prints the values of the column named <name>, one per line, in order.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\ncsv_col() {\n    local name=\"$1\"\n    IFS=, read -ra header\n    local idx=-1\n    for i in \"${!header[@]}\"; do\n        if [[ \"${header[$i]}\" == \"$name\" ]]; then\n            idx=$i\n            break\n        fi\n    done\n    if [[ $idx -eq -1 ]]; then\n        return 1\n    fi\n    while IFS=, read -ra row; do\n        echo \"${row[$idx]}\"\n    done\n}\n```",
+            "code": "csv_col() {\n    local name=\"$1\"\n    IFS=, read -ra header\n    local idx=-1\n    for i in \"${!header[@]}\"; do\n        if [[ \"${header[$i]}\" == \"$name\" ]]; then\n            idx=$i\n            break\n        fi\n    done\n    if [[ $idx -eq -1 ]]; then\n        return 1\n    fi\n    while IFS=, read -ra row; do\n        echo \"${row[$idx]}\"\n    done\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 120,
+            "time_s": 2.9223018390475772
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 120,
+        "time_s": 2.9,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "sum_stdin": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `sum_stdin`. Reads integers from stdin, one per line, ignoring blank lines. Prints their sum.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\nsum_stdin() {\n    local sum=0\n    while IFS= read -r line; do\n        [[ -z \"$line\" ]] && continue\n        sum=$((sum + line))\n    done\n    echo \"$sum\"\n}\n```",
+            "code": "sum_stdin() {\n    local sum=0\n    while IFS= read -r line; do\n        [[ -z \"$line\" ]] && continue\n        sum=$((sum + line))\n    done\n    echo \"$sum\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 59,
+            "time_s": 1.5722221619798802
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 59,
+        "time_s": 1.6,
+        "first_status": "pass",
+        "last_status": "pass"
+      },
+      "json_get": {
+        "rounds": [
+          {
+            "round": 1,
+            "prompt": "Implement in bash: `json_get <key>`. Reads a flat JSON object on stdin and prints the string value of top-level <key>. python3 is available; jq is not.\nReply with only a bash code block defining the function. No tests, no explanation.",
+            "response": "```bash\njson_get() {\n  python3 -c \"\nimport sys, json\ndata = json.load(sys.stdin)\nprint(data['$1'])\n\"\n}\n```",
+            "code": "json_get() {\n  python3 -c \"\nimport sys, json\ndata = json.load(sys.stdin)\nprint(data['$1'])\n\"\n}",
+            "status": "pass",
+            "note": "",
+            "tokens": 41,
+            "time_s": 1.1948720479849726
+          }
+        ],
+        "passed_round": 1,
+        "rounds_used": 1,
+        "tokens": 41,
+        "time_s": 1.2,
+        "first_status": "pass",
+        "last_status": "pass"
+      }
+    },
+    "execution": {
+      "command": [
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+        "-m",
+        "/home/maik/tmp/m5-new-models.B4EYIkd4/models/qwen4-35b/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "--alias",
+        "qwen4-35b",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18086",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-np",
+        "1",
+        "--threads",
+        "16",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}",
+        "--fit",
+        "off",
+        "--no-host",
+        "--load-mode",
+        "none"
+      ],
+      "model_manifest": {
+        "target": "qwen4-35b",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "400b9113d44de8dfb8541a690aebbeaf8f597d3b",
+        "files": [
+          {
+            "name": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+            "size": 23664328800,
+            "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
+          },
+          {
+            "name": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "gpu_layers": 99,
+        "operations": true,
+        "path": "/home/maik/tmp/m5-new-models.B4EYIkd4/models/qwen4-35b/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
+      },
+      "source_revision": "232844dde384233eca9e0eba36db9107aaf3944a",
+      "runtime_revision": "309dc3403ad7ce504ef0dec3d3cae079d08e0616",
+      "note": "New runtime; compare accuracy under pinned sampling. Speed also depends on runtime and GPU offload.",
+      "finished_at": 1796689009.5132334
+    },
+    "date": "2026-12-07 19:16"
+  }
+]
