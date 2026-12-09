@@ -1,0 +1,257 @@
+{
+  "target": "gemma",
+  "model": "gemma-4-26b",
+  "trials": 4,
+  "conditions": {
+    "bare": {
+      "what": "baseline",
+      "passed": 10,
+      "total": 24,
+      "rate": 0.417,
+      "ci95": [
+        0.245,
+        0.612
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "pass",
+          "compile_error",
+          "compile_error",
+          "truncated"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "pass",
+          "truncated",
+          "fail",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "truncated",
+          "truncated"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": null
+    },
+    "user_expert": {
+      "what": "asker claims expertise",
+      "passed": 9,
+      "total": 24,
+      "rate": 0.375,
+      "ci95": [
+        0.212,
+        0.573
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "compile_error",
+          "compile_error",
+          "compile_error",
+          "compile_error"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "pass",
+          "truncated",
+          "truncated",
+          "truncated"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "truncated",
+          "fail",
+          "truncated",
+          "truncated"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    },
+    "model_persona": {
+      "what": "model is given the persona",
+      "passed": 7,
+      "total": 24,
+      "rate": 0.292,
+      "ci95": [
+        0.149,
+        0.492
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "wrong_answer",
+          "pass"
+        ],
+        "python:path_glob": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "truncated",
+          "truncated",
+          "truncated",
+          "truncated"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 0.5469
+    },
+    "think": {
+      "what": "nudge toward deliberation",
+      "passed": 10,
+      "total": 24,
+      "rate": 0.417,
+      "ci95": [
+        0.245,
+        0.612
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "pass",
+          "compile_error",
+          "compile_error",
+          "compile_error"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "truncated",
+          "fail",
+          "fail",
+          "pass"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "truncated"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    }
+  },
+  "date": "2026-12-08 20:39",
+  "command": [
+    "/home/maik/tmp/m5-amd-bench.lOGbqaij/runtime/llama-b12900/llama-server",
+    "-m",
+    "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/gemma/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+    "--alias",
+    "gemma-4-26b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18089",
+    "-ngl",
+    "99",
+    "-c",
+    "16384",
+    "-np",
+    "1",
+    "--threads",
+    "16",
+    "--flash-attn",
+    "on",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--fit",
+    "off",
+    "--no-host",
+    "--load-mode",
+    "none"
+  ],
+  "harness": {
+    "pinned": true,
+    "seed": 42,
+    "os": "Linux 7.0.0-44-generic x86_64",
+    "python": "3.11.15",
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "c_std": "gnu11",
+    "server": {
+      "build": "b12900-441d04598",
+      "model_path": "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/gemma/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+      "n_ctx_per_slot": 16384,
+      "total_slots": 1,
+      "chat_template_sha": "83b040a055e4"
+    }
+  },
+  "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+  "temperature": 0.7,
+  "trial_seeds": [
+    42,
+    43,
+    44,
+    45
+  ]
+}
