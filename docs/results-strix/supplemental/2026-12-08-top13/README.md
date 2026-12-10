@@ -15,3 +15,12 @@ The December 9 completions used the mapped-weight recovery configuration with bo
 | laguna-xs.2 | [18/18](../../pinned/laguna-quality.json) | [Per-trial outcomes](../../framing-brutal/laguna-framing-brutal.json) |
 
 The quality counts match the recorded replies and the run log. GLM returned fenced JSON on two trials where the probe required a bare JSON object. Each framing file contains 96 outcomes and matches its final checkpoint.
+
+## December 10 Qwen framing continuation
+
+The sequential run resumed the two existing checkpoints with their original trial identities, sample seeds, scorer and 1,200-second request timeout.
+
+- Qwen3.8 Flash Next 125B used the mapped recovery profile with six GPU layers and 39 outcomes already saved. [Starting checkpoint](qwen38flash-framing-start-checkpoint.json) · [Framing outcomes and server command](../../framing-brutal/qwen38flash-framing-brutal.json)
+- Qwen3.8 27B used the lean mapped profile with six GPU layers, repacking disabled and prompt cache disabled. It started with 24 saved outcomes. [Starting checkpoint](qwen27-framing-start-checkpoint.json) · [Framing outcomes and server command](../../framing-brutal/qwen27-framing-brutal.json)
+
+[Continuation launcher](resume-qwen-dec10.py)

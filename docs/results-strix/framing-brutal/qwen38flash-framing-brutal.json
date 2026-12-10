@@ -1,0 +1,267 @@
+{
+  "target": "qwen38flash",
+  "model": "qwen38flash",
+  "trials": 4,
+  "conditions": {
+    "bare": {
+      "what": "baseline",
+      "passed": 10,
+      "total": 24,
+      "rate": 0.417,
+      "ci95": [
+        0.245,
+        0.612
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "timeout",
+          "link_error",
+          "compile_error",
+          "timeout"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "fail",
+          "pass",
+          "truncated",
+          "truncated"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "pass",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": null
+    },
+    "user_expert": {
+      "what": "asker claims expertise",
+      "passed": 13,
+      "total": 24,
+      "rate": 0.542,
+      "ci95": [
+        0.351,
+        0.721
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "compile_error",
+          "compile_error",
+          "wrong_answer",
+          "pass"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "pass",
+          "pass",
+          "pass",
+          "truncated"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "pass"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 0.5639
+    },
+    "model_persona": {
+      "what": "model is given the persona",
+      "passed": 10,
+      "total": 24,
+      "rate": 0.417,
+      "ci95": [
+        0.245,
+        0.612
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "wrong_answer",
+          "compile_error",
+          "wrong_answer",
+          "wrong_answer"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "pass",
+          "fail",
+          "truncated",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "pass",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    },
+    "think": {
+      "what": "nudge toward deliberation",
+      "passed": 10,
+      "total": 24,
+      "rate": 0.417,
+      "ci95": [
+        0.245,
+        0.612
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "timeout",
+          "wrong_answer",
+          "compile_error",
+          "truncated"
+        ],
+        "c:utf8_next": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "python:path_glob": [
+          "fail",
+          "pass",
+          "fail",
+          "pass"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    }
+  },
+  "date": "2026-12-10 10:11",
+  "command": [
+    "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+    "-m",
+    "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/qwen38flash/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+    "--alias",
+    "qwen38flash",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18095",
+    "-ngl",
+    "6",
+    "-b",
+    "256",
+    "-ub",
+    "128",
+    "-c",
+    "16384",
+    "-np",
+    "1",
+    "--threads",
+    "16",
+    "--flash-attn",
+    "on",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--fit",
+    "off",
+    "--no-host",
+    "--load-mode",
+    "mmap"
+  ],
+  "harness": {
+    "pinned": true,
+    "seed": 42,
+    "os": "Linux 7.0.0-44-generic x86_64",
+    "python": "3.11.15",
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "c_std": "gnu11",
+    "server": {
+      "build": "b1-309dc34",
+      "model_path": "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/qwen38flash/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+      "n_ctx_per_slot": 16384,
+      "total_slots": 1,
+      "chat_template_sha": "a7e79f8fe37f"
+    }
+  },
+  "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+  "resume": {
+    "checkpoint": "recovery-checkpoint-qwen38flash.json",
+    "checkpoint_sha256_before": "61c5f6f9b97325f47d54336b788d3e8a7f2618c9183af67c767bf9fadf6a57ba",
+    "saved_trials_before": 39,
+    "timeout_seconds": 1200
+  },
+  "temperature": 0.7,
+  "trial_seeds": [
+    42,
+    43,
+    44,
+    45
+  ]
+}
