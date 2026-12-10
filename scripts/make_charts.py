@@ -414,6 +414,25 @@ else:
     cbar.set_ticks(range(0, vmax + 1, 5))
     save(fig, "framing-delta.png")
 
+# Brutal framing measures correctness across repeated trials.
+brutal_framing = mr.analysis_runs(mr.RESULTS, "framing-brutal")
+if brutal_framing:
+    conditions = ("bare", "user_expert", "model_persona", "think")
+    targets = sorted(brutal_framing, key=label)
+    cells = [[brutal_framing[t]["conditions"][key] for key in conditions] for t in targets]
+    rates = [[cell["passed"] / cell["total"] for cell in row] for row in cells]
+    fig, ax = plt.subplots(figsize=(9, 1.5 + 0.38 * len(targets)))
+    ax.imshow(rates, aspect="auto", cmap="Blues", vmin=0, vmax=1)
+    ax.set_xticks(range(len(conditions)), ["Original", "User claims expertise",
+                                          "Model given expert role", "Think carefully"])
+    ax.set_yticks(range(len(targets)), [label(t) for t in targets])
+    ax.tick_params(top=True, labeltop=True, bottom=False, labelbottom=False, length=0)
+    for i, row in enumerate(cells):
+        for j, cell in enumerate(row):
+            ax.text(j, i, f"{cell['passed']}/{cell['total']}", ha="center", va="center",
+                    color="white" if rates[i][j] >= 0.65 else "#0d1117")
+    save(fig, "framing-brutal.png")
+
 # ---- 6. self-repair ---------------------------------------------------------
 # Stacked by outcome so there are no gaps: every task lands in exactly one of
 # right-first-time / fixed-with-feedback / still-broken.

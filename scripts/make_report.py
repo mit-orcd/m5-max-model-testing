@@ -3153,6 +3153,8 @@ these outcomes.</p>
         ("generated-code-speed.png", "Speed of the generated code",
          "Slowdown vs the baseline (fastest complete working answer). "
          "Grey = did not produce working code for all 6 prompts."),
+        ("framing-brutal.png", "Prompt framing on brutal coding tasks",
+         "Correct solutions out of 24 trials per wording."),
         ("framing-delta.png", "Prompt framing",
          "Clean cells are fast/20. Mid-grey drops compile errors (5/17 = 3 failed). "
          "err = all 20 failed to compile. Outlined first column is the baseline "
@@ -3161,7 +3163,7 @@ these outcomes.</p>
          "Right first time, fixed after seeing the error, or never fixed."),
     ]
     charts_body = "".join(
-        f"<h2>{html.escape(title)}</h2>{CHART_METHOD.get(f, '')}"
+        f"<h2 id='{Path(f).stem}'>{html.escape(title)}</h2>{CHART_METHOD.get(f, '')}"
         f"<figure><img src='charts/{f}' alt='{html.escape(title)}' loading='lazy'></figure>"
         for f, title, cap in chart_imgs if (charts_dir / f).exists())
     charts_page = f"""<!doctype html>

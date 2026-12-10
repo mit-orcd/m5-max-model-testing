@@ -46,7 +46,15 @@ def top_coding_coverage(results):
             run = json.loads(path.read_text())
             if run.get('target') == t:
                 levels.update(row['level'] for row in run['levels'])
-        probes = f"{model['quality_passed']}/18" if model['quality_total'] == '18' else 'Missing'
+        quality_path = results / 'pinned' / f'{t}-quality.json'
+        if not quality_path.is_file():
+            quality_path = results / quality_path.name
+        probes = 'Missing'
+        if model['quality_total'] == '18':
+            probes = f"{model['quality_passed']}/18"
+            if quality_path.is_file():
+                href = html.escape(quality_path.relative_to(results).as_posix(), quote=True)
+                probes = f"<a href='{href}'>{probes}</a>"
         framing = ("<a href='framing.html#transfer'>Results</a>" if runs else 'Missing')
         ppl = model.get('ppl_wikitext') or 'Missing'
         cells = (rank, html.escape(model['name']), f"{model['coding_passed']}/{model['coding_total']}",
@@ -55,7 +63,7 @@ def top_coding_coverage(results):
     return ("<h2 id='top13'>Top 13 by coding score</h2><p>Models are ordered by their pass rate "
             "across the seven core coding and research suites. The additional tests below do "
             "not change that ranking.</p><table><tr><th>Rank</th><th>Model</th><th>Core score</th>"
-            "<th>Basic quality (3 trials)</th><th>Brutal prompt framing</th><th>WikiText-2 perplexity</th>"
+            "<th>Basic quality (6 probes × 3 trials)</th><th>Brutal prompt framing</th><th>WikiText-2 perplexity</th>"
             "<th>Concurrent requests tested</th></tr>" + ''.join(rows) + '</table>')
 
 
@@ -119,7 +127,9 @@ def framing_transfer_table(results, names):
         return ''
     return ("<h2 id='transfer'>Prompt framing on brutal coding tasks</h2>"
             "<p>Each column changes the wording of the same six C, Python and Bash tasks. "
-            "Scores count correct answers across four trials per task at temperature 0.7.</p>"
+            "Scores count correct answers across four trials per task at temperature 0.7. "
+            "<a href='charts.html#framing-brutal'>Chart</a> · "
+            "<a href='csv/framing-brutal.csv'>Trial CSV</a></p>"
             "<table><tr><th>Model</th><th>Original prompt</th><th>User claims expertise</th>"
             "<th>Model given an expert role</th><th>Think carefully</th><th>Evidence</th></tr>"
             + ''.join(rows) + '</table>')

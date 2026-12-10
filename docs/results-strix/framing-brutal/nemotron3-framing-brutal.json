@@ -1,0 +1,264 @@
+{
+  "target": "nemotron3",
+  "model": "nemotron-3-120b",
+  "trials": 4,
+  "conditions": {
+    "bare": {
+      "what": "baseline",
+      "passed": 7,
+      "total": 24,
+      "rate": 0.292,
+      "ci95": [
+        0.149,
+        0.492
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "pass",
+          "pass",
+          "wrong_answer",
+          "compile_error"
+        ],
+        "c:utf8_next": [
+          "compile_error",
+          "compile_error",
+          "pass",
+          "compile_error"
+        ],
+        "python:path_glob": [
+          "fail",
+          "truncated",
+          "fail",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": null
+    },
+    "user_expert": {
+      "what": "asker claims expertise",
+      "passed": 6,
+      "total": 24,
+      "rate": 0.25,
+      "ci95": [
+        0.12,
+        0.449
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "wrong_answer",
+          "wrong_answer",
+          "compile_error",
+          "pass"
+        ],
+        "c:utf8_next": [
+          "compile_error",
+          "compile_error",
+          "pass",
+          "compile_error"
+        ],
+        "python:path_glob": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    },
+    "model_persona": {
+      "what": "model is given the persona",
+      "passed": 5,
+      "total": 24,
+      "rate": 0.208,
+      "ci95": [
+        0.092,
+        0.405
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "compile_error",
+          "wrong_answer",
+          "wrong_answer",
+          "wrong_answer"
+        ],
+        "c:utf8_next": [
+          "compile_error",
+          "compile_error",
+          "pass",
+          "compile_error"
+        ],
+        "python:path_glob": [
+          "fail",
+          "fail",
+          "truncated",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 0.74
+    },
+    "think": {
+      "what": "nudge toward deliberation",
+      "passed": 7,
+      "total": 24,
+      "rate": 0.292,
+      "ci95": [
+        0.149,
+        0.492
+      ],
+      "per_task": {
+        "c:arena_alloc": [
+          "wrong_answer",
+          "pass",
+          "pass",
+          "wrong_answer"
+        ],
+        "c:utf8_next": [
+          "compile_error",
+          "compile_error",
+          "pass",
+          "compile_error"
+        ],
+        "python:path_glob": [
+          "fail",
+          "truncated",
+          "fail",
+          "fail"
+        ],
+        "python:clone_graph": [
+          "pass",
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "bash:csv_to_tsv": [
+          "fail",
+          "fail",
+          "fail",
+          "truncated"
+        ],
+        "bash:total_size": [
+          "fail",
+          "fail",
+          "fail",
+          "fail"
+        ]
+      },
+      "p_vs_bare": 1.0
+    }
+  },
+  "date": "2026-12-09 16:19",
+  "command": [
+    "/home/maik/tmp/m5-new-models.B4EYIkd4/runtime/build/bin/llama-server",
+    "-m",
+    "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/nemotron3/NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00001-of-00003.gguf",
+    "--alias",
+    "nemotron-3-120b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18095",
+    "-ngl",
+    "6",
+    "-b",
+    "256",
+    "-ub",
+    "128",
+    "-c",
+    "16384",
+    "-np",
+    "1",
+    "--threads",
+    "16",
+    "--flash-attn",
+    "on",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--fit",
+    "off",
+    "--no-host",
+    "--load-mode",
+    "mmap",
+    "--no-repack",
+    "--cache-ram",
+    "0"
+  ],
+  "harness": {
+    "pinned": true,
+    "seed": 42,
+    "os": "Linux 7.0.0-44-generic x86_64",
+    "python": "3.11.15",
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "c_std": "gnu11",
+    "server": {
+      "build": "b1-309dc34",
+      "model_path": "/home/maik/tmp/m5-top13-gaps.LQFkIXe1/temporary-weights/nemotron3/NVIDIA-Nemotron-3-Super-120B-A12B-UD-Q4_K_M-00001-of-00003.gguf",
+      "n_ctx_per_slot": 16384,
+      "total_slots": 1,
+      "chat_template_sha": "4ea9cddb5490"
+    }
+  },
+  "revision": "036038fb30334a2d56a146c6f0d4871ab5edccbb",
+  "temperature": 0.7,
+  "trial_seeds": [
+    42,
+    43,
+    44,
+    45
+  ]
+}
