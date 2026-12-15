@@ -27,6 +27,53 @@ def assigned_tasks():
     return tasks
 
 
+def decision_quadrant(points, total, save):
+    """Plot only models with complete timing and outcomes on the same workload."""
+    if len(points) < 2:
+        return
+    points = sorted(points, key=lambda p: (-p[1], -p[2], p[0]))
+    mid_y = float(np.median([p[1] for p in points]))
+    mid_x = float(np.median([p[2] for p in points]))
+    fig, (ax, key) = plt.subplots(1, 2, figsize=(14, 7.4),
+                                  gridspec_kw={"width_ratios": [1.65, 1]})
+    fig.subplots_adjust(left=.07, right=.98, bottom=.17, top=.84, wspace=.12)
+    fig.suptitle("Choosing a coding model on AMD", fontsize=22, x=.07, ha="left")
+    fig.text(.07, .90, f"{len(points)} models  ·  {total} identical problems  ·  up to three attempts per problem",
+             fontsize=12, color="#b8c2ce")
+    xmax = max(p[2] for p in points) * 1.10
+    bottom = max(0, min(p[1] for p in points) - 2)
+    top = max(p[1] for p in points) + 2
+    ax.set(xlim=(0, xmax), ylim=(bottom, top), xlabel="Solved problems per hour of model response time",
+           ylabel=f"Distinct problems solved out of {total}")
+    ax.fill_between([mid_x, xmax], mid_y, top, color="#174739", alpha=.75)
+    ax.axhline(mid_y, ls="--", lw=1, color="#a4afb8")
+    ax.axvline(mid_x, ls="--", lw=1, color="#a4afb8")
+    for x, y, label, align in [
+        (.02,.97,"Broader coverage","left"), (.98,.97,"Speed and coverage","right"),
+        (.02,.03,"Lower on both","left"), (.98,.03,"Higher speed","right")]:
+        ax.text(x, y, label, transform=ax.transAxes, ha=align, va="center",
+                fontsize=10, color="#e2e9ed")
+    key.set_axis_off()
+    for x, label, align in [(0,"Model","left"),(.83,"Solved","right"),(1,"Per hour","right")]:
+        key.text(x,1,label,transform=key.transAxes,ha=align,weight="bold")
+    for number, (name, solved, rate) in enumerate(points, start=1):
+        color = "#6de3c1" if solved >= mid_y and rate >= mid_x else "#b4c9ed"
+        neighbors = [p for p in points if p[1] == solved and abs(p[2] - rate) < .035*xmax]
+        offset = 0
+        if len(neighbors) > 1:
+            offset = 11 if rate == max(p[2] for p in neighbors) else -11
+        ax.scatter(rate, solved, s=20 if offset else 200, color=color, edgecolors="#101820", zorder=3)
+        ax.annotate(str(number), (rate, solved), xytext=(0, offset), textcoords="offset points",
+                    color="#10202e", ha="center", va="center", fontsize=8, weight="bold",
+                    bbox=dict(boxstyle="circle,pad=.22", fc=color, ec="none"), zorder=4)
+        y = 1 - number / (len(points) + 1)
+        for x, value, align in [(0,f"{number:2}   {name}","left"),(.83,str(solved),"right"),(1,f"{rate:.0f}","right")]:
+            key.text(x,y,value,transform=key.transAxes,ha=align,va="center",fontsize=9)
+    fig.text(.07,.055,f"Dashed lines mark cohort medians: {mid_y:g} problems solved and {mid_x:.1f} solved per response-hour. "
+             "The rate includes time spent on failed attempts.",fontsize=10)
+    save(fig, "coding-decision-quadrant.png")
+
+
 def compare_problems(results: Path, names, save):
     tasks = assigned_tasks()
     runs = defaultdict(lambda: defaultdict(dict))
@@ -106,6 +153,13 @@ def compare_problems(results: Path, names, save):
         fig.text(.5,.015,"Solved = passed at least once in three trials. Time includes failed attempts up to the first pass, or all three if unsolved.",ha="center",fontsize=9)
         fig.tight_layout(rect=(0,.045,1,.96))
         save(fig,f"problem-comparison-{slug}.png")
+
+    points = []
+    for t in full:
+        seconds = cost(t, tasks)
+        if np.isfinite(seconds) and seconds > 0:
+            points.append((labels[t], coverage(t, tasks), 3600 / seconds))
+    decision_quadrant(points, len(tasks), save)
 
     cohort = sorted(runs,key=lambda t:(-coverage(t,core),labels[t]))
     values = [[-1 if data[t,k][0] is None else data[t,k][0] for k in ordered] for t in cohort]

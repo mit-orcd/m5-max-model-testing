@@ -3137,6 +3137,7 @@ these outcomes.</p>
     # ---- charts page: the PNGs from scripts/make_charts.py -------------------
     charts_dir = RESULTS / "charts"
     chart_imgs = [
+        ("coding-decision-quadrant.png", "CIO decision quadrant for coding models", ""),
         ("problem-comparison-core.png", "Model comparison on the shared core problems", ""),
         ("problem-comparison-full.png", "Model comparison including the brutal problems", ""),
         ("problem-comparison-difficulty.png", "Problem difficulty and model reliability", ""),
@@ -3166,6 +3167,12 @@ these outcomes.</p>
          "Right first time, fixed after seeing the error, or never fixed."),
     ]
     if (charts_dir / "problem-comparison-core.png").exists():
+        CHART_METHOD["coding-decision-quadrant.png"] = (
+            "<p>Read up for broader problem coverage and right for more solutions per hour of model response time. "
+            "Both axes use the full 47-problem coding set. The horizontal rate divides distinct problems solved "
+            "by cumulative response time through the first pass, charging all three attempts on unsolved problems. "
+            "It is a normalized benchmark rate. Dashed lines mark the medians among plotted models. "
+            "Numbers identify models in the adjacent table.</p>")
         CHART_METHOD["problem-comparison-core.png"] = (
             "<p>Each model receives the same 41 C, Python and Bash problems. A problem counts once "
             "if its answer passes the tests on any of three recorded attempts. For time, add the model "
