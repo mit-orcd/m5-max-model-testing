@@ -562,3 +562,6 @@ if ops:
     for i, (_, _, score) in enumerate(values):
         ax.text(score['mean_score'] + .5, i, f"{score['mean_score']:.1f}", va='center', fontsize=8)
     save(fig, 'operations.png')
+
+from problem_comparison import compare_problems
+compare_problems(mr.RESULTS, NAMES, save)

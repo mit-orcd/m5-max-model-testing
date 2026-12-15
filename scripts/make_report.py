@@ -3137,6 +3137,9 @@ these outcomes.</p>
     # ---- charts page: the PNGs from scripts/make_charts.py -------------------
     charts_dir = RESULTS / "charts"
     chart_imgs = [
+        ("problem-comparison-core.png", "Model comparison on the shared core problems", ""),
+        ("problem-comparison-full.png", "Model comparison including the brutal problems", ""),
+        ("problem-comparison-difficulty.png", "Problem difficulty and model reliability", ""),
         ("operations.png", "Operations, resilience and security", "Each dated run is shown separately; coding scores are not combined with operations scores."),
         ("cost-per-solution.png", "What it costs to get working code",
          "Wall-clock seconds per solution that compiles and passes, failures included."),
@@ -3162,6 +3165,22 @@ these outcomes.</p>
         ("repair.png", "Self-repair",
          "Right first time, fixed after seeing the error, or never fixed."),
     ]
+    if (charts_dir / "problem-comparison-core.png").exists():
+        CHART_METHOD["problem-comparison-core.png"] = (
+            "<p>Each model receives the same 41 C, Python and Bash problems. A problem counts once "
+            "if its answer passes the tests on any of three recorded attempts. For time, add the model "
+            "request seconds through the first pass on each problem, including all three attempts for "
+            "unsolved problems, then divide by distinct problems solved. This models stopping at the first "
+            "pass. It excludes startup, grading and self-repair.</p>")
+        CHART_METHOD["problem-comparison-full.png"] = (
+            "<p>The same calculation on 47 problems, including six brutal tasks. Only models with "
+            "three recorded outcomes on every assigned problem enter this comparison.</p>")
+        CHART_METHOD["problem-comparison-difficulty.png"] = (
+            "<p>The scale measures observed difficulty on this machine. We compare the same set of models "
+            "on every task. A score of 100 marks the highest failed-trial rate, ties included. A score of "
+            "50 means half that rate. Platform requirements can affect the score, especially Bash prompts "
+            "requiring BSD tools on Linux. The colors show how often each model passed.</p>"
+            "<p><a href='csv/problem-comparison.csv'>Download per-model, per-problem results (CSV)</a></p>")
     charts_body = "".join(
         f"<h2 id='{Path(f).stem}'>{html.escape(title)}</h2>{CHART_METHOD.get(f, '')}"
         f"<figure><img src='charts/{f}' alt='{html.escape(title)}' loading='lazy'></figure>"
