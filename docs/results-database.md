@@ -64,3 +64,7 @@ Schema 3 adds optional per-request completion counts and reasoning character cou
 | `SELECT * FROM v2_attempts` | Trial timing, raw answers, stop reasons and grades |
 
 [V2 run instructions and scoring](benchmark-v2.md) · [Run history](v2/runs.csv) · [Trial grades](v2/trials.csv)
+
+## Response budgets in schema 4
+
+`budget_plan` identifies the original evidence using the artifact digest or V2 run ID and trial coordinates. `budget_replays` keeps a separate record with answers, finish reasons, usage, runtime and timing. `budget_history` joins the two, retaining pending rows. `budget_errors` records unscored infrastructure attempts. `budget_trials` normalizes incomplete outcomes to SQL NULL without rewriting the historical tables. Use `avg(accepted)` for accuracy, `count(accepted)` for graded trials and `count(*)` for all recorded trials. Filter by profile and machine before comparing models.

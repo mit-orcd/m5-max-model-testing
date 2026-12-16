@@ -130,7 +130,7 @@ class VersionTests(unittest.TestCase):
             self.assertEqual([a["id"] for a in d["attempts"]], tasks[::-1])
             self.assertNotIn("private trace", p.read_text())
             self.assertEqual(d["attempts"][0]["usage"][0]["reasoning_chars"], 13)
-            self.assertEqual(d["attempts"][0]["grade"]["reason"], "truncated")
+            self.assertEqual(d["attempts"][0]["grade"]["reason"], "incomplete")
             grade_worker.assert_not_called()
 
     def test_strict(self):

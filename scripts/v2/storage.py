@@ -49,8 +49,11 @@ def ingest(db, root):
         except Exception as exc:
             raise ValueError(f"{path}: {exc}") from exc
 
+    load_budget(db, root)
+
 
 def insert(db, d, path, sha, tasks, version):
+    store_errors(db, d, path)
     c = d["config"]
     current = c["revision"] == version
     total = c["trials"]
@@ -105,7 +108,12 @@ def insert(db, d, path, sha, tasks, version):
             or a["seconds"] < 0
         ):
             raise ValueError("bad trial")
-        if (
+        incomplete = "length" in a["finish"] and g == {
+            "passed": None,
+            "score": None,
+            "reason": "incomplete",
+        }
+        if not incomplete and (
             type(g["passed"]) != bool
             or not math.isfinite(g["score"])
             or g["passed"] != (g["score"] == 100)
@@ -120,7 +128,7 @@ def insert(db, d, path, sha, tasks, version):
             ) != len(a["finish"]):
                 raise ValueError("missing response")
             if "length" in a["finish"]:
-                if g["score"] != 0:
+                if not incomplete:
                     raise ValueError("scored truncated response")
             elif t.suite in ("research", "enterprise", "operations"):
                 if measured(t, a["answers"], None) != g:
@@ -143,4 +151,116 @@ def insert(db, d, path, sha, tasks, version):
                 encode(a["finish"]),
                 encode(a["usage"]) if "usage" in a else None,
             ),
+        )
+
+
+def load_budget(db, root):
+    from .core import digest
+
+    folder = root / "data/budget"
+    if not (folder / "plan.json").is_file():
+        return
+    items = {}
+    for spec in strict_json((folder / "plan.json").read_text()):
+        key = spec.pop("key")
+        if digest(encode(spec)) != key:
+            raise ValueError("Recovery plan mismatch")
+        items[key] = spec
+        if spec["version"] == 1:
+            source = db.execute(
+                """SELECT 1 FROM artifacts a JOIN runs r ON r.artifact=a.id JOIN trials t ON t.run=r.id JOIN problems p ON p.id=t.problem
+             WHERE a.sha256=? AND r.machine=? AND r.target=? AND r.suite=? AND p.task=? AND t.trial=? AND t.condition=? AND t.status='truncated'""",
+                tuple(
+                    spec[k]
+                    for k in (
+                        "source",
+                        "machine",
+                        "target",
+                        "suite",
+                        "task",
+                        "trial",
+                        "condition",
+                    )
+                ),
+            ).fetchone()
+        else:
+            source = db.execute(
+                """SELECT 1 FROM v2_attempts a JOIN v2_runs r ON r.id=a.run WHERE a.run=? AND r.machine=? AND r.target=? AND a.task=? AND a.trial=? AND a.fingerprint=? AND json_extract(a.grade,'$.reason')='truncated'""",
+                tuple(
+                    spec[k]
+                    for k in (
+                        "source",
+                        "machine",
+                        "target",
+                        "task",
+                        "trial",
+                        "fingerprint",
+                    )
+                ),
+            ).fetchone()
+        if not source:
+            raise ValueError("Missing original trial " + key)
+        db.execute(
+            "INSERT INTO budget_plan VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (
+                key,
+                *(
+                    spec[k]
+                    for k in (
+                        "version",
+                        "machine",
+                        "target",
+                        "suite",
+                        "task",
+                        "trial",
+                        "condition",
+                        "source",
+                    )
+                ),
+                encode(spec),
+            ),
+        )
+    for path in sorted((folder / "results").glob("*.json")):
+        d = strict_json(path.read_text())
+        cfg = d["config"]
+        if (
+            cfg["machine"] != "strix-halo"
+            or cfg["limit"] != 32768
+            or not cfg["grader_image"]
+            or not cfg["weights"]
+        ):
+            raise ValueError("Bad replay identity")
+        for key, a in d["records"].items():
+            i = items[key]
+            if i["target"] != cfg["target"] or not math.isfinite(a["seconds"]):
+                raise ValueError("Bad replay target or duration")
+            n = 2 if i["suite"] == "operations" and i["version"] == 2 else 1
+            if any(len(a[k]) != n for k in ("answers", "usage", "finish")):
+                raise ValueError("Incomplete recovery evidence")
+            g = a["grade"]
+            if "length" in a["finish"]:
+                if g != {"passed": None, "score": None, "reason": "incomplete"}:
+                    raise ValueError("Bad incomplete grade")
+            elif type(g["passed"]) != bool or not 0 <= g["score"] <= 100:
+                raise ValueError("Bad grade")
+            db.execute(
+                "INSERT INTO budget_replays VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    key,
+                    cfg["machine"],
+                    timestamp(a["started_at"]),
+                    a["seconds"],
+                    g["passed"],
+                    g["score"],
+                    encode(cfg),
+                    encode(a),
+                ),
+            )
+        store_errors(db, d, path.relative_to(root).as_posix())
+
+
+def store_errors(db, d, path):
+    for idx, error in enumerate(d.get("errors", [])):
+        db.execute(
+            "INSERT INTO budget_errors VALUES(?,?,?)", (path, idx, encode(error))
         )

@@ -1,4 +1,4 @@
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
 PRAGMA foreign_keys = ON;
 CREATE TABLE machines(id TEXT PRIMARY KEY, directory TEXT UNIQUE, spec TEXT NOT NULL);
 CREATE TABLE models(family TEXT PRIMARY KEY);
@@ -87,3 +87,26 @@ CREATE VIEW v2_missing AS SELECT r.id AS run,t.id AS task,
     json_extract(r.config,'$.trials')-count(a.trial) AS remaining
     FROM v2_runs r CROSS JOIN v2_tasks t LEFT JOIN v2_attempts a ON a.run=r.id AND a.task=t.id
     WHERE r.current_revision GROUP BY r.id,t.id HAVING remaining>0;
+
+-- Keep each original trial immutable. A recovery runs on the recorded execution host.
+CREATE TABLE budget_plan(key TEXT PRIMARY KEY, version INTEGER, machine TEXT, target TEXT, suite TEXT,
+    task TEXT, trial INTEGER, condition TEXT, source TEXT, spec TEXT);
+CREATE TABLE budget_replays(key TEXT PRIMARY KEY REFERENCES budget_plan, machine TEXT, started_at TEXT,
+    seconds REAL CHECK(seconds>=0), passed INTEGER, score REAL, config TEXT, record TEXT);
+CREATE TABLE budget_errors(path TEXT, sequence INTEGER, error TEXT, PRIMARY KEY(path,sequence));
+CREATE VIEW budget_history AS
+    SELECT p.key,p.version,p.machine AS original_machine,p.target,p.suite,p.task,p.trial,p.condition,
+    p.source,json_extract(p.spec,'$.original_weights') AS original_weights,
+    b.machine AS replay_machine,json_extract(b.config,'$.weights') AS replay_weights,
+    b.started_at,b.seconds,b.passed,b.score,
+    CASE WHEN b.key IS NULL THEN 'pending' WHEN b.passed IS NULL THEN 'incomplete'
+         WHEN b.passed=1 THEN 'recovered' ELSE 'incorrect' END AS outcome,
+    json_extract(b.record,'$.usage') AS usage FROM budget_plan p LEFT JOIN budget_replays b ON b.key=p.key;
+CREATE VIEW budget_trials AS
+    SELECT CASE WHEN r.current_revision THEN 'V2.2'
+          WHEN json_extract(r.config,'$.revision')='3525478b2d4ddd445a1fbdd4e30c104af10c09c69e55df29c3e3e9ddb1a85d55' THEN 'V2.1'
+          ELSE 'V2.0' END AS profile, r.machine, r.target, r.id AS run, t.suite,a.task,a.trial,
+          CASE WHEN json_extract(a.grade,'$.reason')='truncated' THEN NULL ELSE a.passed END AS accepted,
+          a.seconds,a.usage FROM v2_attempts a JOIN v2_runs r ON a.run=r.id LEFT JOIN v2_tasks t ON t.id=a.task
+    UNION ALL SELECT 'Recovery V'||version,replay_machine,target,key,suite,task,trial,passed,seconds,usage
+          FROM budget_history WHERE outcome!='pending';

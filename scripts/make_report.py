@@ -1488,7 +1488,7 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='v1/'>Version 1</a> <a href='v2/'>Version 2</a> <a href='results-data/'>results database</a> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
+<nav id='top'><b>machines</b> <a href='v1/'>Version 1</a> <a href='v2/'>Version 2</a> <a href='v2/budgets.html'>budget charts</a> <a href='results-data/'>results database</a> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals · Version 1</h1>
 <p><a href='v2/'><b>Explore Version 2</b></a> · 300 problems across eight suites, including SQL, software maintenance, Linux log replay and enterprise workflows. <a href='v1/#audit'>Review the V1 grading audit</a>.</p>

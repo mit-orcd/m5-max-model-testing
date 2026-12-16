@@ -4,6 +4,7 @@ import os, subprocess, tempfile, time
 from datetime import datetime, timezone
 import httpx
 from operations_core import strict_json
+from .budget import generate, outcome, SOFT, EXTENDED, HARD
 from .core import catalogue, grade, digest, encode, ROOT
 
 
@@ -19,6 +20,7 @@ def revision(tasks):
             "execution.py",
             "incidents.py",
             "runner.py",
+            "budget.py",
             "worker.py",
             "Dockerfile",
         )
@@ -116,7 +118,12 @@ def run(args):
         image = subprocess.check_output(
             ["docker", "image", "inspect", "--format={{.Id}}", args.image], text=True
         ).strip()
+    if not 1 <= args.max_tokens <= HARD:
+        raise ValueError("Invalid token limit")
     config = dict(
+        soft_tokens=SOFT,
+        extended_tokens=EXTENDED,
+        context_tokens=getattr(args, "context_tokens", None),
         machine=args.machine,
         target=args.target,
         model=args.model,
@@ -156,56 +163,50 @@ def run(args):
                     if t.suite == "operations"
                     else [t.prompt]
                 )
-                elapsed = 0
-                answers = []
-                reasons = []
-                usage = []
-                started = now()
-                for prompt in prompts:
-                    start = time.monotonic()
-                    response = client.post(
-                        args.base_url.rstrip("/") + "/chat/completions",
-                        json=dict(
-                            model=args.model,
-                            messages=[dict(role="user", content=prompt)],
-                            temperature=0,
-                            seed=42,
-                            max_tokens=args.max_tokens,
-                        ),
-                    )
-                    response.raise_for_status()
-                    elapsed += time.monotonic() - start
-                    payload = response.json()
-                    if payload.get("model") and payload["model"] != args.model:
-                        raise ValueError("Unexpected served model")
-                    pick = payload["choices"][0]
-                    usage.append(
-                        dict(
-                            completion_tokens=(payload.get("usage") or {}).get(
-                                "completion_tokens"
-                            ),
-                            reasoning_chars=len(
-                                pick["message"].get("reasoning_content") or ""
-                            ),
+                for retry in range(3):
+                    started = now()
+                    try:
+                        record = generate(
+                            client,
+                            args.base_url,
+                            args.model,
+                            prompts,
+                            args.max_tokens,
+                            config["context_tokens"],
+                            timeout=args.timeout,
                         )
-                    )
-                    answers.append(pick["message"].get("content") or "")
-                    reasons.append(pick.get("finish_reason"))
-                if "length" in reasons:
-                    result = dict(passed=False, score=0, reason="truncated")
-                else:
-                    result = measured(t, answers, image)
+                        result = outcome(
+                            record, lambda answers: measured(t, answers, image)
+                        )
+                        break
+                    except (
+                        httpx.HTTPError,
+                        RuntimeError,
+                        subprocess.SubprocessError,
+                        KeyError,
+                        ValueError,
+                        IndexError,
+                    ) as exc:
+                        doc.setdefault("errors", []).append(
+                            dict(
+                                id=t.id,
+                                trial=trial,
+                                started_at=started,
+                                error=type(exc).__name__,
+                            )
+                        )
+                        save(path, doc)
+                        if retry == 2:
+                            raise
+                        time.sleep(2**retry)
                 doc["attempts"].append(
                     dict(
                         id=t.id,
                         fingerprint=t.fingerprint,
                         trial=trial,
                         started_at=started,
-                        seconds=round(elapsed, 6),
-                        answers=answers,
-                        finish=reasons,
-                        usage=usage,
                         grade=result,
+                        **record,
                     )
                 )
                 save(path, doc)
