@@ -27,24 +27,24 @@ def assigned_tasks():
     return tasks
 
 
-def decision_quadrant(points, total, save):
+def decision_quadrant(points, total, save, title="Choosing a coding model on AMD", weighted=False):
     """Plot only models with complete timing and outcomes on the same workload."""
     if len(points) < 2:
         return
     points = sorted(points, key=lambda p: (-p[1], -p[2], p[0]))
     mid_y = float(np.median([p[1] for p in points]))
     mid_x = float(np.median([p[2] for p in points]))
-    fig, (ax, key) = plt.subplots(1, 2, figsize=(14, 7.4),
+    fig, (ax, key) = plt.subplots(1, 2, figsize=(14, max(7.4, .33 * len(points) + 2)),
                                   gridspec_kw={"width_ratios": [1.65, 1]})
     fig.subplots_adjust(left=.07, right=.98, bottom=.17, top=.84, wspace=.12)
-    fig.suptitle("Choosing a coding model on AMD", fontsize=22, x=.07, ha="left")
+    fig.suptitle(title, fontsize=22, x=.07, ha="left")
     fig.text(.07, .90, f"{len(points)} models  ·  {total} identical problems  ·  up to three attempts per problem",
              fontsize=12, color="#b8c2ce")
     xmax = max(p[2] for p in points) * 1.10
     bottom = max(0, min(p[1] for p in points) - 2)
     top = max(p[1] for p in points) + 2
     ax.set(xlim=(0, xmax), ylim=(bottom, top), xlabel="Solved problems per hour of model response time",
-           ylabel=f"Distinct problems solved out of {total}")
+           ylabel=f"{'Machine-weighted' if weighted else 'Distinct'} problems solved out of {total}")
     ax.fill_between([mid_x, xmax], mid_y, top, color="#174739", alpha=.75)
     ax.axhline(mid_y, ls="--", lw=1, color="#a4afb8")
     ax.axvline(mid_x, ls="--", lw=1, color="#a4afb8")
@@ -54,7 +54,7 @@ def decision_quadrant(points, total, save):
         ax.text(x, y, label, transform=ax.transAxes, ha=align, va="center",
                 fontsize=10, color="#e2e9ed")
     key.set_axis_off()
-    for x, label, align in [(0,"Model","left"),(.83,"Solved","right"),(1,"Per hour","right")]:
+    for x, label, align in [(0,"Model (machine count)" if weighted else "Model","left"),(.83,"Solved","right"),(1,"Per hour","right")]:
         key.text(x,1,label,transform=key.transAxes,ha=align,weight="bold")
     for number, (name, solved, rate) in enumerate(points, start=1):
         color = "#6de3c1" if solved >= mid_y and rate >= mid_x else "#b4c9ed"
@@ -67,19 +67,18 @@ def decision_quadrant(points, total, save):
                     color="#10202e", ha="center", va="center", fontsize=8, weight="bold",
                     bbox=dict(boxstyle="circle,pad=.22", fc=color, ec="none"), zorder=4)
         y = 1 - number / (len(points) + 1)
-        for x, value, align in [(0,f"{number:2}   {name}","left"),(.83,str(solved),"right"),(1,f"{rate:.0f}","right")]:
+        for x, value, align in [(0,f"{number:2}   {name}","left"),(.83,f"{solved:.2f}".rstrip("0").rstrip(".") if weighted else str(solved),"right"),(1,f"{rate:.0f}","right")]:
             key.text(x,y,value,transform=key.transAxes,ha=align,va="center",fontsize=9)
     fig.text(.07,.055,f"Dashed lines mark cohort medians: {mid_y:g} problems solved and {mid_x:.1f} solved per response-hour. "
              "The rate includes time spent on failed attempts.",fontsize=10)
     save(fig, "coding-decision-quadrant.png")
 
 
-def compare_problems(results: Path, names, save):
-    tasks = assigned_tasks()
+def read_attempts(results, tasks):
     runs = defaultdict(lambda: defaultdict(dict))
     source = results / "csv/trials.csv"
     if not source.exists():
-        return
+        return runs
     with source.open() as stream:
         for row in csv.DictReader(stream):
             key = row["suite"], row["task"]
@@ -91,10 +90,27 @@ def compare_problems(results: Path, names, save):
                 raise ValueError(f"Duplicate trial: {row['target']} {key} {trial}")
             attempts[trial] = row
 
-    def valid(attempts):
-        return set(attempts) == {0, 1, 2} and all(
-            r["status"] and r["status"] != "http_error" for r in attempts.values())
+    return runs
 
+
+def valid(attempts):
+    return set(attempts) == {0, 1, 2} and all(
+        r["status"] and r["status"] != "http_error" for r in attempts.values())
+
+
+def task_result(attempts):
+    if not valid(attempts):
+        return None, None, None
+    outcomes = [attempts[i]["status"] == "pass" for i in range(3)]
+    first = outcomes.index(True) + 1 if any(outcomes) else 3
+    times = [attempts[i]["time_s"] for i in range(first)]
+    timed = all(s and np.isfinite(float(s)) and float(s) > 0 for s in times)
+    return sum(outcomes), first, sum(map(float, times)) if timed else None
+
+
+def compare_problems(results: Path, names, save):
+    tasks = assigned_tasks()
+    runs = read_attempts(results, tasks)
     full = [t for t, run in runs.items() if all(valid(run.get(k, {})) for k in tasks)]
     if not full:
         return
@@ -106,17 +122,7 @@ def compare_problems(results: Path, names, save):
     core = [k for k in tasks if tasks[k][1] != "brutal"]
     labels = {t: names.get(t, t) for t in runs}
 
-    def task_result(t, k):
-        attempts = runs[t].get(k, {})
-        if not valid(attempts):
-            return None, None, None
-        outcomes = [attempts[i]["status"] == "pass" for i in range(3)]
-        first = outcomes.index(True) + 1 if any(outcomes) else 3
-        times = [attempts[i]["time_s"] for i in range(first)]
-        timed = all(s and np.isfinite(float(s)) and float(s) > 0 for s in times)
-        return sum(outcomes), first, sum(map(float, times)) if timed else None
-
-    data = {(t,k): task_result(t,k) for t in runs for k in tasks}
+    data = {(t,k): task_result(runs[t].get(k, {})) for t in runs for k in tasks}
     with (results / "csv/problem-comparison.csv").open("w", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["target","suite","task","difficulty_0_to_100","reference_models",

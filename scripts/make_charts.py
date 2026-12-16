@@ -565,3 +565,8 @@ if ops:
 
 from problem_comparison import compare_problems
 compare_problems(mr.RESULTS, NAMES, save)
+
+# Refresh the shared gallery when rebuilding a registered machine.
+if mr.RESULTS.resolve() in {(mr.ROOT / m['results']).resolve() for m in mr.known_machines()}:
+    from make_decision_quadrants import build
+    build()

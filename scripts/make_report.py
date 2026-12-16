@@ -1226,6 +1226,7 @@ def write_compare() -> None:
 <style>{CSS}{FIGCSS}</style></head><body>
 <nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
 <h1>Same model, same tests, different machines</h1>
+<p><a href='decision-quadrants/'>Coding model decision quadrants by machine and across machines</a></p>
 <p class='note'>Join key is the <b>model family</b> (weights), not the target id.
 vLLM is the same family as llama.cpp on Linux, extra column — not a different model.
 Laguna is <b>not</b> joined: Mac <code>laguna</code> is XS.2, Linux is official XS-2.1.</p>
@@ -1499,7 +1500,7 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
+<nav id='top'><b>machines</b> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals</h1>
 <p class='note'>Each column is one machine. The title and the links under it open
@@ -3198,7 +3199,7 @@ these outcomes.</p>
 <style>{CSS}{FIGCSS}</style></head><body>
 {nav('charts.html')}
 <h1>Charts — {html.escape(MACHINE.get('title', ''))}</h1>
-<p><a href='coverage.html'>All models and test coverage</a></p>
+<p><a href='coverage.html'>All models and test coverage</a> · <a href='../decision-quadrants/#{MACHINE["id"]}'>Decision quadrant for this machine</a> · <a href='../decision-quadrants/'>Across machines</a></p>
 {charts_body}
 <script>{SCRIPT}</script>
 </body></html>"""
