@@ -81,6 +81,70 @@ class BudgetTests(unittest.TestCase):
             self.assertTrue(short["usage"][0]["deadline"])
             self.assertIsNone(outcome(short, None)["passed"])
 
+    def test_first_answer_only(self):
+        for unit in (
+            '{"ok":true}',
+            "```python\ndef f(): return 1\n```",
+            "def f():\n    return 1",
+        ):
+            raw = (unit + "\n") * 3
+            record = dict(answers=[raw], finish=["length"])
+            g = outcome(record, lambda a: dict(passed=a[0].strip() == unit))
+            self.assertTrue(g["passed"])
+            self.assertEqual(g["loops"][0]["request"], 0)
+            self.assertEqual(record["answers"], [raw])
+        record = dict(answers=['{"wrong":1}\n' + '{"ok":true}\n' * 3], finish=["stop"])
+        self.assertFalse(outcome(record, lambda a: dict(passed="ok" in a[0]))["passed"])
+        record["answers"].append("partial")
+        record["finish"].append("length")
+        self.assertIsNone(outcome(record, None)["passed"])
+
+    def test_loop_without_answer(self):
+        for raw in ("0" * 1200, "still thinking " * 100):
+            g = outcome(dict(answers=[raw], finish=["repetition"]), None)
+            self.assertIsNone(g["passed"])
+            self.assertIsNone(g["loops"][0]["cut"])
+        for raw in (
+            '{"a":[1,1,1,1]}',
+            "def f():\n" + "    print(1)\n" * 5,
+            "{}{}",
+            "junk {}{}{}",
+        ):
+            self.assertEqual(
+                outcome(dict(answers=[raw], finish=["stop"]), lambda a: dict(raw=a[0])),
+                dict(raw=raw),
+            )
+
+    def test_inconsistent_loop_claim(self):
+        from v2.storage import validate_loop
+
+        record = dict(answers=["{}{}{}"], finish=["repetition"])
+        record["grade"] = outcome(record, lambda a: dict(passed=True, score=100))
+        record["grade"]["loops"][0]["cut"] += 1
+        with self.assertRaises(ValueError):
+            validate_loop(record, True)
+
+    def test_stop_stream_on_loop(self):
+        unit = json.dumps({"answer": "a" * 55})
+
+        def reply(req):
+            if req.url.path == "/apply-template":
+                return httpx.Response(200, json={"prompt": "q"})
+            if req.url.path == "/tokenize":
+                return httpx.Response(200, json={"tokens": [1, 2]})
+            line = (
+                "data: "
+                + json.dumps({"choices": [{"delta": {"content": unit}}]})
+                + "\n\n"
+            )
+            return httpx.Response(200, text=line * 10 + "data: invalid\n\n")
+
+        with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+            record = generate(client, "http://example/v1", "m", ["q"], context=32768)
+        self.assertEqual(record["finish"], ["repetition"])
+        self.assertLess(len(record["answers"][0]), 10 * len(unit))
+        self.assertTrue(outcome(record, lambda a: dict(passed=a == [unit]))["passed"])
+
     def test_plan(self):
         entries = json.loads((ROOT / "data/budget/plan.json").read_text())
         self.assertEqual(len({r["key"] for r in entries}), 704)
@@ -135,10 +199,32 @@ class BudgetTests(unittest.TestCase):
                 answers=["answer"],
                 usage=[{"completion_tokens": 9000}],
             )
+            attempt.update(
+                answers=['{"x":1}' * 3], finish=["repetition"], prompt_hash="abc"
+            )
+            attempt["grade"] = outcome(
+                attempt, lambda answers: dict(score=100, passed=True)
+            )
+            prior = dict(
+                attempt,
+                finish=["length"],
+                grade=dict(passed=None, score=None, reason="incomplete"),
+            )
             (folder / "results/example.json").write_text(
-                encode(dict(config=cfg, records={key: attempt}))
+                encode(
+                    dict(config=cfg, records={key: prior}, loop_reruns={key: attempt})
+                )
             )
             load_budget(db, root)
+            self.assertEqual(
+                db.execute("select passed from budget_replays").fetchone(), (None,)
+            )
+            self.assertEqual(
+                db.execute(
+                    "select loop_rerun,loop_detected from budget_history"
+                ).fetchone(),
+                (1, 1),
+            )
             self.assertEqual(
                 db.execute("select outcome from budget_history").fetchone(),
                 ("recovered",),

@@ -119,7 +119,7 @@ def publish(database, docs):
         current = [r for r in history if r["current_revision"]]
         body = [
             '<div class=tag>VERSION 2 · BENCHMARK LIBRARY</div><h1>300 problems across eight suites</h1><p>Explore the tasks, inspect the exact inputs and compare completed runs. Version 1 keeps its original scores and machine charts.</p><div class=row><a href="../v1/">Version 1 archive</a><a href="#results">V2 results</a><a href="#problems">Find a problem</a><a href="#audit">Grading audit</a><a href="../results-data/results.sqlite.gz">Download SQLite</a></div>',
-            '<h2 id="results">Model results · V2.2</h2><p>The 10:00 log review now asks for a single status without the noon runbook. The noon prompt specifies separate codes and 12-character evidence IDs. Correct answers earn full credit at any length. The 4,096-token target measures efficiency. Incomplete trials are excluded from accuracy. <a href="budgets.html">Explore budget charts and recoveries</a>.</p>',
+            '<h2 id="results">Model results · V2.2</h2><p>The 10:00 log review now asks for a single status without the noon runbook. The noon prompt specifies separate codes and 12-character evidence IDs. Correct answers earn full credit at any length. The 4,096-token target measures efficiency. Incomplete trials are excluded from accuracy. <a href="budgets.html">Explore budget charts and recoveries</a> · <a href="budgets.html#loops">Answers before repetition</a>.</p>',
         ]
         if not current:
             body.append(
@@ -127,14 +127,16 @@ def publish(database, docs):
             )
 
         def failures(run):
-            short, invalid = db.execute(
+            short, invalid, loops, accepted = db.execute(
                 """SELECT
                  count(*) FILTER (WHERE json_extract(grade,'$.reason') IN ('truncated','incomplete')),
-                 count(*) FILTER (WHERE json_extract(grade,'$.reason')='invalid replay response')
+                 count(*) FILTER (WHERE json_extract(grade,'$.reason')='invalid replay response'),
+                 count(*) FILTER (WHERE json_extract(grade,'$.loops') IS NOT NULL),
+                 count(*) FILTER (WHERE json_extract(grade,'$.loops') IS NOT NULL AND passed=1)
                  FROM v2_attempts WHERE run=?""",
                 (run,),
             ).fetchone()
-            return f"{short} incomplete trials · {invalid} invalid replay responses"
+            return f"{short} incomplete trials · {invalid} invalid replay responses · {loops} loops · {accepted} accepted before repetition"
 
         for r in current:
             graded = db.execute(

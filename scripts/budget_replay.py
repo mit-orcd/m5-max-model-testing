@@ -1,12 +1,11 @@
 """Replay recorded token-limit stops on AMD. Never overwrite the source runs."""
 
-import argparse, json, sqlite3, subprocess, time, gzip
-from pathlib import Path
+import argparse, json, subprocess, time, gzip
 import httpx
 import operations_core as ops
 import eval_framing_brutal as framing
 from v2.runner import save, now, isolated, measured
-from v2.budget import generate, outcome, HARD
+from v2.budget import generate, outcome, HARD, loop_evidence
 from v2.core import ROOT, Task, catalogue, encode, digest
 
 BASE = ROOT / "data/budget"
@@ -166,8 +165,16 @@ def main():
         raise ValueError("Changed recovery profile")
     with httpx.Client(timeout=1200) as client:
         for i in items:
-            if i["target"] != args.target or i["key"] in d["records"]:
+            if i["target"] != args.target:
                 continue
+            dest = d["records"]
+            if i["key"] in dest:
+                original = dest[i["key"]]
+                if "loops" in original["grade"] or not loop_evidence(original):
+                    continue
+                dest = d.setdefault("loop_reruns", {})
+                if i["key"] in dest:
+                    continue
             prompts, check = prepare(i, tasks, old, cases)
             for retry in range(3):
                 try:
@@ -187,7 +194,7 @@ def main():
                         started_at=start,
                         prompt_hash=digest(encode(prompts)),
                     )
-                    d["records"][i["key"]] = rec
+                    dest[i["key"]] = rec
                     save(path, d)
                     print(i["task"], i["trial"], rec["grade"]["passed"], flush=True)
                     break

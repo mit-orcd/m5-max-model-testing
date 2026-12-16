@@ -93,20 +93,28 @@ CREATE TABLE budget_plan(key TEXT PRIMARY KEY, version INTEGER, machine TEXT, ta
     task TEXT, trial INTEGER, condition TEXT, source TEXT, spec TEXT);
 CREATE TABLE budget_replays(key TEXT PRIMARY KEY REFERENCES budget_plan, machine TEXT, started_at TEXT,
     seconds REAL CHECK(seconds>=0), passed INTEGER, score REAL, config TEXT, record TEXT);
+CREATE TABLE budget_loop_reruns(key TEXT PRIMARY KEY REFERENCES budget_replays, machine TEXT, started_at TEXT,
+    seconds REAL CHECK(seconds>=0), passed INTEGER, score REAL, config TEXT, record TEXT);
 CREATE TABLE budget_errors(path TEXT, sequence INTEGER, error TEXT, PRIMARY KEY(path,sequence));
 CREATE VIEW budget_history AS
+    WITH effective AS (
+      SELECT *,1 AS rerun FROM budget_loop_reruns
+      UNION ALL SELECT *,0 FROM budget_replays WHERE key NOT IN (SELECT key FROM budget_loop_reruns)
+    )
     SELECT p.key,p.version,p.machine AS original_machine,p.target,p.suite,p.task,p.trial,p.condition,
     p.source,json_extract(p.spec,'$.original_weights') AS original_weights,
     b.machine AS replay_machine,json_extract(b.config,'$.weights') AS replay_weights,
     b.started_at,b.seconds,b.passed,b.score,
     CASE WHEN b.key IS NULL THEN 'pending' WHEN b.passed IS NULL THEN 'incomplete'
          WHEN b.passed=1 THEN 'recovered' ELSE 'incorrect' END AS outcome,
-    json_extract(b.record,'$.usage') AS usage FROM budget_plan p LEFT JOIN budget_replays b ON b.key=p.key;
+    json_extract(b.record,'$.usage') AS usage,
+    b.rerun AS loop_rerun, json_extract(b.record,'$.grade.loops') IS NOT NULL AS loop_detected
+    FROM budget_plan p LEFT JOIN effective b ON b.key=p.key;
 CREATE VIEW budget_trials AS
     SELECT CASE WHEN r.current_revision THEN 'V2.2'
           WHEN json_extract(r.config,'$.revision')='3525478b2d4ddd445a1fbdd4e30c104af10c09c69e55df29c3e3e9ddb1a85d55' THEN 'V2.1'
           ELSE 'V2.0' END AS profile, r.machine, r.target, r.id AS run, t.suite,a.task,a.trial,
           CASE WHEN json_extract(a.grade,'$.reason')='truncated' THEN NULL ELSE a.passed END AS accepted,
-          a.seconds,a.usage FROM v2_attempts a JOIN v2_runs r ON a.run=r.id LEFT JOIN v2_tasks t ON t.id=a.task
-    UNION ALL SELECT 'Recovery V'||version,replay_machine,target,key,suite,task,trial,passed,seconds,usage
+          a.seconds,a.usage,json_extract(a.grade,'$.loops') IS NOT NULL AS loop_detected FROM v2_attempts a JOIN v2_runs r ON a.run=r.id LEFT JOIN v2_tasks t ON t.id=a.task
+    UNION ALL SELECT 'Recovery V'||version,replay_machine,target,key,suite,task,trial,passed,seconds,usage,loop_detected
           FROM budget_history WHERE outcome!='pending';

@@ -40,6 +40,7 @@ def render(db, folder):
         passed,
         seconds,
         usage,
+        loop,
     ) in db.execute(
         "SELECT * FROM budget_trials ORDER BY profile,machine,target,run,task,trial"
     ):
@@ -54,6 +55,7 @@ def render(db, folder):
                 passed,
                 seconds,
                 *breakdown(usage),
+                loop,
                 run,
             ]
         )
@@ -76,13 +78,14 @@ def render(db, folder):
                 None,
                 None,
                 band(n),
+                None,
                 rid,
             ]
         )
     with (folder / "budget-trials.csv").open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
-            "profile machine model suite task trial accepted seconds tokens reasoning_tokens answer_tokens budget_per_request run".split()
+            "profile machine model suite task trial accepted seconds tokens reasoning_tokens answer_tokens budget_per_request loop_detected run".split()
         )
         w.writerows(rows)
     cur = db.execute(
@@ -93,6 +96,35 @@ def render(db, folder):
         w = csv.writer(f, lineterminator="\n")
         w.writerow([x[0] for x in cur.description])
         w.writerows(r.values() for r in history)
+    loop_rows = []
+    for key in sorted({tuple(r[:3]) for r in rows if r[12]}):
+        matches = Counter(r[6] for r in rows if tuple(r[:3]) == key and r[12])
+        bars = "".join(
+            f'<i class="{style}" style="width:{100 * matches[k] / sum(matches.values())}%"></i>'
+            for k, style in [(1, "recovered"), (0, "incorrect"), (None, "incomplete")]
+        )
+        loop_rows.append(
+            f'<tr><td>{escape(" · ".join(key))}</td><td><div class="stack">{bars}</div></td><td>{matches[1]}</td><td>{matches[0]}</td><td>{matches[None]}</td></tr>'
+        )
+    comparisons = []
+    for target, task, trial, before, after, result, detected in db.execute("""
+        SELECT h.target, h.task, h.trial, b.seconds, h.seconds, h.outcome, h.loop_detected
+        FROM budget_history h JOIN budget_replays b USING(key)
+        WHERE h.loop_rerun ORDER BY h.target,h.task,h.trial
+    """):
+        flag = "yes" if detected else "no"
+        comparisons.append(
+            f"<tr><td>{escape(target)}</td><td>{escape(task)}</td><td>{trial + 1}</td>"
+            f"<td>{before:,.1f} s</td><td>{after:,.1f} s</td><td>{flag}</td><td>{result}</td></tr>"
+        )
+    timings = (
+        "<section><table><tr><th>Model</th><th>Problem</th><th>Trial</th>"
+        "<th>Previous time</th><th>Retry time</th><th>Repeated again</th><th>Retry outcome</th></tr>"
+        + "".join(comparisons)
+        + "</table></section>"
+        if comparisons
+        else ""
+    )
     counts = Counter(r["outcome"] for r in history)
     groups = defaultdict(Counter)
     for r in history:
@@ -128,7 +160,7 @@ th,td{font-size:14px;white-space:nowrap;text-align:right}th:first-child,td:first
 </style><div class=tag>BENCHMARKS · RESPONSE BUDGETS</div>
 <h1>What does a correct answer cost?</h1>
 <p>A correct answer earns full credit even above 4,096 tokens. We flag requests above 16,384 separately. At the safety limit of 32,768 tokens or the remaining context, unfinished trials stay outside accuracy. Timings and token totals still include them.</p>
-<div class=row><a href="#compare">Compare models</a><a href="#recovery">Recoveries</a><a href="#details">Individual trials</a><a href="budget-trials.csv">Download trials</a><a href="recoveries.csv">Recovery ledger</a></div>
+<div class=row><a href="#compare">Compare models</a><a href="#loops">Repetition</a><a href="#recovery">Recoveries</a><a href="#details">Individual trials</a><a href="budget-trials.csv">Download trials</a><a href="recoveries.csv">Recovery ledger</a></div>
 <h2 id=compare>Accuracy and cost</h2><p>Choose a profile and machine. The upper left combines higher accuracy with lower cost. Lines mark the medians of the displayed models. Compare like workloads and coverage. A partial run can look better if it has only answered easy questions.</p>
 <div class=row><label>Profile<select id=profile></select></label><label>Machine<select id=machine></select></label><label>Suite<select id=suite></select></label><label>Cost axis<select id=metric><option value=tokens>Tokens per trial</option><option value=seconds>Seconds per trial</option><option value=cost>Seconds per solved problem</option></select></label></div>
 <section class=box id=points></section>
@@ -136,11 +168,13 @@ th,td{font-size:14px;white-space:nowrap;text-align:right}th:first-child,td:first
 <h2>Accepted answers above budget</h2><p>Each bar shows the share of correct trials with at least one request above 4,096 tokens. Only trials with measured token use enter this percentage.</p><section id=over></section>
 <h2>Reasoning and answer tokens</h2><section id=split></section>
 <p>We use server counts or tokenize the separately returned reasoning and answer fields. Hidden reasoning is unobservable. Separately tokenized fields exclude template overhead. Missing telemetry stays unknown. We never turn character counts into token counts. Token totals include all calls in a trial. Operations uses two calls. Time per solution includes time spent on failed and incomplete trials divided by distinct solved problems.</p>
+<h2 id=loops>Answers before repetition</h2><p>Across all profiles with detection enabled. Teal counts trials where the first complete answer passed the usual grader. Orange means it failed. Yellow means no complete answer could be graded. Tokens and time include the repeats observed before stopping. Older runs retain their original scores.</p>"""
+        + f"""<section><table><tr><th>Profile · machine · model</th><th>Loop outcomes</th><th>Accepted before loop</th><th>Incorrect</th><th>Incomplete</th></tr>{"".join(loop_rows) or '<tr><td colspan="5">No loops recorded yet.</td></tr>'}</table></section><p>{sum(bool(r["loop_rerun"]) for r in history)} earlier looping trials rerun. Each retry replaces its predecessor only in the summary. Times include the full captured response on each attempt.</p>{timings}
 <h2 id=recovery>What happened on retry?</h2><p>These AMD runs repeat the selected V1 and original V2 trials that hit their limits. V1 used several historical caps. Source machines, original and replay weights, and outcomes are in the ledger. A retry on different hardware, prompts or reasoning settings cannot isolate the effect of budget alone.</p>
 <div class=grid>"""
         + cards
         + f"""</div><p>{err} recorded infrastructure errors are unscored. Pending includes retries awaiting a valid result. Teal means recovered, orange incorrect, yellow incomplete and grey pending.</p><section><table><tr><th>Original model</th><th>Retry progress</th><th>Total</th><th>Recovered</th><th>Incorrect</th><th>Incomplete</th><th>Pending</th></tr>{"".join(parts)}</table></section>
-<h2 id=details>Individual trials</h2><p>Uses the filters above. Historical limit stops are shown as incomplete here. Their original grades remain in SQLite.</p><div class=row><input id=find type=search placeholder="Find a model or problem" aria-label="Search trials"><select id=scope aria-label="Outcome"><option value=all>All trials</option><option value=over>Over budget</option><option value=accepted>Correct over budget</option><option value=missing>Incomplete</option></select></div><section id=records></section>"""
+<h2 id=details>Individual trials</h2><p>Uses the filters above. Historical limit stops are shown as incomplete here. Their original grades remain in SQLite.</p><div class=row><input id=find type=search placeholder="Find a model or problem" aria-label="Search trials"><select id=scope aria-label="Outcome"><option value=all>All trials</option><option value=over>Over budget</option><option value=accepted>Correct over budget</option><option value=loops>Repetition detected</option><option value=missing>Incomplete</option></select></div><section id=records></section>"""
     )
     # No raw prompts or model output is embedded in the interactive chart.
     data = json.dumps(

@@ -5,7 +5,24 @@ import hashlib, math
 from operations_core import strict_json
 from .audit import audit
 from .core import catalogue, encode
+from .budget import outcome, loop_evidence
 from .runner import revision, measured
+
+
+def validate_loop(a, current):
+    grade = a["grade"]
+    if current or "loops" in grade or "repetition" in a["finish"]:
+        evidence = loop_evidence(a)
+        if grade.get("loops", []) != evidence or any(
+            f == "repetition" and not any(hit["request"] == i for hit in evidence)
+            for i, f in enumerate(a["finish"])
+        ):
+            raise ValueError("Inconsistent repetition evidence")
+        expected = outcome(a, lambda _: {"graded": True})
+        if not expected.get("graded") and expected != grade:
+            raise ValueError("Scored incomplete response")
+        return not expected.get("graded")
+    return "length" in a["finish"]
 
 
 def timestamp(s):
@@ -108,7 +125,9 @@ def insert(db, d, path, sha, tasks, version):
             or a["seconds"] < 0
         ):
             raise ValueError("bad trial")
-        incomplete = "length" in a["finish"] and g == {
+        incomplete = validate_loop(a, current) and {
+            k: v for k, v in g.items() if k != "loops"
+        } == {
             "passed": None,
             "score": None,
             "reason": "incomplete",
@@ -127,13 +146,10 @@ def insert(db, d, path, sha, tasks, version):
                 a["answers"]
             ) != len(a["finish"]):
                 raise ValueError("missing response")
-            if "length" in a["finish"]:
-                if not incomplete:
-                    raise ValueError("scored truncated response")
-            elif t.suite in ("research", "enterprise", "operations"):
-                if measured(t, a["answers"], None) != g:
+            if t.suite in ("research", "enterprise", "operations"):
+                if outcome(a, lambda answers: measured(t, answers, None)) != g:
                     raise ValueError("incorrect structured score")
-            elif not c.get("grader_image"):
+            elif not incomplete and not c.get("grader_image"):
                 raise ValueError("missing grading environment")
         db.execute(
             "INSERT INTO v2_attempts VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -230,32 +246,49 @@ def load_budget(db, root):
             or not cfg["weights"]
         ):
             raise ValueError("Bad replay identity")
-        for key, a in d["records"].items():
-            i = items[key]
-            if i["target"] != cfg["target"] or not math.isfinite(a["seconds"]):
-                raise ValueError("Bad replay target or duration")
-            n = 2 if i["suite"] == "operations" and i["version"] == 2 else 1
-            if any(len(a[k]) != n for k in ("answers", "usage", "finish")):
-                raise ValueError("Incomplete recovery evidence")
-            g = a["grade"]
-            if "length" in a["finish"]:
-                if g != {"passed": None, "score": None, "reason": "incomplete"}:
-                    raise ValueError("Bad incomplete grade")
-            elif type(g["passed"]) != bool or not 0 <= g["score"] <= 100:
-                raise ValueError("Bad grade")
-            db.execute(
-                "INSERT INTO budget_replays VALUES(?,?,?,?,?,?,?,?)",
-                (
-                    key,
-                    cfg["machine"],
-                    timestamp(a["started_at"]),
-                    a["seconds"],
-                    g["passed"],
-                    g["score"],
-                    encode(cfg),
-                    encode(a),
-                ),
-            )
+        reruns = d.get("loop_reruns", {})
+        for table, records in (
+            ("budget_replays", d["records"]),
+            ("budget_loop_reruns", reruns),
+        ):
+            for key, a in records.items():
+                if records is reruns:
+                    prior = d["records"].get(key)
+                    if (
+                        not prior
+                        or not loop_evidence(prior)
+                        or prior["prompt_hash"] != a["prompt_hash"]
+                    ):
+                        raise ValueError("Loop retry lacks matching original")
+                i = items[key]
+                if i["target"] != cfg["target"] or not math.isfinite(a["seconds"]):
+                    raise ValueError("Bad replay target or duration")
+                n = 2 if i["suite"] == "operations" and i["version"] == 2 else 1
+                if any(len(a[k]) != n for k in ("answers", "usage", "finish")):
+                    raise ValueError("Incomplete recovery evidence")
+                g = a["grade"]
+                if validate_loop(a, records is reruns):
+                    if {k: v for k, v in g.items() if k != "loops"} != {
+                        "passed": None,
+                        "score": None,
+                        "reason": "incomplete",
+                    }:
+                        raise ValueError("Bad incomplete grade")
+                elif type(g["passed"]) != bool or not 0 <= g["score"] <= 100:
+                    raise ValueError("Bad grade")
+                db.execute(
+                    f"INSERT INTO {table} VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        key,
+                        cfg["machine"],
+                        timestamp(a["started_at"]),
+                        a["seconds"],
+                        g["passed"],
+                        g["score"],
+                        encode(cfg),
+                        encode(a),
+                    ),
+                )
         store_errors(db, d, path.relative_to(root).as_posix())
 
 
