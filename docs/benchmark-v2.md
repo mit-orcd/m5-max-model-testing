@@ -55,3 +55,13 @@ Difficulty starts with editorial estimates. Once all [18 AMD targets](../data/v2
 Review the result JSON for sensitive content before contributing it. Keep every run under `data/v2-runs/` and run `python scripts/publish_results.py`. This rebuilds the database, V1 reports, V2 catalogue, downloads and results. Older revisions remain in history. The importer rechecks current structured answers and checks the metadata of executable grades. It never executes submitted code during publication.
 
 The V1 audit rechecks selected quality responses and operations responses with a matching grading key. It uses strict output checks and a limited interpreter for common Python string-reversal expressions. Unsupported equivalent expressions can fail this audit. The V1 operations review checks actions, recovery and numeric evidence. The audit preserves original scores and does not rerun historical models. Older Bash scores can depend on host utilities.
+
+## V2.1 replay and output budgets
+
+The original Comet run put diagnoses and actions into the early status field. The original Flint server allowed internal reasoning to consume the output budget despite a template setting requesting otherwise. The [results page](https://mit-orcd.github.io/m5-max-model-testing/v2/#results) retains the original trials under earlier V2 runs. The original run metadata describes the requested setting. It did not guarantee that the server enforced it.
+
+V2.1 separates the early status request from the noon runbook and specifies the evidence ID and field formats after the logs. Both responses must still pass the original strict checks. A malformed response receives no credit and the grader does not extract partial matches from prose.
+
+For the AMD retries the llama.cpp server uses `--reasoning off --reasoning-budget 0` with the original 4,096-token generation limit. Check the response metadata on the actual server before timing a new model. The runner records completion tokens when supplied and the length of any separate reasoning field, without retaining the contents of that field. Truncated code fails before execution.
+
+Use a new output path for this revision. To prioritize affected tasks without excluding the rest of the suite, repeat `--first-task TASK_ID`. To pause after a fixed number of additional trials, add `--checkpoint-after N`. Resume with the same ordered task selection and output path, omitting the checkpoint option to finish. Earlier revisions are excluded from the current calibration. Each complete retry runs all 900 trials to avoid selecting successful attempts across configurations.

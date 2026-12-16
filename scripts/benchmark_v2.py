@@ -20,6 +20,14 @@ def main():
     r.add_argument("--task", action="append")
     r.add_argument("--timeout", type=float, default=1200)
     r.add_argument("--max-tokens", type=int, default=4096)
+    r.add_argument(
+        "--checkpoint-after", type=int, help="Pause after this many new trials"
+    )
+    r.add_argument(
+        "--first-task",
+        action="append",
+        help="Prioritize a task without narrowing the run",
+    )
     r.add_argument("--image", default="m5-v2-grader:2")
     r.add_argument("--api-key-env")
     args = p.parse_args()

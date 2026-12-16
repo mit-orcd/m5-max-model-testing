@@ -51,6 +51,88 @@ class VersionTests(unittest.TestCase):
                 ]
             )
 
+    def test_replay_contract(self):
+        for t in self.ops:
+            early = t.checks["early"]
+            self.assertNotIn(" -> ", early)
+            self.assertNotIn("early_status", early)
+            for status in ("normal", "actionable", "unknown"):
+                self.assertIn(encode({"status": status}), early)
+            self.assertIn("12 hexadecimal characters", t.prompt)
+            late = json.loads(t.reference)
+            status = late.pop("early_status")
+            self.assertTrue(
+                runner.measured(t, [encode({"status": status}), encode(late)], None)[
+                    "passed"
+                ]
+            )
+            self.assertFalse(
+                runner.measured(
+                    t,
+                    [
+                        encode(
+                            {"status": status + ", gather_evidence, verify_missing"}
+                        ),
+                        encode(late),
+                    ],
+                    None,
+                )["passed"]
+            )
+            late["evidence"][0] += " 09:00 node-44"
+            self.assertFalse(
+                runner.measured(t, [encode({"status": status}), encode(late)], None)[
+                    "passed"
+                ]
+            )
+
+    def test_budget_and_checkpoint(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(runner.httpx, "Client") as client,
+            patch.object(runner, "isolated") as grade_worker,
+        ):
+            p = Path(tmp) / "test.json"
+            tasks = [t.id for t in self.tasks.values() if t.suite == "enterprise"][:2]
+            args = SimpleNamespace(
+                machine="example",
+                target="test",
+                model="demo",
+                weights="x",
+                runtime="y",
+                trials=1,
+                task=tasks,
+                first_task=[tasks[-1]],
+                checkpoint_after=1,
+                suite=None,
+                api_key_env=None,
+                timeout=1200,
+                max_tokens=4096,
+                base_url="http://localhost/v1",
+                output=p,
+            )
+            client.return_value.__enter__.return_value.post.return_value.json.return_value = {
+                "usage": {"completion_tokens": 4096},
+                "choices": [
+                    {
+                        "finish_reason": "length",
+                        "message": {
+                            "content": "",
+                            "reasoning_content": "private trace",
+                        },
+                    }
+                ],
+            }
+            runner.run(args)
+            self.assertFalse(json.loads(p.read_text())["complete"])
+            runner.run(args)
+            d = json.loads(p.read_text())
+            self.assertTrue(d["complete"])
+            self.assertEqual([a["id"] for a in d["attempts"]], tasks[::-1])
+            self.assertNotIn("private trace", p.read_text())
+            self.assertEqual(d["attempts"][0]["usage"][0]["reasoning_chars"], 13)
+            self.assertEqual(d["attempts"][0]["grade"]["reason"], "truncated")
+            grade_worker.assert_not_called()
+
     def test_strict(self):
         for name, text in [
             ("arith", "1408"),

@@ -1,4 +1,4 @@
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 PRAGMA foreign_keys = ON;
 CREATE TABLE machines(id TEXT PRIMARY KEY, directory TEXT UNIQUE, spec TEXT NOT NULL);
 CREATE TABLE models(family TEXT PRIMARY KEY);
@@ -78,7 +78,7 @@ CREATE TABLE v2_runs(id TEXT PRIMARY KEY, machine TEXT REFERENCES machines, targ
     complete INTEGER, current_revision INTEGER, path TEXT UNIQUE, sha256 TEXT);
 CREATE TABLE v2_attempts(run TEXT REFERENCES v2_runs, task TEXT, trial INTEGER, fingerprint TEXT,
     started_at TEXT, seconds REAL CHECK(seconds>=0), passed INTEGER, score REAL CHECK(score BETWEEN 0 AND 100),
-    grade TEXT, answers TEXT, finish TEXT, PRIMARY KEY(run,task,trial));
+    grade TEXT, answers TEXT, finish TEXT, usage TEXT, PRIMARY KEY(run,task,trial));
 CREATE VIEW v2_history AS SELECT 2 AS benchmark_version,r.id,r.machine,r.target,r.weights,r.runtime,
     r.started_at,r.complete,r.current_revision,r.path,count(a.task) AS attempts,
     count(DISTINCT a.task) AS attempted,sum(a.passed) AS passes,sum(a.seconds) AS seconds

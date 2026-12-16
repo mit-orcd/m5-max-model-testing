@@ -52,7 +52,7 @@ The 126-trial headline covers 41 coding problems and one research task, each att
 
 ## Versioned results
 
-Schema 2 preserves the original tables. The existing history CSV and machine reports describe V1. The combined SQLite download also includes the V2 catalogue and run evidence. Rebuild with the full publisher for both versions. A local single-directory import covers V1 only.
+Schema 3 adds optional per-request completion counts and reasoning character counts in `v2_attempts.usage`. Historical rows without those measurements retain SQL NULL. The database preserves the original tables. The existing history CSV and machine reports describe V1. The combined SQLite download also includes the V2 catalogue and run evidence. Rebuild with the full publisher for both versions. A local single-directory import covers V1 only.
 
 | Query | Contents |
 |---|---|

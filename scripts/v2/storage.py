@@ -128,7 +128,7 @@ def insert(db, d, path, sha, tasks, version):
             elif not c.get("grader_image"):
                 raise ValueError("missing grading environment")
         db.execute(
-            "INSERT INTO v2_attempts VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO v2_attempts VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 rid,
                 name,
@@ -141,5 +141,6 @@ def insert(db, d, path, sha, tasks, version):
                 encode(g),
                 encode(a["answers"]),
                 encode(a["finish"]),
+                encode(a["usage"]) if "usage" in a else None,
             ),
         )

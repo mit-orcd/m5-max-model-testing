@@ -105,6 +105,12 @@ def run(args):
         raise ValueError("Empty selection or unknown task")
     if args.trials < 1:
         raise ValueError("Trials must be positive")
+    first = getattr(args, "first_task", None) or []
+    limit = getattr(args, "checkpoint_after", None)
+    if set(first) - {t.id for t in chosen} or (limit is not None and limit < 1):
+        raise ValueError("Invalid priority task or checkpoint interval")
+    chosen.sort(key=lambda t: first.index(t.id) if t.id in first else len(first))
+    added = 0
     image = None
     if any(t.suite in ("c", "python", "bash", "maintenance", "sql") for t in chosen):
         image = subprocess.check_output(
@@ -153,6 +159,7 @@ def run(args):
                 elapsed = 0
                 answers = []
                 reasons = []
+                usage = []
                 started = now()
                 for prompt in prompts:
                     start = time.monotonic()
@@ -172,11 +179,22 @@ def run(args):
                     if payload.get("model") and payload["model"] != args.model:
                         raise ValueError("Unexpected served model")
                     pick = payload["choices"][0]
+                    usage.append(
+                        dict(
+                            completion_tokens=(payload.get("usage") or {}).get(
+                                "completion_tokens"
+                            ),
+                            reasoning_chars=len(
+                                pick["message"].get("reasoning_content") or ""
+                            ),
+                        )
+                    )
                     answers.append(pick["message"].get("content") or "")
                     reasons.append(pick.get("finish_reason"))
-                result = measured(t, answers, image)
                 if "length" in reasons:
                     result = dict(passed=False, score=0, reason="truncated")
+                else:
+                    result = measured(t, answers, image)
                 doc["attempts"].append(
                     dict(
                         id=t.id,
@@ -186,10 +204,14 @@ def run(args):
                         seconds=round(elapsed, 6),
                         answers=answers,
                         finish=reasons,
+                        usage=usage,
                         grade=result,
                     )
                 )
                 save(path, doc)
                 print(t.id, trial, result["score"], flush=True)
+                added += 1
+                if added == limit and len(doc["attempts"]) < len(chosen) * args.trials:
+                    return
     doc.update(complete=True, finished_at=now())
     save(path, doc)

@@ -81,7 +81,7 @@ def publish(database, docs):
         export("runs.csv", "SELECT * FROM v2_history ORDER BY started_at,id")
         export(
             "trials.csv",
-            "SELECT run,task,trial,seconds,passed,score,grade FROM v2_attempts ORDER BY run,task,trial",
+            "SELECT run,task,trial,a.seconds,passed,score,grade,finish,usage,r.target,r.current_revision FROM v2_attempts a JOIN v2_runs r ON r.id=a.run ORDER BY run,task,trial",
         )
         export(
             "v1-review.csv",
@@ -111,12 +111,23 @@ def publish(database, docs):
         current = [r for r in history if r["current_revision"]]
         body = [
             '<div class=tag>VERSION 2 · BENCHMARK LIBRARY</div><h1>300 problems across eight suites</h1><p>Explore the tasks, inspect the exact inputs and compare completed runs. Version 1 keeps its original scores and machine charts.</p><div class=row><a href="../v1/">Version 1 archive</a><a href="#results">V2 results</a><a href="#problems">Find a problem</a><a href="#audit">Grading audit</a><a href="../results-data/results.sqlite.gz">Download SQLite</a></div>',
-            '<h2 id="results">Model results</h2>',
+            '<h2 id="results">Model results · V2.1</h2><p>The 10:00 log review now asks for a single status without the noon runbook. The noon prompt specifies separate codes and 12-character evidence IDs. The scoring rules and 4,096-token output limit are unchanged. The AMD retries explicitly limit reasoning to reserve the output budget for answers.</p>',
         ]
         if not current:
             body.append(
                 "<div class=box><strong>No model runs for this revision yet.</strong><br>Reference solutions check the graders. They do not earn a place in the rankings.</div>"
             )
+
+        def failures(run):
+            short, invalid = db.execute(
+                """SELECT
+                 count(*) FILTER (WHERE json_extract(grade,'$.reason')='truncated'),
+                 count(*) FILTER (WHERE json_extract(grade,'$.reason')='invalid replay response')
+                 FROM v2_attempts WHERE run=?""",
+                (run,),
+            ).fetchone()
+            return f"{short} truncated trials · {invalid} invalid replay responses"
+
         for r in current:
             label = esc(r["machine"] + " / " + r["target"])
             cfg = json.loads(
@@ -132,20 +143,29 @@ def publish(database, docs):
                 else "Incomplete"
             )
             body.append(
-                f"""<div class=box><b>{label}</b> · {state} · {esc(r["started_at"])}<p>{r["attempted"]} / 300 attempted · {r["passes"] or 0} / {r["attempts"]} trial passes · {r["seconds"] or 0:.1f} response seconds</p><small>{esc(r["runtime"])} · {esc(r["weights"])}</small>"""
+                f"""<div class=box><b>{label}</b> · {state} · {esc(r["started_at"])}<p>{r["attempted"]} / 300 attempted · {r["passes"] or 0} / {r["attempts"]} trial passes · {r["seconds"] or 0:.1f} response seconds</p><p>{failures(r["id"])}</p><small>{esc(r["runtime"])} · {esc(r["weights"])}</small>"""
             )
-            for suite, n, solved, seconds in db.execute(
-                """SELECT t.suite,count(*),sum(ok),sum(cost) FROM
-             (SELECT task,max(passed) ok,sum(seconds) cost FROM v2_attempts WHERE run=? GROUP BY task) q
+            for suite, n, solved, seconds, mean in db.execute(
+                """SELECT t.suite,count(*),sum(ok),sum(cost),sum(points)/sum(trials) FROM
+             (SELECT task,max(passed) ok,sum(seconds) cost,sum(score) points,count(*) trials FROM v2_attempts WHERE run=? GROUP BY task) q
              JOIN v2_tasks t ON q.task=t.id GROUP BY t.suite""",
                 (r["id"],),
             ):
                 body.append(
-                    f'<p>{LABELS[suite]} · {solved} solved of {n} attempted · {seconds:.1f} s across all trials</p><div class=track><i style="width:{100 * solved / n}%"></i></div>'
+                    f'<p>{LABELS[suite]} · {solved} solved of {n} attempted · {mean:.1f}/100 mean trial score · {seconds:.1f} s across all trials</p><div class=track><i style="width:{100 * solved / n}%"></i></div>'
                 )
             body.append("</div>")
+        earlier = [r for r in history if not r["current_revision"]]
+        if earlier:
+            body.append(
+                '<h3 id="archive">Earlier V2 runs</h3><p>These original attempts remain available for comparison. They are excluded from the current scores and difficulty calibration. The original Flint template generated reasoning despite the requested setting.</p>'
+            )
+            for r in earlier:
+                body.append(
+                    f"<div class=box><b>{esc(r['machine'])} / {esc(r['target'])}</b> · {'Complete' if r['complete'] else 'Stopped early'} · {esc(r['started_at'])}<p>{r['passes'] or 0} / {r['attempts']} trial passes · {failures(r['id'])}</p></div>"
+                )
         body.append(
-            '<p>A solution counts once if any trial passes. Times include every measured attempt. Compare matching task sets, trial counts and profiles. Earlier revisions remain in the downloads.</p><div class=row><a href="runs.csv">Run history</a><a href="trials.csv">Trial grades</a></div>'
+            '<p>A solution counts once if any trial passes. The mean includes partial credit across all recorded trials. Only full credit passes. Times include every measured attempt. Compare matching task sets, trial counts and profiles. Earlier revisions remain in the downloads.</p><div class=row><a href="runs.csv">Run history</a><a href="trials.csv">Trial grades</a></div>'
         )
         body.append(
             '<h2>How V2 is scored</h2><p>Code and SQL must pass every fixture. Structured answers earn credit for correct fields and must match every required field to pass. Operations grades cover the initial assessment (10%), final status (20%), host (5%), diagnosis (15%), action (15%), recovery (15%), metric (10%) and evidence (10%). Truncated responses fail.</p><a href="https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/benchmark-v2.md">Run V2 and interpret results</a><h2>Problem counts</h2><div class=grid>'
