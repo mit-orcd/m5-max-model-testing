@@ -48,16 +48,21 @@ def calibrate(db, cohort):
         rows = db.execute(
             """SELECT r.id FROM v2_runs r WHERE current_revision AND complete AND
         machine=? AND target=? AND json_extract(config,'$.trials')=3 AND
-        json_array_length(config,'$.tasks')=300 AND json_extract(config,'$.max_tokens')=32768 AND NOT EXISTS (SELECT 1 FROM v2_attempts a WHERE a.run=r.id AND a.passed IS NULL) ORDER BY julianday(finished_at) DESC,id LIMIT 1""",
+        json_array_length(config,'$.tasks')=300 AND json_extract(config,'$.max_tokens')=32768 ORDER BY julianday(finished_at) DESC,id LIMIT 1""",
             (item["machine"], item["target"]),
         ).fetchone()
         if not rows:
             return {}
         for task, n in db.execute(
-            "SELECT task,sum(passed) FROM v2_attempts WHERE run=? GROUP BY task", rows
+            "SELECT task,avg(passed) FROM v2_attempts WHERE run=? GROUP BY task HAVING count(passed)>0",
+            rows,
         ):
-            rates[task] = rates.get(task, 0) + n
-    return {t: n / (3 * len(cohort)) for t, n in rates.items()}
+            rates.setdefault(task, []).append(n)
+    return {
+        t: sum(values) / len(cohort)
+        for t, values in rates.items()
+        if len(values) == len(cohort)
+    }
 
 
 def publish(database, docs):
@@ -190,7 +195,7 @@ def publish(database, docs):
         body.append(
             "<p>"
             + (
-                "Difficulty is calibrated using the frozen AMD cohort."
+                "Difficulty averages the graded pass rates of all 18 AMD targets. Problems without a graded trial for every target remain provisional."
                 if rates
                 else "Difficulty labels are provisional. Calibration waits for complete three-trial runs for all 18 targets in the frozen AMD cohort."
             )
@@ -211,7 +216,11 @@ def publish(database, docs):
                     (t["family"] + " · " + t["variant"]) if t["family"] else t["name"]
                 )
                 title = t["id"] + " · " + name if t["family"] else t["id"]
-                tier = band(rates[t["id"]]) if rates else t["tier"]
+                tier = (
+                    band(rates[t["id"]])
+                    if t["id"] in rates
+                    else t["tier"] + " · provisional"
+                )
                 prompts = [p for p in (t["early_prompt"], t["prompt"]) if p]
                 blocks = "".join(f"<pre>{esc(p)}</pre>" for p in prompts)
                 body.append(

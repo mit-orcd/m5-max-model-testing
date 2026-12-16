@@ -48,7 +48,7 @@ Use the same output path and settings to resume. Each finished trial is saved at
 * Research and enterprise grade each required field equally. All fields must match for a pass. JSON field order is immaterial. Duplicate keys and missing or extra fields fail. Truncated answers are incomplete. Boolean values and numbers are distinct.
 * The report counts a problem as solved if any trial passes. It shows the trial pass count separately. Response time sums all requests including unsuccessful attempts and excludes grading time. Compare runs with matching coverage and settings. A missing run has no score.
 
-Difficulty starts with editorial estimates. Once all [18 AMD targets](../data/v2-cohort.json) have complete current-revision runs with three trials per problem and the default token budget, the site uses each target's latest qualifying run. Across 54 trials per problem the minimum pass rates are 90% for Foundation, 70% for Standard, 40% for Advanced, 15% for Expert and 5% for Extreme. Lower rates are Experimental.
+Difficulty starts with editorial estimates. Once all [18 AMD targets](../data/v2-cohort.json) have complete current-revision runs with three trials per problem and the default token budget, the site uses each target's latest qualifying run. Each model contributes its pass rate across graded trials with equal weight. A problem stays provisional if a model has no graded trials for it. The minimum pass rates are 90% for Foundation, 70% for Standard, 40% for Advanced, 15% for Expert and 5% for Extreme. Lower rates are Experimental.
 
 ## Publish and reproduce
 

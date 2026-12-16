@@ -152,3 +152,28 @@ class BudgetTests(unittest.TestCase):
                 ).fetchone(),
                 (1, 1),
             )
+
+    def test_incomplete_does_not_disqualify_model(self):
+        import sqlite3
+        from v2.pages import calibrate
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript((ROOT / "scripts/results_schema.sql").read_text())
+        db.execute("INSERT INTO machines VALUES ('amd','amd','{}')")
+        cohort = [dict(target=t, machine="amd") for t in ("a", "b")]
+        for target, grades in [("a", [1, None, None]), ("b", [0, 0, 0])]:
+            cfg = encode(dict(tasks=list(range(300)), trials=3, max_tokens=32768))
+            db.execute(
+                "INSERT INTO v2_runs(id,machine,target,current_revision,complete,config) VALUES (?,'amd',?,1,1,?)",
+                (target, target, cfg),
+            )
+            for i, grade in enumerate(grades):
+                db.execute(
+                    "INSERT INTO v2_attempts(run,task,trial,passed) VALUES (?,'example',?,?)",
+                    (target, i, grade),
+                )
+        db.execute(
+            "INSERT INTO v2_attempts(run,task,trial,passed) VALUES ('a','unfinished',0,NULL)"
+        )
+        self.assertEqual(calibrate(db, cohort), {"example": 0.5})
