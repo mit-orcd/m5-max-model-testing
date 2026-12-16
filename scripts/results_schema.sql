@@ -1,4 +1,4 @@
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 PRAGMA foreign_keys = ON;
 CREATE TABLE machines(id TEXT PRIMARY KEY, directory TEXT UNIQUE, spec TEXT NOT NULL);
 CREATE TABLE models(family TEXT PRIMARY KEY);
@@ -66,3 +66,24 @@ CREATE VIEW coding_history AS
     SELECT h.*, round(100.0*passes/observations,2) AS pass_percent
     FROM run_history h JOIN benchmarks USING(suite)
     WHERE category='coding' AND observations>0;
+
+-- The original V1 tables stay intact. A V2 trial has a different rubric and key.
+CREATE VIEW v1_history AS SELECT 1 AS benchmark_version,* FROM run_history;
+CREATE TABLE v1_grade_review(run INTEGER REFERENCES runs, task TEXT, trial INTEGER,
+    recorded INTEGER, reviewed INTEGER, PRIMARY KEY(run,task,trial));
+CREATE TABLE v2_tasks(id TEXT PRIMARY KEY, suite TEXT NOT NULL, name TEXT NOT NULL, tier TEXT,
+    fingerprint TEXT NOT NULL, prompt TEXT NOT NULL, early_prompt TEXT, family TEXT, variant TEXT);
+CREATE TABLE v2_runs(id TEXT PRIMARY KEY, machine TEXT REFERENCES machines, target TEXT, model TEXT,
+    weights TEXT, runtime TEXT, started_at TEXT, finished_at TEXT, config TEXT NOT NULL,
+    complete INTEGER, current_revision INTEGER, path TEXT UNIQUE, sha256 TEXT);
+CREATE TABLE v2_attempts(run TEXT REFERENCES v2_runs, task TEXT, trial INTEGER, fingerprint TEXT,
+    started_at TEXT, seconds REAL CHECK(seconds>=0), passed INTEGER, score REAL CHECK(score BETWEEN 0 AND 100),
+    grade TEXT, answers TEXT, finish TEXT, PRIMARY KEY(run,task,trial));
+CREATE VIEW v2_history AS SELECT 2 AS benchmark_version,r.id,r.machine,r.target,r.weights,r.runtime,
+    r.started_at,r.complete,r.current_revision,r.path,count(a.task) AS attempts,
+    count(DISTINCT a.task) AS attempted,sum(a.passed) AS passes,sum(a.seconds) AS seconds
+    FROM v2_runs r LEFT JOIN v2_attempts a ON r.id=a.run GROUP BY r.id;
+CREATE VIEW v2_missing AS SELECT r.id AS run,t.id AS task,
+    json_extract(r.config,'$.trials')-count(a.trial) AS remaining
+    FROM v2_runs r CROSS JOIN v2_tasks t LEFT JOIN v2_attempts a ON a.run=r.id AND a.task=t.id
+    WHERE r.current_revision GROUP BY r.id,t.id HAVING remaining>0;

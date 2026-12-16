@@ -1,0 +1,57 @@
+# Benchmark Version 2
+
+[Browse all V2 problems and results](https://mit-orcd.github.io/m5-max-model-testing/v2/) · [V1 archive and grading audit](https://mit-orcd.github.io/m5-max-model-testing/v1/) · [Database guide](results-database.md)
+
+V2 measures 300 problems. The original reports, prompt catalogue and machine comparisons remain available as V1. Keep the versions separate when comparing scores.
+
+| Suite | Problems | What the model does |
+|---|---:|---|
+| C | 30 | Implement functions that handle memory, parsing and boundary conditions |
+| Python | 30 | Solve data structure, stream processing and concurrency problems |
+| Bash | 25 | Process logs and files, update configuration and recover from failed changes |
+| SQL | 15 | Query SQLite fixtures with joins, windows, deduplication and reconciliation |
+| Maintenance | 20 | Repair two Python modules while preserving their interface |
+| Operations | 120 | Assess incidents, healthy controls and incomplete evidence across 40 Linux scenarios |
+| Research | 20 | Use an approved policy and signed report among 80 documents and cite both |
+| Enterprise | 40 | Extract, reconcile, route and prioritize structured business requests |
+
+## Run V2
+
+Use Python 3.11 or later with the [repository dependencies](../requirements.txt). Run these commands from the repository root. Validation uses the trusted reference solutions on your host and requires Bash, common Unix tools, gzip and a C compiler. It makes no inference requests.
+
+```bash
+python scripts/benchmark_v2.py list
+python scripts/benchmark_v2.py validate
+```
+
+Start a chat-completions server with enough context for the longest prompt plus 4,096 output tokens. Check the served model ID and record the exact weight file and runtime build. Select a registered machine ID from [the machine descriptors](../scripts/machines/). Set the six variables below for your server. Use a unique name for each run.
+
+```bash
+export MACHINE=strix-halo TARGET=example MODEL=served-model-id
+export WEIGHTS=example.gguf RUNTIME=runtime-build BASE_URL=http://127.0.0.1:8080/v1
+export RUN="data/v2-runs/$MACHINE/$TARGET-$(date -u +%Y%m%dT%H%M%SZ).json"
+
+docker build -f scripts/v2/Dockerfile -t m5-v2-grader:2 .
+python scripts/benchmark_v2.py run --base-url "$BASE_URL" \
+  --machine "$MACHINE" --target "$TARGET" --model "$MODEL" \
+  --weights "$WEIGHTS" --runtime "$RUNTIME" --output "$RUN"
+```
+
+For a smoke test, add `--suite enterprise --trials 1`. For one problem use `--task enterprise-invoice_lines`. Use a separate output file for each selection. Operations, enterprise and research can run without Docker. For an authenticated server, use `--api-key-env NAME` to read a key from the environment. Never include secrets in command metadata.
+
+Use the same output path and settings to resume. Each finished trial is saved atomically. A transport error interrupts the run and leaves earlier trials intact. The default HTTP timeout is 1,200 seconds per request and can be changed with `--timeout`. A full run makes 1,260 requests for 900 trials. The runner uses temperature zero and seed 42, so repeated trials measure repeatability. They are not independent samples of diverse answers.
+
+## What counts as a pass
+
+* C, Python, Bash, maintenance and SQL require all their executable checks to pass. The runner uses disposable, network-disabled Linux containers for generated code. It records the local image ID. Rebuild after grading changes and use the same image and architecture when comparing hosts. The Bash prompts use portable tools, including Python where allowed. Tests check behavior such as return codes, file content, quoting and rollback. They cannot prove every implementation constraint.
+* Operations sends independent 10:00 and noon UTC requests. The first sees only the evidence available by 10:00. The second must provide a status, host, diagnosis, action, recovery check, metric and evidence IDs. The status decisions earn 10 and 20 points respectively. Host identification earns 5, diagnosis, action and recovery earn 15 each, and the metric and evidence earn 10 each. Numeric answers allow 0.01 absolute error. An incorrect action or recovery always prevents a pass.
+* Research and enterprise grade each required field equally. All fields must match for a pass. JSON field order is immaterial. Duplicate keys, missing or extra fields, and truncated answers fail. Boolean values and numbers are distinct.
+* The report counts a problem as solved if any trial passes. It shows the trial pass count separately. Response time sums all requests including unsuccessful attempts and excludes grading time. Compare runs with matching coverage and settings. A missing run has no score.
+
+Difficulty starts with editorial estimates. Once all [18 AMD targets](../data/v2-cohort.json) have complete current-revision runs with three trials per problem and the default token budget, the site uses each target's latest qualifying run. Across 54 trials per problem the minimum pass rates are 90% for Foundation, 70% for Standard, 40% for Advanced, 15% for Expert and 5% for Extreme. Lower rates are Experimental.
+
+## Publish and reproduce
+
+Review the result JSON for sensitive content before contributing it. Keep every run under `data/v2-runs/` and run `python scripts/publish_results.py`. This rebuilds the database, V1 reports, V2 catalogue, downloads and results. Older revisions remain in history. The importer rechecks current structured answers and checks the metadata of executable grades. It never executes submitted code during publication.
+
+The V1 audit rechecks selected quality responses and operations responses with a matching grading key. It uses strict output checks and a limited interpreter for common Python string-reversal expressions. Unsupported equivalent expressions can fail this audit. The V1 operations review checks actions, recovery and numeric evidence. The audit preserves original scores and does not rerun historical models. Older Bash scores can depend on host utilities.

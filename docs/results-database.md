@@ -49,3 +49,18 @@ ORDER BY recorded_at, path;
 ```
 
 The 126-trial headline covers 41 coding problems and one research task, each attempted three times. The core decision quadrants exclude research. Cost per solution counts response seconds through the first pass or all attempts on failure, divided by distinct problems solved.
+
+## Versioned results
+
+Schema 2 preserves the original tables. The existing history CSV and machine reports describe V1. The combined SQLite download also includes the V2 catalogue and run evidence. Rebuild with the full publisher for both versions. A local single-directory import covers V1 only.
+
+| Query | Contents |
+|---|---|
+| `SELECT * FROM v1_history` | Original runs, including unselected records |
+| `SELECT * FROM v1_grade_review WHERE recorded <> reviewed` | Differences from the independent audit of selected responses |
+| `SELECT suite,count(*) FROM v2_tasks GROUP BY suite` | Current problem inventory |
+| `SELECT * FROM v2_history` | Every V2 run and its completion and revision flags |
+| `SELECT * FROM v2_missing` | Remaining trials for all 300 tasks per current run, including tasks outside a subset |
+| `SELECT * FROM v2_attempts` | Trial timing, raw answers, stop reasons and grades |
+
+[V2 run instructions and scoring](benchmark-v2.md) · [Run history](v2/runs.csv) · [Trial grades](v2/trials.csv)

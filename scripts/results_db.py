@@ -312,6 +312,10 @@ def build(dest, root=ROOT, local=None):
                     ORDER BY r.breadth DESC, coalesce(r.utc,r.recorded_at,'') DESC,a.path DESC) AS rank
                 FROM runs r JOIN artifacts a ON r.artifact=a.id WHERE eligible)
                 UPDATE runs SET selected=1 WHERE id IN (SELECT id FROM ranked WHERE rank=1)""")
+            if local is None:
+                from v2.storage import ingest
+
+                ingest(db, root)
             validate(db)
             db.commit()
             for name in ("machines", "artifacts", "runs", "trials"):

@@ -1,0 +1,206 @@
+"""Static version directory, scored run summaries and searchable prompt catalogue."""
+
+import csv, json, sqlite3
+from html import escape as esc
+from .core import COUNTS, ROOT, TIERS
+
+LABELS = dict(
+    c="C systems programming",
+    python="Python",
+    bash="Bash and Linux",
+    sql="SQL and data processing",
+    maintenance="Software maintenance",
+    operations="Linux operations and reliability",
+    research="Document research",
+    enterprise="Business workflows",
+)
+DESCRIPTION = dict(
+    c="Memory, parsing, boundaries and synchronization",
+    python="Streams, scheduling, concurrent work and data structures",
+    bash="Portable scripts, log handling and rollback",
+    sql="Rolling windows, joins, deduplication and reconciliation",
+    maintenance="Repair two interacting Python modules",
+    operations="40 families with incident, normal and incomplete evidence",
+    research="Decisions grounded in approved documents",
+    enterprise="Extraction, triage, multilingual requests and tool selection",
+)
+STYLE = """*{box-sizing:border-box}body{margin:0;background:#0c121c;color:#e6eef7;font:16px/1.55 system-ui,sans-serif}main{width:min(1120px,92%);margin:auto;padding-bottom:5rem}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;padding:22px 0;border-bottom:1px solid #324050}a{color:#85caff;text-underline-offset:4px}nav a{text-decoration:none}h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:18px 0}h2{margin:2.5rem 0 .5rem;letter-spacing:-.025em}p{max-width:85ch;color:#bdcddd}.tag{font-size:.78rem;letter-spacing:.13em;font-weight:700;color:#5de0c3;margin-top:3rem}.box{background:#15212f;border:1px solid #34495d;border-radius:12px;padding:1.2rem;margin-top:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.grid .box{margin:0}.big{font-size:2rem;font-weight:650;display:block}small{color:#b6c6d8}.track{background:#29394c;height:6px;border-radius:3px;margin:14px 0}.track i{display:block;background:#53d1be;height:100%;border-radius:3px}details{border-bottom:1px solid #2b3c50}summary{cursor:pointer;padding:12px 3px}summary small{float:right}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;font:14px/1.6 ui-monospace,monospace;background:#111c29;max-height:60vh;overflow:auto}input,select{color:inherit;background:#142333;padding:12px;font-size:1em;max-width:100%;border:1px solid #42617a;border-radius:6px}section{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #34495d}th{color:#9bdcd1}code{color:#99e1cc}.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}button{cursor:pointer}h3{margin-top:2rem}@media(max-width:650px){summary small{float:none;display:block}.box{padding:.9rem}}"""
+
+
+def page(title, body):
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Local model benchmarks</title><style>{STYLE}</style><main>
+<nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v2/">Version 2</a><a href="../v2/#problems">V2 prompts</a><a href="../results-data/">SQLite and history</a></nav>{body}</main></html>"""
+
+
+def band(p):
+    return next(
+        (
+            name
+            for cutoff, name in zip((0.9, 0.7, 0.4, 0.15, 0.05, 0), TIERS)
+            if p >= cutoff
+        )
+    )
+
+
+def calibrate(db, cohort):
+    rates = {}
+    for item in cohort:
+        rows = db.execute(
+            """SELECT r.id FROM v2_runs r WHERE current_revision AND complete AND
+        machine=? AND target=? AND json_extract(config,'$.trials')=3 AND
+        json_array_length(config,'$.tasks')=300 AND json_extract(config,'$.max_tokens')=4096 ORDER BY julianday(finished_at) DESC,id LIMIT 1""",
+            (item["machine"], item["target"]),
+        ).fetchone()
+        if not rows:
+            return {}
+        for task, n in db.execute(
+            "SELECT task,sum(passed) FROM v2_attempts WHERE run=? GROUP BY task", rows
+        ):
+            rates[task] = rates.get(task, 0) + n
+    return {t: n / (3 * len(cohort)) for t, n in rates.items()}
+
+
+def publish(database, docs):
+    db = sqlite3.connect(database)
+    db.row_factory = sqlite3.Row
+    try:
+        folder = docs / "v2"
+        folder.mkdir(exist_ok=True)
+        v1 = docs / "v1"
+        v1.mkdir(exist_ok=True)
+        cohort = json.loads((ROOT / "data/v2-cohort.json").read_text())
+        rates = calibrate(db, cohort)
+
+        def export(name, sql):
+            cur = db.execute(sql)
+            with (folder / name).open("w", newline="") as handle:
+                w = csv.writer(handle, lineterminator="\n")
+                w.writerow([x[0] for x in cur.description])
+                w.writerows(cur)
+
+        export("runs.csv", "SELECT * FROM v2_history ORDER BY started_at,id")
+        export(
+            "trials.csv",
+            "SELECT run,task,trial,seconds,passed,score,grade FROM v2_attempts ORDER BY run,task,trial",
+        )
+        export(
+            "v1-review.csv",
+            "SELECT machine,target,suite,task,trial,recorded,reviewed FROM v1_grade_review JOIN runs ON runs.id=run ORDER BY machine,target,suite,task,trial",
+        )
+        audits = []
+        for suite, old, new, n in db.execute(
+            "SELECT suite,sum(recorded),sum(reviewed),count(*) FROM v1_grade_review JOIN runs ON runs.id=run GROUP BY suite"
+        ):
+            audits.append(
+                f"<tr><td>{suite.title()}</td><td>{old:,} / {n:,}</td><td>{new:,} / {n:,}</td></tr>"
+            )
+        audit = f"""<h2 id="audit">Rechecking saved V1 responses</h2>
+<p>These are the same recorded answers under two grading rules. The original rankings remain unchanged. This audit does not measure performance on the new problems.</p>
+<section><table><tr><th>Suite</th><th>Original passes</th><th>Reviewed passes</th></tr>{"".join(audits)}</table></section>
+<p>Operations now requires an accepted action and recovery check. A calculation can cite the source containing all numeric inputs without citing an unrelated event. Quality checks exact outputs, JSON content and supported string-reversal expressions. <a href="../v2/v1-review.csv">Download the audit</a>.</p>"""
+        (v1 / "index.html").write_text(
+            page(
+                "Version 1",
+                """<div class=tag>VERSION 1 · HISTORICAL BASELINE</div><h1>Original benchmark results</h1><p>The headline covers 41 coding problems and one research question with three attempts each. Six brutal coding problems and 48 operations cases are reported separately. Some Bash questions requested macOS tools on Linux. Treat those scores as platform dependent.</p><div class=row><a href="../">All machines</a><a href="../decision-quadrants/">Decision quadrants</a><a href="../prompt-catalogue.html">V1 prompts</a><a href="../results-data/results.sqlite.gz">Combined database</a></div>"""
+                + audit,
+            )
+        )
+        history = list(
+            db.execute("SELECT * FROM v2_history ORDER BY started_at DESC,id")
+        )
+        current = [r for r in history if r["current_revision"]]
+        body = [
+            '<div class=tag>VERSION 2 · BENCHMARK LIBRARY</div><h1>300 problems across eight suites</h1><p>Explore the tasks, inspect the exact inputs and compare completed runs. Version 1 keeps its original scores and machine charts.</p><div class=row><a href="../v1/">Version 1 archive</a><a href="#results">V2 results</a><a href="#problems">Find a problem</a><a href="#audit">Grading audit</a><a href="../results-data/results.sqlite.gz">Download SQLite</a></div>',
+            '<h2 id="results">Model results</h2>',
+        ]
+        if not current:
+            body.append(
+                "<div class=box><strong>No model runs for this revision yet.</strong><br>Reference solutions check the graders. They do not earn a place in the rankings.</div>"
+            )
+        for r in current:
+            label = esc(r["machine"] + " / " + r["target"])
+            cfg = json.loads(
+                db.execute(
+                    "SELECT config FROM v2_runs WHERE id=?", (r["id"],)
+                ).fetchone()[0]
+            )
+            state = (
+                "Full suite"
+                if r["complete"] and len(cfg["tasks"]) == 300
+                else "Subset"
+                if r["complete"]
+                else "Incomplete"
+            )
+            body.append(
+                f"""<div class=box><b>{label}</b> · {state} · {esc(r["started_at"])}<p>{r["attempted"]} / 300 attempted · {r["passes"] or 0} / {r["attempts"]} trial passes · {r["seconds"] or 0:.1f} response seconds</p><small>{esc(r["runtime"])} · {esc(r["weights"])}</small>"""
+            )
+            for suite, n, solved, seconds in db.execute(
+                """SELECT t.suite,count(*),sum(ok),sum(cost) FROM
+             (SELECT task,max(passed) ok,sum(seconds) cost FROM v2_attempts WHERE run=? GROUP BY task) q
+             JOIN v2_tasks t ON q.task=t.id GROUP BY t.suite""",
+                (r["id"],),
+            ):
+                body.append(
+                    f'<p>{LABELS[suite]} · {solved} solved of {n} attempted · {seconds:.1f} s across all trials</p><div class=track><i style="width:{100 * solved / n}%"></i></div>'
+                )
+            body.append("</div>")
+        body.append(
+            '<p>A solution counts once if any trial passes. Times include every measured attempt. Compare matching task sets, trial counts and profiles. Earlier revisions remain in the downloads.</p><div class=row><a href="runs.csv">Run history</a><a href="trials.csv">Trial grades</a></div>'
+        )
+        body.append(
+            '<h2>How V2 is scored</h2><p>Code and SQL must pass every fixture. Structured answers earn credit for correct fields and must match every required field to pass. Operations grades cover the initial assessment (10%), final status (20%), host (5%), diagnosis (15%), action (15%), recovery (15%), metric (10%) and evidence (10%). Truncated responses fail.</p><a href="https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/benchmark-v2.md">Run V2 and interpret results</a><h2>Problem counts</h2><div class=grid>'
+        )
+        for suite, n in COUNTS.items():
+            body.append(
+                f'<div class=box><a href="#{suite}">{LABELS[suite]}</a><span class=big>{n}</span><div class=track><i style="width:{100 * n / 120:.1f}%"></i></div><small>{DESCRIPTION[suite]}</small></div>'
+            )
+        body.append(
+            "</div><h2>How grading works</h2><p>Code runs against executable checks. SQL queries run on three databases. Maintenance uses broken two-file programs. Research requires conclusions and source IDs. Enterprise workflows check the requested fields. Operations uses separate requests at 10:00 and noon. A full pass requires every field, including the recommended action, recovery check, evidence and any calculation.</p>"
+        )
+        body.append(
+            "<p>"
+            + (
+                "Difficulty is calibrated using the frozen AMD cohort."
+                if rates
+                else "Difficulty labels are provisional. Calibration waits for complete three-trial runs for all 18 targets in the frozen AMD cohort."
+            )
+            + " The six pass-rate bands start at 90%, 70%, 40%, 15%, 5% and 0%, from Foundation to Experimental.</p>"
+        )
+        body.append(
+            '<h2 id="problems">Problem catalogue</h2><div class=row><input type=search id=filter placeholder="Find a problem or family" aria-label="Find a problem"><a href="prompts.txt" download>Full text</a><a href="prompts.md" download>Markdown</a></div>'
+        )
+        markdown = []
+        plain = []
+        for suite in COUNTS:
+            body.append(f'<h3 id="{suite}">{LABELS[suite]}</h3>')
+            for t in db.execute(
+                "SELECT * FROM v2_tasks WHERE suite=? ORDER BY coalesce(family,name),variant",
+                (suite,),
+            ):
+                name = (
+                    (t["family"] + " · " + t["variant"]) if t["family"] else t["name"]
+                )
+                title = t["id"] + " · " + name if t["family"] else t["id"]
+                tier = band(rates[t["id"]]) if rates else t["tier"]
+                prompts = [p for p in (t["early_prompt"], t["prompt"]) if p]
+                blocks = "".join(f"<pre>{esc(p)}</pre>" for p in prompts)
+                body.append(
+                    f'<details id="{t["id"]}"><summary>{esc(title)} <small>{tier}</small></summary>{blocks}</details>'
+                )
+                markdown.append(
+                    "## "
+                    + title
+                    + "\n\n"
+                    + "\n\n".join("~~~~text\n" + p + "\n~~~~" for p in prompts)
+                )
+                plain.append(title + "\n\n" + "\n\n".join(prompts))
+        body.append(
+            """<script>const filter=document.getElementById('filter');filter.oninput=()=>document.querySelectorAll('details').forEach(d=>d.hidden=!d.querySelector('summary').textContent.toLowerCase().includes(filter.value.toLowerCase()));function show(){const el=document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS')el.open=true}show();onhashchange=show</script>"""
+        )
+        (folder / "index.html").write_text(page("Version 2", "".join(body) + audit))
+        (folder / "prompts.txt").write_text("\n\n".join(plain) + "\n")
+        (folder / "prompts.md").write_text(
+            "# Version 2 benchmark prompts\n\n" + "\n\n".join(markdown) + "\n"
+        )
+    finally:
+        db.close()

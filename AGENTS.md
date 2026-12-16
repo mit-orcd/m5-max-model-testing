@@ -2,6 +2,10 @@
 
 Read [README.md](README.md) for runner setup and [the database guide](docs/results-database.md) for selection rules. Run commands from the repository root in the project's Python environment.
 
+## Benchmark versions
+
+Keep original V1 grades and raw evidence intact. Use the [V2 runner and scoring guide](docs/benchmark-v2.md) for the 300-problem suite. Query `v2_history` and `v2_missing` separately from V1. Give each new run a unique path under `data/v2-runs/`. Resume only the same profile and revision. Validate reference answers with `python scripts/benchmark_v2.py validate`. Never treat references as model results. Rebuild both versions with `python scripts/publish_results.py`.
+
 ## Before scheduling benchmarks
 
 1. Check `git status -sb` and coordinate with anyone working on the same machine, result tree or generated reports. Identify who owns each run and who will rebuild the site.
