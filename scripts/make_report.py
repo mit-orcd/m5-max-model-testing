@@ -61,7 +61,7 @@ NAMES = {"qwen4-35b": "Qwen4-35B-A3B", "comet60": "Comet 60B-A12B", "hypernova60
          "qwen27-ollama": "qwen3.8-27b (Ollama GGUF)",
          "qwen35-vllm": "qwen3.5-35b (vLLM)",
          "north": "north-mini-code",
-         "laguna": "laguna-xs.2", "laguna-mlx": "laguna-xs.2 (MLX)",
+         "laguna": "laguna-xs-2.1", "laguna-mlx": "laguna-xs.2 (MLX)",
          "laguna21": "laguna-xs 2.1",
          "qwen38flash": "qwen3.8-flash-next 125B",
          "k2horizon": "k2-horizon 36B-A4B", "llama33": "llama-3.3 70b", "qwen3-30b": "qwen3 30b-a3b",
@@ -162,10 +162,9 @@ STACK = {"north": "Ollama", "ollama": "Ollama",
          "inkling2-mini": "llama.cpp Vulkan"}
 
 # Cross-machine join key: same weights, not the same target id. vLLM/Ollama are
-# extra stacks of the family. Laguna is the exception — the id means XS.2 on
-# the Mac and official XS-2.1 on Linux.
+# extra stacks of the family. All five pinned Laguna GGUF runs use XS-2.1.
 FAMILY_OVERRIDE = {
-    ("m5-max", "laguna"): "laguna-xs.2",
+    ("m5-max", "laguna"): "laguna-xs-2.1",
     ("m5-max", "laguna-mlx"): "laguna-xs.2",
     ("m5-max", "laguna21"): "laguna-xs-2.1",
     ("rtx-pro-6000", "laguna"): "laguna-xs-2.1",
@@ -1229,7 +1228,7 @@ def write_compare() -> None:
 <p><a href='decision-quadrants/'>Coding model decision quadrants by machine and across machines</a></p>
 <p class='note'>Join key is the <b>model family</b> (weights), not the target id.
 vLLM is the same family as llama.cpp on Linux, extra column — not a different model.
-Laguna is <b>not</b> joined: Mac <code>laguna</code> is XS.2, Linux is official XS-2.1.</p>
+All five machines used Laguna XS 2.1 Q4_K_M for the shared coding tests.</p>
 <p class='note'>A cell is shown only when that machine's run used the shared profile:
 temperature 0, seed 42, one 16384-token slot, C as <code>-std=gnu11</code>. Runs that
 differ in stack, context, or sampling are omitted. The raw files are still in each

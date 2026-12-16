@@ -8,6 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import make_report as report
 
 
+class ModelFamilyTests(unittest.TestCase):
+    def test_laguna_gguf_is_one_family_across_machines(self):
+        for spec in report.known_machines():
+            self.assertEqual(report.family_of(spec["id"], "laguna"), "laguna-xs-2.1")
+        self.assertNotEqual(report.family_of("m5-max", "laguna-mlx"), "laguna-xs-2.1")
+
+
 class FramingRunsTests(unittest.TestCase):
     def test_sampling_runs_do_not_require_pinned_coding_profile(self):
         with tempfile.TemporaryDirectory() as tmp:
