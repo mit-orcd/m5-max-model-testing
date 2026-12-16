@@ -76,6 +76,13 @@ def decision_quadrant(points, total, save, title="Choosing a coding model on AMD
 
 def read_attempts(results, tasks):
     runs = defaultdict(lambda: defaultdict(dict))
+    import results_db as store
+    if store.snapshot(results):
+        for row in store.coding_rows(results):
+            key = row["suite"], row["task"]
+            if key in tasks:
+                runs[row["target"]][key][row["trial"]] = row
+        return runs
     source = results / "csv/trials.csv"
     if not source.exists():
         return runs

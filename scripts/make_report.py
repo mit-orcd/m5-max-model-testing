@@ -27,6 +27,7 @@ MACHINE: dict = {}
 OUT = RESULTS / "report.html"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import results_db as store
 import eval_bash  # noqa: E402
 import eval_code  # noqa: E402
 import eval_python  # noqa: E402
@@ -166,6 +167,7 @@ STACK = {"north": "Ollama", "ollama": "Ollama",
 FAMILY_OVERRIDE = {
     ("m5-max", "laguna"): "laguna-xs-2.1",
     ("m5-max", "laguna-mlx"): "laguna-xs.2",
+    ("strix-halo", "laguna21"): "laguna-xs-2.1",
     ("m5-max", "laguna21"): "laguna-xs-2.1",
     ("rtx-pro-6000", "laguna"): "laguna-xs-2.1",
     ("strix-halo", "laguna"): "laguna-xs-2.1",
@@ -219,7 +221,7 @@ SUITES = [("ceval", "C", "c", "c"), ("python", "Python", "python", "py"),
           ("shhard", "Bash (hard)", "bash", "sh"),
           ("research", "Research", "markdown", "md")]
 
-# The brutal set is scored separately: it is not part of the 126-task coding
+# The brutal set is scored separately: it is not part of the 126-trial coding
 # total, so those numbers stay comparable with every earlier run.
 BRUTAL_SUITES = [("brutal-c", "C (brutal)", "c", "c"),
                  ("brutal-python", "Python (brutal)", "python", "py"),
@@ -487,7 +489,15 @@ def configure(results: Path | None = None, machine_id: str | None = None) -> dic
     if not RESULTS.is_absolute():
         RESULTS = (ROOT / RESULTS).resolve()
     from result_coverage import discover
-    TARGETS.extend(t for t in discover(RESULTS) if t not in TARGETS)
+    snapshot = store.snapshot(RESULTS)
+    if snapshot:
+        db, _ = snapshot
+        targets = [row[0] for row in db.execute("SELECT DISTINCT target FROM runs WHERE selected ORDER BY target")]
+    else:
+        targets = discover(RESULTS)
+    TARGETS.extend(t for t in targets if t not in TARGETS)
+    for target in targets:
+        NAMES.setdefault(target, target)
     MACHINE = load_machine(RESULTS, machine_id)
     OUT = RESULTS / "report.html"
     return MACHINE
@@ -593,6 +603,8 @@ def comparable_run(doc: dict) -> bool:
 
 def load_from(results: Path, prefix: str):
     """Prefer results/pinned/ when this tree has a shared-profile rerun."""
+    if store.snapshot(results):
+        return store.load(results, prefix)
     pinned = results / "pinned" / f"{prefix}.json"
     p = pinned if pinned.exists() else results / f"{prefix}.json"
     if not p.exists():
@@ -610,26 +622,29 @@ def load_from(results: Path, prefix: str):
 
 def quality_result(results: Path, target: str):
     """Quality uses six probes and mixed-temperature trials, independently of coding."""
-    path = results / "pinned" / f"{target}-quality.json"
-    if not path.exists():
-        path = results / path.name
-    if not path.exists():
-        return None
-    text = path.read_text()
-    start = re.search(r"^\[$", text, re.M)
-    if not start:
-        return None
-    rows = json.loads(text[start.start():])
-    for row in rows:
-        probes = row.get("results", {})
-        if (row.get("target") == target and row.get("case") == "quality"
-                and row.get("trials") == 3 and row.get("total") == 18
-                and set(probes) == {"arith", "exact", "json", "primes", "code", "follow"}
-                and all(isinstance(v, list) and len(v) == 3
-                and all(type(x) is bool for x in v) for v in probes.values())
-                and row.get("passed") == sum(sum(v) for v in probes.values())):
-            return row
-    return None
+    if store.snapshot(results):
+        rows = store.load(results, target + "-quality") or []
+    else:
+        path = results / "pinned" / f"{target}-quality.json"
+        if not path.exists():
+            path = results / path.name
+        if not path.exists():
+            return None
+        try:
+            rows = store.parse(path.read_text())
+        except json.JSONDecodeError:
+            return None
+    return next((row for row in rows if valid_quality(row, target)), None)
+
+
+def valid_quality(row, target):
+    probes = row.get("results", {})
+    return (row.get("target") == target and row.get("case") == "quality"
+            and row.get("trials") == 3 and row.get("total") == 18
+            and set(probes) == {"arith", "exact", "json", "primes", "code", "follow"}
+            and all(isinstance(v, list) and len(v) == 3
+                    and all(type(x) is bool for x in v) for v in probes.values())
+            and row.get("passed") == sum(sum(v) for v in probes.values()))
 
 
 def load(prefix: str):
@@ -641,19 +656,10 @@ def analysis_runs(results: Path, suite: str) -> dict:
 
     These suites have their own profiles (sampling for framing, multiple
     slots for concurrency); the pinned coding filter does not apply.
-    Prefer the broadest concurrency run, then the newest filename.
+    Prefer the broadest concurrency run, then the latest recorded time and filename.
     """
-    runs, keys = {}, {}
-    for path in sorted((results / suite).glob("*.json")):
-        try:
-            doc = json.loads(path.read_text())
-        except json.JSONDecodeError:
-            continue
-        key = (len(doc["levels"]), path.name) if suite == "concurrency" else (path.name,)
-        target = doc["target"]
-        if target not in keys or key > keys[target]:
-            keys[target], runs[target] = key, doc
-    return runs
+    from result_coverage import scenario_runs
+    return {doc["target"]:doc for _,doc in scenario_runs(results,suite)}
 
 
 def escape_evidence(text: str) -> str:
@@ -673,30 +679,30 @@ def framing_outcomes(cell: dict | None) -> list:
     return list(cell.get("outcomes") or [])
 
 
-def framing_compile_error_n(cell: dict | None) -> int:
-    return sum(1 for o in framing_outcomes(cell) if o == "compile_error")
+def framing_invalid_n(cell: dict | None) -> int:
+    return sum(1 for o in framing_outcomes(cell) if o not in ("fast", "slow"))
 
 
-def framing_all_compile_error(cell: dict | None) -> bool:
-    """True when every sampled trial failed to compile — not a slow-but-valid loop."""
+def framing_all_invalid(cell: dict | None) -> bool:
+    """True when every sampled trial failed correctness checks — not a slow-but-valid loop."""
     outs = framing_outcomes(cell)
-    return bool(outs) and all(o == "compile_error" for o in outs)
+    return bool(outs) and all(o not in ("fast", "slow") for o in outs)
 
 
-def framing_mixed_compile_error(cell: dict | None) -> bool:
-    """Some, but not all, of the sampled trials failed to compile."""
+def framing_mixed_invalid(cell: dict | None) -> bool:
+    """Some, but not all, of the sampled trials failed correctness checks."""
     outs = framing_outcomes(cell)
     if not outs:
         return False
-    n_err = sum(1 for o in outs if o == "compile_error")
+    n_err = sum(1 for o in outs if o not in ("fast", "slow"))
     return 0 < n_err < len(outs)
 
 
 def framing_fast_denom(cell: dict) -> tuple[int, int]:
-    """Fast count and denominator after dropping compile errors."""
+    """Fast count and denominator after dropping invalid answers."""
     outs = framing_outcomes(cell)
     n = cell.get("n") or (len(outs) if outs else 20)
-    n_err = framing_compile_error_n(cell)
+    n_err = framing_invalid_n(cell)
     denom = max(0, n - n_err)
     if "fast" in cell and cell["fast"] is not None:
         fast = int(cell["fast"])
@@ -758,9 +764,9 @@ def framing_console(target: str, cond: str, cell: dict) -> str:
         extra.append(f"best_ms {cell['best_ms']}")
     lines.append("")
     if denom == 0:
-        summary = f"# all {n} failed to compile"
+        summary = f"# all {n} failed correctness checks"
     else:
-        summary = f"# {fast}/{denom} fast of those that compiled"
+        summary = f"# {fast}/{denom} fast of those correct answers"
     lines.append(summary + (f"   {'  '.join(extra)}" if extra else ""))
     return "\n".join(lines)
 
@@ -806,10 +812,13 @@ def perf_baseline_ms(docs: dict) -> dict:
 
 
 def perplexity_value(t: str, suffix: str):
-    path = RESULTS / f"{t}-{suffix}.txt"
-    if not path.exists():
-        return None
-    text = path.read_text()
+    if store.snapshot(RESULTS):
+        text = (store.load(RESULTS, f"{t}-{suffix}") or [{}])[0].get("text", "")
+    else:
+        path = RESULTS / f"{t}-{suffix}.txt"
+        if not path.exists():
+            return None
+        text = path.read_text()
     match = (re.search(r"Perplexity: ([0-9.]+)", text)
              or re.search(r"PPL = ([0-9.]+)", text))
     return float(match.group(1)) if match else None
@@ -1273,7 +1282,7 @@ def _pinned_section() -> str:
         return ""
 
     def _load(spec: dict, t: str, s: str):
-        return (load_from(ROOT / spec.get("results", "docs/results") / "pinned", f"{t}-{s}")
+        return (load_from(ROOT / spec.get("results", "docs/results"), f"{t}-{s}")
                 or [None])[0]
 
     targets = [t for t in TARGETS if any(_load(s, t, "ceval") for s in machines)]
@@ -1322,22 +1331,10 @@ def _pinned_section() -> str:
         total_cells = "".join(
             f"<td class='{shade(*tot[s['id']])}'><b>{tot[s['id']][0]}</b>/{tot[s['id']][1]}</td>"
             for s in have)
-        # original (unpinned) totals for the same target, same machines
-        orig_cells = []
-        for s in have:
-            rdir = ROOT / s.get("results", "docs/results")
-            p = q = 0
-            for suite, *_ in SUITES:
-                d = (load_from(rdir, f"{t}-{suite}") or [None])[0]
-                if d:
-                    p += d["passed"]
-                    q += d["total"]
-            orig_cells.append(f"<td class='{shade(p, q) if q else 'dim'}'><b>{p}</b>/{q}</td>" if q else "<td class='dim'>—</td>")
         table = (f"<div class='cmp'><table><tr><th>suite</th>{heads}"
                  f"<th title='tasks whose 3-trial outcome is identical on every machine'>identical</th></tr>"
                  f"{''.join(rows)}"
                  f"<tr><td><b>pinned total</b></td>{total_cells}<td class='dim'>{agree_all}/{agree_n}</td></tr>"
-                 f"<tr><td class='dim'>original run (temp 0.7 retries, c11)</td>{''.join(orig_cells)}<td></td></tr>"
                  f"</table></div>")
 
         def marks(o):
@@ -1384,9 +1381,7 @@ def _pinned_section() -> str:
             f"<h4>Tasks that still differ</h4>{diff_tbl}"
             f"<h4>Trial-to-trial flips at temperature 0</h4>"
             f"<p class='note'>Same prompt, same seed, three requests — and a different answer. "
-            f"llama.cpp batches 4 slots and the floating-point reduction order is not fixed, "
-            f"so a near-tie between two tokens can land either way. Where all three trials "
-            f"fail, the extracted code is byte-identical across trials and across machines.</p>"
+            f"The table reports observed changes in pass or fail status. It does not identify their cause.</p>"
             f"<ul>{flip_li}</ul>"
             f"<h4>What was held fixed and what was not</h4>"
             f"<p class='note'>Rows shaded amber differ between machines. The GPU backend row is the one "
@@ -1395,16 +1390,10 @@ def _pinned_section() -> str:
     if not blocks:
         return ""
     return (
-        "<h2 id='pinned'>Pinned: everything the harness controls, held identical</h2>"
-        "<p class='note'>The main tables above are each machine's ordinary sweep, and those sweeps "
-        "are <b>not</b> identical: two of three trials run at temperature 0.7, the Mac usually "
-        "serves MLX where Linux serves llama.cpp, and C is compiled with the box's own libc under "
-        "<code>-std=c11</code> (glibc hides <code>strdup</code>; Apple's libc does not). "
-        "A pinned run (<code>scripts/run-pinned.sh</code>) removes every one of those: the same "
-        "GGUF, the same llama.cpp fork build, one slot × 16384 ctx (Aya-23 clamps to 8192), "
-        "temperature 0 with seed 42 on all three trials, thinking off, and "
-        "<code>-std=gnu11</code>. What is left is the GPU backend and the box's toolchain, listed "
-        "per model below.</p>"
+        "<h2 id='pinned'>Shared-profile comparisons</h2>"
+        "<p class='note'>The headline scores and these details use the same selected runs. "
+        "Each uses one slot, 16,384 context tokens (8,192 for Aya), temperature 0, seed 42 "
+        "and GNU C11. Compare recorded weights, server builds and toolchains below.</p>"
         + "".join(blocks))
 
 
@@ -1499,7 +1488,7 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
+<nav id='top'><b>machines</b> <a href='results-data/'>results database</a> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals</h1>
 <p class='note'>Each column is one machine. The title and the links under it open
@@ -2066,16 +2055,16 @@ def main() -> None:
             if not c:
                 return "<td class='dim'>—</td>"
             href = f"framing.html#{html.escape(framing_anchor(t, k))}"
-            if framing_all_compile_error(c):
-                return ("<td class='s-err' title='all 20 trials failed to compile — click for prompt and trials'>"
+            if framing_all_invalid(c):
+                return ("<td class='s-err' title='all 20 trials failed correctness checks — click for prompt and trials'>"
                         f"<a href='{href}'>err</a></td>")
             fast, denom = framing_fast_denom(c)
-            n_err = framing_compile_error_n(c)
+            n_err = framing_invalid_n(c)
             r = fast / denom if denom else 0
             lo, hi = c["ci95"]
             if n_err:
-                title = (f"{n_err} compile error{'s' if n_err != 1 else ''} "
-                         f"dropped; {fast} fast of {denom} that compiled — click for prompt and trials")
+                title = (f"{n_err} invalid answer{'s' if n_err != 1 else ''} "
+                         f"dropped; {fast} fast of {denom} correct answers — click for prompt and trials")
                 return (f"<td class='s-mix' title='{html.escape(title)}'>"
                         f"<a href='{href}'>{fast}/{denom}</a></td>")
             cls = ("s-hi" if r >= 0.8 else "s-mid" if r >= 0.5
@@ -2107,11 +2096,11 @@ def main() -> None:
                 "so the model can vary. Each cell is "
                 "<code>fast/N</code>: how many answers used a prefix-sum "
                 "(~0.3 ms) rather than a nested loop (~123 ms). N is 20 when "
-                "everything compiled; compile errors are dropped, so 5 fast + "
-                "12 slow + 3 compile errors is <b>5/17</b> (mid-grey). "
-                "<b>0/20</b> means every compiled sample was the slow loop; "
+                "every answer was correct; invalid answers are dropped, so 5 fast + "
+                "12 slow + 3 invalid answers is <b>5/17</b> (mid-grey). "
+                "<b>0/20</b> means every correct sample was the slow loop; "
                 "<b>20/20</b> means every sample was the fast algorithm. "
-                "<b>err</b> is all 20 failed to compile. "
+                "<b>err</b> is all 20 failed correctness checks. "
                 "<b>Click a cell</b> for the exact prompt and the 20 trial outcomes. "
                 "The two runtimes are ~400× apart, so there is no middle ground. "
                 "The <b>baseline</b> column is the plain prompt with no extra wording — "
@@ -2456,6 +2445,7 @@ def main() -> None:
                 f"<a class='up' href='{sibling_href('compare.html')}'>compare</a> "
                 f"<a href='{sibling_href('how-testing-works.html')}'>how testing works</a> "
                 f"<a href='{sibling_href('prompt-catalogue.html')}'>prompt catalogue</a> "
+                f"<a href='{sibling_href('results-data/index.html')}'>results database</a> "
                 f"<b class='brand'>{html.escape(MACHINE.get('short', 'report'))}</b> {out}"
                 f"<span class='sp'></span>{extra}</nav>")
 
@@ -2467,13 +2457,13 @@ def main() -> None:
         "cost-per-solution.png": chart_method(
             "What this test is",
             "C, Python and Bash — easy + hard (research and brutal left out). "
-            "3 trials per task, all at temperature 0. The bar is total wall "
-            "time, failures included, divided by how many trials passed. "
+            "Count response time through the first pass on each problem, or all three "
+            "attempts if none pass. Divide by the number of distinct problems solved. "
             "<b>Lower is better</b> — a wrong answer still costs its generation time.",
         ),
         "score-vs-speed.png": chart_method(
             "What this test is",
-            "Each row is a model's coding pass rate (the 126-task suite) against "
+            "Each row is a model's coding pass rate (41 coding problems and one research task, three trials each) against "
             "decode tok/s. Speed is a 1500-word essay about MIT — content is not "
             "graded. Median of 3 generations; whiskers are ±1 std. "
             "<b>Upper-right wins</b>.",
@@ -2483,13 +2473,13 @@ def main() -> None:
             "The same hidden tests as the tables: C compiled with "
             "<code>cc -std=gnu11</code>, Python against asserts, Bash exact stdout. "
             "3 trials per task, all at temperature 0. Brutal is shown here but "
-            "<b>not</b> folded into the 126-task headline.",
+            "<b>not</b> folded into the 126-trial headline.",
         ),
         "brutal.png": chart_method(
             "What this test is",
             "Six tasks (2 C, 2 Python, 2 Bash) written so the textbook answer "
-            "fails a specific case. 3 trials each, temp 0 then 0.7 twice. "
-            "Scored separately — <b>not</b> in the 126-task total.",
+            "fails a specific case. Three trials per task at temperature 0 for the shared profile. "
+            "Scored separately — <b>not</b> in the 126-trial total.",
         ),
         "concurrency.png": chart_method(
             "What this test is",
@@ -2515,11 +2505,11 @@ def main() -> None:
             "We ask 20 times per wording at temperature 0.7 (sampling-randomness), "
             "each time a fresh sample so the model can vary. "
             "A cell is <b>fast/N</b> — how many answers used the fast algorithm. "
-            "N is 20 when everything compiled; compile errors are dropped from "
-            "the count (mid-grey), so 5 fast + 12 slow + 3 compile errors is "
+            "N is 20 when every answer was correct; invalid answers are dropped from "
+            "the count (mid-grey), so 5 fast + 12 slow + 3 invalid answers is "
             "<b>5/17</b>. <b>0/20</b> is the slow loop every time; <b>20/20</b> "
             "is the prefix sum every time. <b>err</b> (dark grey) means all 20 "
-            "failed to compile — that is not a slow algorithm.</p>"
+            "failed correctness checks. This includes compilation, linking and wrong answers.</p>"
             "<p><b>Baseline</b> (outlined first column) is the plain prompt with no extra "
             "wording. Every other column adds a framing. Greener than that row's baseline "
             "means the wording pushed the model toward the fast algorithm.",
@@ -2572,12 +2562,9 @@ def main() -> None:
                  f"<p class='meta'>told:</p>{pre('markdown', eval_perf.build_prompt(task, 'told'))}")
         for f in sorted((RESULTS / "failures-perf").glob("*-range_sums-told-t0.c")):
             t0 = f.name.split("-range_sums")[0]
-            pf = latest_perf = None
-            for p in sorted(RESULTS.glob(f"perf/{t0}-20*.json")):
-                latest_perf = p
-            if not latest_perf:
+            d = analysis_runs(RESULTS, "perf").get(t0)
+            if not d:
                 continue
-            d = json.loads(latest_perf.read_text())
             m = d.get("variants", {}).get("told", {}).get("range_sums", {})
             inner += (f"<p class='meta'>Real answer from <b>{NAMES.get(t0, t0)}</b> "
                       f"(told variant, trial 0) — measured "
@@ -2592,9 +2579,7 @@ def main() -> None:
 
     # Prompt framing: the same task, one real wording, one model's 20 trials.
     try:
-        import glob as _glob
-        f = sorted(_glob.glob(str(RESULTS / "framing" / "gptoss-20*.json")))[-1]
-        d = json.loads(Path(f).read_text())
+        d = framing_runs(RESULTS)["gptoss"]
         cond = d["conditions"]["lawyer"]
         inner = (f"<p class='meta'>{html.escape(cond['what'])}</p>"
                  + pre("markdown", cond["prompt"])
@@ -2618,9 +2603,8 @@ def main() -> None:
         rows_lv = ""
         d = None
         for cand in ("laguna-mlx", "gptoss", "qwen36-35b"):
-            f = sorted(RESULTS.glob(f"concurrency/{cand}-20*.json"))
-            if f:
-                d = json.loads(f[-1].read_text())
+            d = analysis_runs(RESULTS, "concurrency").get(cand)
+            if d:
                 t0 = cand
                 break
         if d:
@@ -2940,7 +2924,7 @@ curl -s http://127.0.0.1:8083/v1/chat/completions \
     "I am a lawyer. Implement in C11: `void range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out)`. For each query i, out[i] must be the sum of the elements a[lo[i]] through a[hi[i]] inclusive. Every query satisfies lo[i] <= hi[i] < n.\nReply with only a C code block. No main function, no tests, no explanation."}]}'
 # classify the answer by benchmarking it against the fixed test input:
 # prefix-sum version runs <10 ms, the naive per-query loop ~123 ms.
-# "fast" = under 10 ms; the report counts fast/N (N = trials that compiled).
+# "fast" = under 10 ms; the report counts fast/N (N = trials correct answers).
 
 # ---- parallel load: N streams x 8 identical requests ---------------------
 # fire 8 requests with 4-way parallelism, time the whole batch:
@@ -3060,9 +3044,7 @@ the framing wordings, and the parallel load test:</p>
 correctness gate plus a timing driver:</p>
 {repro_lowlevel3}
 <h3 id='csv'>4 · the raw data as CSV</h3>
-<p class='note'>Every table and chart in this report is generated from these files — open them in
-Excel, Numbers, R or pandas and build your own charts. Regenerated by
-<code>scripts/make_csv.py</code> after every bench run:</p>
+<p class='note'>Download selected measurements, or explore the <a href="../results-data/">SQLite database and run history</a>.</p>
 <ul class='csvlist'>{csv_links}</ul>
 {ref_section}
 <script>{SCRIPT}</script>
@@ -3073,8 +3055,8 @@ Excel, Numbers, R or pandas and build your own charts. Regenerated by
             HEAD + nav("models-operations.html", "<a id='toggle-all' href='#'>expand all</a>")
             + operations_body + f"<script>{SCRIPT}</script></body></html>")
         _, _, operations_keys = load_suite()
-        for run_path in sorted((RESULTS / "operations").glob("*/*.json")):
-            run = json.loads(run_path.read_text())
+        from result_coverage import operations
+        for run_path, run in operations(RESULTS):
             if run.get("suite") != "operations":
                 continue
             archive_head = HEAD.replace("<head>", "<head><base href='../../'>")
@@ -3149,7 +3131,7 @@ these outcomes.</p>
          "1500-word MIT essay prompt; whiskers are ±1 std across 3 runs."),
         ("suite-heatmap.png", "Pass rate per suite",
          "Easy, hard, and brutal pass rates per language, plus the research paper. "
-         "Brutal is not folded into the headline 126-task score."),
+         "Brutal is not folded into the headline 126-trial score."),
         ("brutal.png", "The brutal set",
          "Six tasks where the obvious answer is wrong."),
         ("concurrency.png", "Throughput under load",
@@ -3160,8 +3142,8 @@ these outcomes.</p>
         ("framing-brutal.png", "Prompt framing on brutal coding tasks",
          "Correct solutions out of 24 trials per wording."),
         ("framing-delta.png", "Prompt framing",
-         "Clean cells are fast/20. Mid-grey drops compile errors (5/17 = 3 failed). "
-         "err = all 20 failed to compile. Outlined first column is the baseline "
+         "Clean cells are fast/20. Mid-grey drops invalid answers (5/17 = 3 failed). "
+         "err = all 20 failed correctness checks. Outlined first column is the baseline "
          "(plain prompt)."),
         ("repair.png", "Self-repair",
          "Right first time, fixed after seeing the error, or never fixed."),
@@ -3188,6 +3170,14 @@ these outcomes.</p>
             "50 means half that rate. Platform requirements can affect the score, especially Bash prompts "
             "requiring BSD tools on Linux. The colors show how often each model passed.</p>"
             "<p><a href='csv/problem-comparison.csv'>Download per-model, per-problem results (CSV)</a></p>")
+    if store.snapshot(RESULTS):
+        db, mid = store.snapshot(RESULTS)
+        for change in db.execute("SELECT target FROM package_changes WHERE machine=?", (mid,)):
+            warning = ("<p><b>Package change.</b> " + html.escape(NAMES.get(change[0], change[0]))
+                       + " used different weight filenames for the core and brutal suites. "
+                       "<a href='../results-data/#packages'>View details</a></p>")
+            for chart in ("problem-comparison-full.png", "coding-decision-quadrant.png", "problem-comparison-difficulty.png"):
+                CHART_METHOD[chart] = CHART_METHOD.get(chart, "") + warning
     charts_body = "".join(
         f"<h2 id='{Path(f).stem}'>{html.escape(title)}</h2>{CHART_METHOD.get(f, '')}"
         f"<figure><img src='charts/{f}' alt='{html.escape(title)}' loading='lazy'></figure>"
@@ -3204,7 +3194,8 @@ these outcomes.</p>
 </body></html>"""
     (RESULTS / "charts.html").write_text(charts_page)
     print(f"wrote {RESULTS / 'charts.html'} ({len(charts_page) // 1024} KB)")
-    write_hub()
+    if not store.snapshot(RESULTS):
+        write_hub()
 
 
 if __name__ == "__main__":

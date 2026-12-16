@@ -120,6 +120,11 @@ run() (  # run <suite-file> <script> <args...>
     echo "  $t $suite produced incomplete or invalid results" >&2
     return 1
   fi
+  # Preserve previous evidence, including partial output from an interrupted run.
+  if [[ -s "$f" ]]; then
+    archive="$(mktemp -d "$OUT/../history-XXXXXXXX")" || return
+    cp -p -- "$f" "$archive/$(basename "$f")" || return
+  fi
   mv -f -- "$tmp" "$f"
 )
 
@@ -139,4 +144,5 @@ fi
 run speed bench --case both --timeout 1200 || exit $?
 
 kill "$server_pid" 2>/dev/null || true
+"$PY" "$ROOT/scripts/results_db.py" --local "$ROOT/results" --output "$ROOT/local-results.sqlite" || exit $?
 echo "PINNED DONE $t ($(date +%H:%M:%S))"

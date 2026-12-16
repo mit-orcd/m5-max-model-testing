@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import eval_code
 import eval_perf
-from bench import TARGETS, complete_openai_full
+from bench import TARGETS, evaluator_version, complete_openai_full
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "framing"
 FAST_MS = 10.0   # reference fast answer is 0.29 ms, naive is ~123 ms
@@ -233,7 +233,7 @@ def main() -> int:
         if unknown:
             ap.error(f"unknown condition(s): {', '.join(unknown)}")
 
-    started = dt.datetime.now()
+    started = dt.datetime.now().astimezone()
     doc = run_target(args.target, args.trials, args.timeout, only=args.only)
     if args.only:
         prev = latest_doc(args.target)
@@ -243,6 +243,8 @@ def main() -> int:
             doc["conditions"] = merged
             doc["merged_from"] = prev.get("date")
     attach_p_vs_bare(doc)
+    doc["evaluator_version"] = evaluator_version(__file__)
+    doc["started_at"] = started.astimezone(dt.timezone.utc).isoformat()
     doc["date"] = started.strftime("%Y-%m-%d %H:%M")
     RESULTS.mkdir(parents=True, exist_ok=True)
     path = RESULTS / f"{args.target}-{started.strftime('%Y%m%d-%H%M%S')}.json"

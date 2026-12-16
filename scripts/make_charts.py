@@ -13,9 +13,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import argparse
 import make_report as mr
 from make_report import (TARGETS, SIDELINED, NAMES, ARCH, SUITES, BRUTAL_SUITES,
-                         load, configure, framing_all_compile_error,
-                         framing_mixed_compile_error, framing_fast_denom,
-                         framing_compile_error_n, PERF_TASKS, PERF_VARIANTS,
+                         load, configure, framing_all_invalid,
+                         framing_mixed_invalid, framing_fast_denom,
+                         framing_invalid_n, PERF_TASKS, PERF_VARIANTS,
                          PERF_SLOTS, perf_entry, perf_has_code, perf_solved_n,
                          perf_complete, perf_baseline_ms)
 
@@ -196,7 +196,7 @@ else:
 
 # ---- 2. per-suite heatmap --------------------------------------------------
 # Easy / hard / brutal per language, then the research paper. Brutal stays
-# out of the headline 126-task score so historical totals stay comparable,
+# out of the headline 126-trial score so historical totals stay comparable,
 # but it belongs next to the other pass rates so you can see the drop.
 HEATMAP = [("ceval", "C"), ("chard", "C hard"), ("brutal-c", "C brutal"),
            ("python", "Py"), ("pyhard", "Py hard"), ("brutal-python", "Py brutal"),
@@ -205,33 +205,13 @@ HEATMAP = [("ceval", "C"), ("chard", "C hard"), ("brutal-c", "C brutal"),
 data = []
 keep = []
 for t in ms:
-    if t == "kimi-k3":
-        continue  # one referee row below — not also from brutal JSONs
     row = []
     for s, _ in HEATMAP:
         v = (load(f"{t}-{s}") or [None])[0]
         row.append(v["passed"] / v["total"] if v and v["total"] else np.nan)
     if not all(np.isnan(row)):
         data.append(row); keep.append(t)
-# The referee has no easy/hard JSONs; graded solutions on disk give a
-# 100%-per-suite row (one attempt per task, research not run).
-ref_dir = mr.RESULTS / "referee" / "kimi-k3"
-if ref_dir.is_dir() and "kimi-k3" not in keep:
-    row = []
-    for s, _ in HEATMAP:
-        if s in ("ceval", "chard"):
-            row.append(1.0 if list(ref_dir.glob("*.c")) else np.nan)
-        elif s in ("python", "pyhard"):
-            row.append(1.0 if list((ref_dir / "py").glob("*.py")) else np.nan)
-        elif s in ("bash", "shhard"):
-            row.append(1.0 if list((ref_dir / "sh").glob("*.sh")) else np.nan)
-        elif s.startswith("brutal"):
-            v = (load(f"kimi-k3-{s}") or [None])[0]
-            row.append(v["passed"] / v["total"] if v and v["total"] else np.nan)
-        else:
-            row.append(np.nan)  # research: not run
-    if not all(np.isnan(row)):
-        data.append(row); keep.append("kimi-k3")
+# A source file alone does not establish a measured pass rate.
 fig, ax = plt.subplots(figsize=(11.5, max(5, .32 * max(len(keep), 1))))
 if skip_empty(data, fig, "suite-heatmap.png"):
     pass
@@ -352,12 +332,12 @@ for t in fr:
             row.append(np.nan); nrow.append(20)
             krow.append("miss"); frow.append(0)
             continue
-        if framing_all_compile_error(cell):
+        if framing_all_invalid(cell):
             row.append(np.nan); nrow.append(cell.get("n") or 20)
             krow.append("err"); frow.append(0)
             continue
         fast, denom = framing_fast_denom(cell)
-        if framing_mixed_compile_error(cell) or framing_compile_error_n(cell):
+        if framing_mixed_invalid(cell) or framing_invalid_n(cell):
             row.append(np.nan)
             krow.append("mix")
         else:
@@ -567,6 +547,6 @@ from problem_comparison import compare_problems
 compare_problems(mr.RESULTS, NAMES, save)
 
 # Refresh the shared gallery when rebuilding a registered machine.
-if mr.RESULTS.resolve() in {(mr.ROOT / m['results']).resolve() for m in mr.known_machines()}:
+if not mr.store.snapshot(mr.RESULTS) and mr.RESULTS.resolve() in {(mr.ROOT / m['results']).resolve() for m in mr.known_machines()}:
     from make_decision_quadrants import build
     build()

@@ -2,7 +2,7 @@
 
 Benchmark local language models on your own hardware. Measure generation speed, run generated code against hidden tests, and see whether a model can diagnose system problems from logs. The suite scores answers with code and recorded evidence.
 
-[Browse machine results](https://mit-orcd.github.io/m5-max-model-testing/) · [Compare models](https://mit-orcd.github.io/m5-max-model-testing/compare.html) · [Explore the prompts](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.html)
+[Browse machine results](https://mit-orcd.github.io/m5-max-model-testing/) · [Compare models](https://mit-orcd.github.io/m5-max-model-testing/compare.html) · [Results database and history](docs/results-data/index.html) · [Explore the prompts](https://mit-orcd.github.io/m5-max-model-testing/prompt-catalogue.html)
 
 Older results use different server builds, context sizes and slot counts. Rankings are provisional. Check the recorded settings when comparing runs.
 
@@ -122,6 +122,16 @@ bash scripts/run-pinned.sh "$TARGET"
 
 This runner starts and stops its own server, uses one slot, 16,384 tokens of context, temperature 0 and seed 42 by default. It saves speed, research and easy/hard C, Python and Bash results under `results/pinned/`. It validates existing files before resuming. The other suites above have their own settings. The older `scripts/run-all-benchmarks.sh` covers speed, quality, C and perplexity only.
 
+### Check your saved results
+
+Run this from the same checkout to create a local SQLite index. The pinned runner also does this after a successful run.
+
+```bash
+python scripts/results_db.py --local results --output local-results.sqlite
+```
+
+The index only reads the supplied directory. It labels an unregistered machine `local`. Review the `run_history` view for all runs and `missing_tests` for missing or ineligible comparisons. A gap can mean a different profile or an optional suite. Check the evidence before rerunning a test.
+
 ## Contribute results
 
 **Prefer a pull request.** Include the raw output and enough information for someone else to reproduce it. Add a short `results/run-notes.md` with the machine and accelerator, memory, OS, model identifier and revision, quantization, runtime build, server command, trial counts, and any skipped or interrupted tests. Include the saved benchmark revision, failure samples and settings alongside the scores.
@@ -133,6 +143,20 @@ On a branch in your fork, copy the new files into the matching `docs/results*/` 
 ```bash
 tar -czf "benchmark-results-$TARGET.tar.gz" results/
 ```
+
+## Rebuild the published reports
+
+The raw results in Git are the source of record. Contributors only need to send the raw files and run notes. Maintainers can rebuild the SQLite snapshot, machine galleries, CSVs, comparison pages and decision quadrants with one command. No models or running servers are needed.
+
+```bash
+python scripts/publish_results.py
+```
+
+The publisher stages the build, checks the scores and trial exports, and writes the generated site under `docs/`. Review the Git diff before publishing. The standalone report scripts remain available for previews. For an index alone, run `python scripts/results_db.py`.
+
+- [Download the SQLite snapshot](docs/results-data/results.sqlite.gz) and decompress it before opening.
+- [Run history](docs/results-data/history.csv) · [Coding trends](docs/results-data/coding-history.csv) · [Coverage gaps](docs/results-data/missing.csv)
+- [Selection rules, timestamps and example queries](docs/results-database.md)
 
 ## How the testing works
 

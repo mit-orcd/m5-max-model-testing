@@ -34,7 +34,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import eval_code
-from bench import TARGETS, RssSampler, _openai_pids
+from bench import TARGETS, evaluator_version, RssSampler, _openai_pids
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "concurrency"
 LEVELS = (1, 2, 4, 8, 12, 16)
@@ -194,7 +194,7 @@ def main() -> int:
 
     levels = [int(x) for x in args.levels.split(",") if x.strip()]
     tasks = build_prompts()
-    started = dt.datetime.now()
+    started = dt.datetime.now().astimezone()
 
     out_levels = []
     for level in levels:
@@ -215,6 +215,8 @@ def main() -> int:
     doc = {
         "target": args.target,
         "model": TARGETS[args.target]["model"],
+        "evaluator_version": evaluator_version(__file__),
+        "started_at": started.astimezone(dt.timezone.utc).isoformat(),
         "date": started.strftime("%Y-%m-%d %H:%M"),
         "workload": f"{WORKLOAD} C tasks, identical at every level",
         "tasks": [t["name"] for t in tasks],

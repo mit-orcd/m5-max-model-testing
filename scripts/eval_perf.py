@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eval_bash
 import eval_code
 import eval_python
-from bench import TARGETS, complete_openai_full
+from bench import TARGETS, evaluator_version, complete_openai_full
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "perf"
 PY = str(Path(__file__).resolve().parent.parent / ".venv" / "bin" / "python")
@@ -417,8 +417,10 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    started = dt.datetime.now()
+    started = dt.datetime.now().astimezone()
     doc = run_target(args.target, args.trials, args.timeout, args.dump_code)
+    doc["evaluator_version"] = evaluator_version(__file__)
+    doc["started_at"] = started.astimezone(dt.timezone.utc).isoformat()
     doc["date"] = started.strftime("%Y-%m-%d %H:%M")
     RESULTS.mkdir(parents=True, exist_ok=True)
     path = RESULTS / f"{args.target}-{started.strftime('%Y%m%d-%H%M%S')}.json"

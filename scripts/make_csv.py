@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Export every benchmark's raw results as CSVs into results/csv/.
 
-The HTML report and the PNG charts both read the JSON in results/; this script
-flattens the same JSON into spreadsheets so anyone can build their own charts
-in Excel, Numbers, R, pandas, ... without parsing JSON. Re-run after any bench.
+The publisher reads the same selected SQLite runs as the HTML and PNG reports.
 """
 import csv
 import json
@@ -15,6 +13,8 @@ import argparse
 
 sys.path.insert(0, str(Path(__file__).parent))
 import make_report as mr
+import results_db as store
+from result_coverage import scenario_runs
 from make_report import (ARCH, BRUTAL_SUITES, NAMES, SIDELINED, STACK,
                          SUITES, TARGETS, load)
 
@@ -81,40 +81,18 @@ write("models.csv",
          "quality_passed", "quality_total", "ppl_wikitext", "ppl_tulu"],
       rows)
 
-def aligned_trial_values(values, statuses):
-    """Preserve new aligned arrays; recover legacy compact arrays only if unique.
-
-    Legacy HTTP failures omitted both metrics. Legacy missing/zero token counts
-    also omitted token entries, so shorter ambiguous arrays must stay blank.
-    """
-    if len(values) == len(statuses):
-        return values
-    successful = sum(status != "http_error" for status in statuses)
-    if len(values) == successful:
-        remaining = iter(values)
-        return [None if status == "http_error" else next(remaining) for status in statuses]
-    return [None] * len(statuses)
-
-
-# ---- trials.csv: every single generation, one row each ----------------------
-rows = []
-for t in TARGETS:
-    for s in ALL_SUITES:
-        v = (load(f"{t}-{s}") or [None])[0]
-        if not v:
-            continue
-        all_temp0 = v.get("all_temp0") or (v.get("harness") or {}).get("pinned")
-        for task, statuses in v["results"].items():
-            times = aligned_trial_values(v.get("time_s", {}).get(task, []), statuses)
-            toks = aligned_trial_values(v.get("tokens", {}).get(task, []), statuses)
-            note = v.get("notes", {}).get(task, "")
-            for trial, status in enumerate(statuses):
-                rows.append([
-                    t, s, task, trial, 0.0 if all_temp0 or trial == 0 else 0.7, status,
-                    times[trial] if trial < len(times) else "",
-                    toks[trial] if trial < len(toks) else "", note,
-                ])
-rows.sort(key=lambda r: (r[0], r[1], r[2], r[3]))
+# ---- trials.csv: one row per generation ------------------------------------
+if store.snapshot(RESULTS):
+    rows = list(store.coding_rows(RESULTS))
+else:
+    rows = []
+    for t in TARGETS:
+        for suite in ALL_SUITES:
+            doc = (load(f"{t}-{suite}") or [None])[0]
+            if doc:
+                for task, _, trial, status, seconds, tokens, temp, note in store.observations(suite, doc):
+                    rows.append([t, suite, task, trial, temp, status, seconds, tokens, note])
+    rows.sort(key=lambda r: tuple(r[:4]))
 write("trials.csv",
       ["target", "suite", "task", "trial", "temperature", "status",
        "time_s", "completion_tokens", "failure_note"],
@@ -139,8 +117,7 @@ write("speed.csv",
 
 # ---- concurrency.csv ---------------------------------------------------------
 rows = []
-for f in sorted(RESULTS.glob("concurrency/*.json")):
-    d = json.loads(f.read_text())
+for f, d in scenario_runs(RESULTS, "concurrency"):
     t = d.get("target") or f.name.split("-20")[0]
     for lv in d.get("levels", []):
         rows.append([t, lv["level"], lv.get("requests"), lv.get("wall_s"),
@@ -157,17 +134,16 @@ write("concurrency.csv",
 
 # ---- framing.csv -------------------------------------------------------------
 rows = []
-for f in sorted(RESULTS.glob("framing/*.json")):
-    d = json.loads(f.read_text())
+for f, d in scenario_runs(RESULTS, "framing"):
     t = d.get("target") or f.name.split("-20")[0]
     for cond, c in d.get("conditions", {}).items():
         rows.append([t, cond, c.get("n"), c.get("fast"), c.get("correct"),
                      c.get("fast_rate"), c.get("ci95"), c.get("best_ms"),
-                     c.get("p_vs_bare"), c.get("greedy")])
+                     c.get("p_vs_bare"), c.get("greedy"), *mr.framing_fast_denom(c), mr.framing_invalid_n(c)])
 rows.sort(key=lambda r: (r[0], r[1]))
 write("framing.csv",
       ["target", "condition", "trials", "fast", "correct", "fast_rate",
-       "ci95", "best_ms", "p_vs_bare", "greedy_baseline"],
+       "ci95", "best_ms", "p_vs_bare", "greedy_baseline", "chart_fast", "chart_denominator", "invalid"],
       rows)
 
 # ---- repair.csv: one row per task per language ------------------------------
@@ -190,8 +166,7 @@ write("repair.csv",
 
 # ---- perf.csv: how fast the generated code runs ------------------------------
 rows = []
-for f in sorted(RESULTS.glob("perf/*.json")):
-    d = json.loads(f.read_text())
+for f, d in scenario_runs(RESULTS, "perf"):
     t = d.get("target") or f.name.split("-20")[0]
     for variant, tasks in d.get("variants", {}).items():
         for task, m in tasks.items():
@@ -203,8 +178,7 @@ write("perf.csv",
       rows)
 
 rows = []
-for path in sorted(RESULTS.glob("framing-brutal/*.json")):
-    doc = json.loads(path.read_text())
+for path, doc in scenario_runs(RESULTS, "framing-brutal"):
     for condition, cell in doc["conditions"].items():
         for task, statuses in cell["per_task"].items():
             for trial, status in enumerate(statuses, start=1):

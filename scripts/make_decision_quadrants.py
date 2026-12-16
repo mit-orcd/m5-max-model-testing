@@ -2,6 +2,7 @@
 import csv
 from collections import defaultdict
 from html import escape
+from math import fsum
 from pathlib import Path
 from statistics import mean, median
 
@@ -67,8 +68,10 @@ def build():
             points = []
             body = []
             for model, cells, machines in rows:
-                solved = sum(c[0] for c in cells)
-                seconds = sum(c[1] for c in cells)
+                solved = fsum(c[0] for c in cells)
+                seconds = fsum(c[1] for c in cells)
+                if solved.is_integer():
+                    solved = int(solved)
                 rate = 3600 * solved / seconds
                 point_label = f"{model} ({len(pooled[model])})" if key == "combined" else model
                 points.append((point_label, solved, rate))

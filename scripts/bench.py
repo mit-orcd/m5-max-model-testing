@@ -9,7 +9,9 @@ Do not run both servers at once if you want a clean GPU comparison.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import glob
+import hashlib
 import json
 import os
 import platform
@@ -1229,6 +1231,17 @@ def print_quality(rows: list[dict[str, Any]]) -> None:
         print(f"{row['target']:<8} {row['passed']}/{row['total']:<8}  {marks}")
 
 
+def evaluator_version(source):
+    return "sha256:" + hashlib.sha256(Path(source).read_bytes()).hexdigest()
+
+
+def result_json(rows, source=__file__):
+    """Capture completion, never present it as the generation start time."""
+    finished = datetime.now(timezone.utc).isoformat()
+    version = evaluator_version(source)
+    return json.dumps([dict(row, finished_at=finished, evaluator_version=version) for row in rows], indent=2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bench MLX vs Ollama vs Ornith (local)")
     parser.add_argument("--target", choices=tuple(TARGETS) + ("both",), default="both")
@@ -1244,7 +1257,7 @@ def main() -> None:
         names = ["mlx", "ollama"] if args.target == "both" else [args.target]
         rows = [run_quality(name, args.timeout, args.trials) for name in names]
         if args.json:
-            print(json.dumps(rows, indent=2))
+            print(result_json(rows))
         else:
             print_quality(rows)
         return
@@ -1254,7 +1267,7 @@ def main() -> None:
     for name in names:
         rows.extend(run_target(name, cases, args.trials, args.timeout, args.thinking))
     if args.json:
-        print(json.dumps(rows, indent=2))
+        print(result_json(rows))
     else:
         print_table(rows)
 

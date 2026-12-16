@@ -28,7 +28,7 @@ for module in [eval_code,eval_python,eval_bash,eval_repair]:module.complete_open
 def save(t,stage,**kw):
  state['models'][t]={'stage':stage,**kw};atomic_json(ROOT/'status.json',state);print(t,stage,kw,flush=True)
 def write_result(path,result):
- temp=path.with_suffix('.tmp');temp.write_text(json.dumps([result],indent=2)+'\n');temp.replace(path)
+ temp=path.with_suffix('.tmp');temp.write_text(bench.result_json([result], __file__)+'\n');temp.replace(path)
 
 for model in manifest:
  t=model['target'];proc=None

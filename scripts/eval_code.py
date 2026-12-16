@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
+from bench import result_json
 from bench import (TARGETS, PINNED, complete_openai, complete_openai_full,  # noqa: E402
                    harness_fingerprint, pinned_model, pinned_temperature)
 
@@ -882,7 +883,7 @@ def main() -> None:
     rows = [eval_target(name, args.timeout, args.trials, args.dump_failures, tasks,
                         all_temp0=args.all_temp0) for name in names]
     if args.json:
-        print(json.dumps(rows, indent=2))
+        print(result_json(rows, __file__))
     else:
         print_table(rows)
 

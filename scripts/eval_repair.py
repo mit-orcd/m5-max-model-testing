@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from bench import result_json
 from bench import TARGETS, complete_openai_full, harness_fingerprint, pinned_model, pinned_temperature  # noqa: E402
 import eval_bash  # noqa: E402
 import eval_code  # noqa: E402
@@ -186,7 +187,7 @@ def main() -> None:
     summary = repair_target(args.target, args.timeout, args.max_rounds,
                             spec["tasks"](args.set), args.lang)
     if args.json:
-        print(json.dumps([summary], indent=2))
+        print(result_json([summary], __file__))
     else:
         print(f"{args.target} ({args.lang}): one-shot {summary['one_shot']}/{summary['tasks']}, "
               f"repaired {summary['repaired']}, never {summary['never']}, "

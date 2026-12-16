@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
+from bench import result_json
 from bench import TARGETS, complete_openai_full, harness_fingerprint, pinned_model, pinned_temperature  # noqa: E402
 from eval_code import HARMONY_TARGETS, THINKING_TARGETS, strip_harmony, strip_thinking  # noqa: E402
 
@@ -125,7 +126,7 @@ def main() -> None:
     args = parser.parse_args()
     row = eval_target(args.target, args.timeout, args.trials, args.dump_failures)
     if args.json:
-        print(json.dumps([row], indent=2))
+        print(result_json([row], __file__))
     else:
         print(f"\n{args.target}: {row['passed']}/{row['total']}")
 

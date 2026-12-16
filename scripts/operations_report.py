@@ -54,8 +54,8 @@ def integrated(results, names):
     """Build a dated archive with per-model details; never blend run directories."""
     _,_,keys=load_suite()
     groups={}
-    for path in sorted((results/"operations").glob("*/*.json"),reverse=True):
-        result=json.loads(path.read_text())
+    from result_coverage import operations
+    for path, result in reversed(operations(results)):
         if result.get("suite") == "operations":
             groups.setdefault(path.parent.name,[]).append((path,result))
     if not groups: return "", ""

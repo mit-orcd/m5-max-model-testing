@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eval_bash
 import eval_code
 import eval_python
-from bench import TARGETS, complete_openai_full
+from bench import TARGETS, evaluator_version, complete_openai_full
 from eval_framing import fisher_exact, wilson
 
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "framing-brutal"
@@ -118,7 +118,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=900.0)
     args = ap.parse_args()
 
-    started = dt.datetime.now()
+    started = dt.datetime.now().astimezone()
     doc: dict[str, Any] = {"target": args.target, "model": TARGETS[args.target]["model"],
                            "trials": args.trials, "conditions": {}}
     for cond in CONDITIONS:
@@ -146,6 +146,8 @@ def main() -> int:
             c["passed"], c["total"] - c["passed"],
             base["passed"], base["total"] - base["passed"]), 4)
 
+    doc["evaluator_version"] = evaluator_version(__file__)
+    doc["started_at"] = started.astimezone(dt.timezone.utc).isoformat()
     doc["date"] = started.strftime("%Y-%m-%d %H:%M")
     RESULTS.mkdir(parents=True, exist_ok=True)
     path = RESULTS / f"{args.target}-{started.strftime('%Y%m%d-%H%M%S')}.json"

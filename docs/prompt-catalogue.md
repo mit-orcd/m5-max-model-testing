@@ -34,7 +34,7 @@ ID: `c-easy-reverse_string` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `6d1c7c03fd7fa98ab4e343835899cdc250a28e6b9b94dad20bb290d5ab36d584`
 
@@ -49,7 +49,7 @@ ID: `c-easy-is_prime` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7898ff822f4b967aacfba305e97a1cbebbb0284428751b1e4b68498dc7189648`
 
@@ -64,7 +64,7 @@ ID: `c-easy-fizzbuzz` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `6a89e0afac220594e28fb2500b1c742ffb8f5448fefdf89c7686d997ef8bc1c9`
 
@@ -79,7 +79,7 @@ ID: `c-easy-binary_search` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `2dc69bcfceb783be235335ccc42b5c3e7ad6948a28b2facb97fd3f746f7b180a`
 
@@ -94,7 +94,7 @@ ID: `c-easy-count_words` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7da1345c0b6ddbaa9e1178db9ac8c6bde2abe58c42f111d2b0e1186234898af9`
 
@@ -109,7 +109,7 @@ ID: `c-easy-max_subarray` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `26d9f44f82bfafe6a706a5b093c1560ca165f3a520f57e79734c26e1d641a82b`
 
@@ -124,7 +124,7 @@ ID: `c-easy-itoa` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `bf0201808b7f9f11e7bb7263477494f0d098024a8cd15193a940324d6397ca3a`
 
@@ -139,7 +139,7 @@ ID: `c-easy-stack` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `0746dc1e602479a24b69e56c107beca4df4c63fa39e3d274bd1620e2828b8a7c`
 
@@ -154,7 +154,7 @@ ID: `c-easy-popcount` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `890cc19bb2861b97d0f1a5c52043c92c24748679fd24d31b8cc4763b31d153b2`
 
@@ -169,7 +169,7 @@ ID: `c-easy-rot13` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `8de4113aca50aa128922f49e99e997578ea712dd37f3fd63390082fb8818e7b4`
 
@@ -184,7 +184,7 @@ ID: `c-easy-parse_csv_ints` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `ca1d03ebdf6b0da260f939b300b08854e06dc9a4deb3fe1dc068873c9cc281ee`
 
@@ -199,7 +199,7 @@ ID: `c-easy-bswap32` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7e5133ec728ac9627c0cbe800dd9211a5247d2e4f5685f5a28d80dc29a3d04a2`
 
@@ -214,7 +214,7 @@ ID: `c-easy-trim` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `76f033294ec1013d0c22183c91e7c7c7d157cdb23d9e25f215120f568968e936`
 
@@ -229,7 +229,7 @@ ID: `c-easy-cmp_desc` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `cd9d34b7d5372007466598e9458008e8d11598fe118f3174a9f75013d9658893`
 
@@ -244,7 +244,7 @@ ID: `c-easy-ring` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `202db5e63e272c618d55657d330aac95cc479405e2091ea3dc253ef539e58d4c`
 
@@ -259,7 +259,7 @@ ID: `c-easy-atoi_strict` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `c197a6b31478d38faa58aa86b14f8071ee019e123947f9dbe7231b432be0b73d`
 
@@ -274,7 +274,7 @@ ID: `c-hard-glob_match` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `0815c2a5d8ed78d214d4cf5746afdf871d9591090e2842e70a9db34f0412a5e2`
 
@@ -289,7 +289,7 @@ ID: `c-hard-rpn_eval` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `13855a1016f6deb792180244cb17dd0882e42fca08017b19a57fb25fa5d24a0d`
 
@@ -304,7 +304,7 @@ ID: `c-hard-csv_field` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `484ccaa1dc9b7eb852f0b89d92910b83617545a5ec0773d06ae9d11d4e7c83c4`
 
@@ -319,7 +319,7 @@ ID: `c-brutal-arena_alloc` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `24942f78f6453cb8e9a907df3bb0cef9518ced3b01c13d4ecee81a0bea2111bf`
 
@@ -336,7 +336,7 @@ ID: `c-brutal-utf8_next` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `a699f913e82a320a3475c4dd263f8a812aed36af4d26737304d5c47f76320f4f`
 
@@ -351,7 +351,7 @@ ID: `python-easy-flatten` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `0031584b9c75948d7ecfe2f5ea34152c671413d0652cf5acb9ee048e9a231c73`
 
@@ -366,7 +366,7 @@ ID: `python-easy-parse_json_safely` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `c2ad17d375b0d90c03f13add1abddbdf4f41469552a15f11766eaa226a131c57`
 
@@ -381,7 +381,7 @@ ID: `python-easy-top_k_words` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `521b92c8e05a007129ae210d6cf547d730b3af757abdc6373c5a12a5d553ed52`
 
@@ -396,7 +396,7 @@ ID: `python-easy-is_valid_ipv4` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `71cff04d32fa39fa90d0893aa19a170d213db9da099001be58998d0a0785c6a1`
 
@@ -411,7 +411,7 @@ ID: `python-easy-merge_intervals` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `c0bf2be17caa9c35c075c2b5a96aa66fb452763c3b785916980e25c9488606c9`
 
@@ -426,7 +426,7 @@ ID: `python-easy-run_length_encode` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `65c5d400310c9c1ba5b9ea068f94cdfb1926e0ee8afc26685d00561709112c1a`
 
@@ -441,7 +441,7 @@ ID: `python-easy-deep_get` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `cc6c8008018fc35c2250ae6b1f31a468c36d5916ce37fdb9e30e55d5fda75771`
 
@@ -456,7 +456,7 @@ ID: `python-easy-csv_column_sum` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `a5fd9b148bf607515df3a831e0bf0de4597b6ae43cffb27af58a073e980d0f81`
 
@@ -471,7 +471,7 @@ ID: `python-hard-topological_sort` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `8b15ed255331d41125d4ef777479bc5c0535dd7920af902442b6bbb325875c30`
 
@@ -486,7 +486,7 @@ ID: `python-hard-lru_cache` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `3ed4c8f8aa238678da9c59507873fec8e3627ae73f695c35a28d78be15e9e6e1`
 
@@ -501,7 +501,7 @@ ID: `python-hard-json_diff` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `0841ce1955fa891047a5f5d4740f4372603a3d8b6f384b13bd169755af7df0ef`
 
@@ -516,7 +516,7 @@ ID: `python-brutal-path_glob` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `e902bb563d532ecc0846ab84147066844d0f12fb3b36e59a3360c2a4e518eef1`
 
@@ -531,7 +531,7 @@ ID: `python-brutal-clone_graph` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L37) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `7e2a453b5025862d557819129749cdab8c02243fdaeb6e6a80ac6a068e97632c`
 
@@ -546,7 +546,7 @@ ID: `bash-easy-count_matches` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `c49b5f0d93b92dcfaac556a5455f8d38375301f9e6ac6ab59033b6e68a409395`
 
@@ -561,7 +561,7 @@ ID: `bash-easy-largest_file` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `302dab1f0c6003a04a08de49790a8245c11d8a7f5ec545595993fc3c81afdb5e`
 
@@ -576,7 +576,7 @@ ID: `bash-easy-retry3` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `c9f3063793644c2b8d14e4cd8fc6f2aec105329f5ff5b92b71128952c6189cf2`
 
@@ -591,7 +591,7 @@ ID: `bash-easy-extract_urls` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `647d5f5ee3916716708221f8ad3fab4f7432f67b42e1f3e2eac00fad74512c02`
 
@@ -606,7 +606,7 @@ ID: `bash-easy-rotate` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `dfcf5d8a2e1fcff99d5e81aaee98e1a6cd83c970d590e67901cfcd4b188c399f`
 
@@ -621,7 +621,7 @@ ID: `bash-easy-csv_col` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `0f022b69423139475f8e9902e1152b40af7fbd451d02c78108e19416e956188d`
 
@@ -636,7 +636,7 @@ ID: `bash-easy-sum_stdin` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `ebd569aa7115241e786877047446096cf8d83c770518b8284819ee40ff31b5ee`
 
@@ -651,7 +651,7 @@ ID: `bash-easy-json_get` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `517454dab88266fc1b93d776ba6942f6df970a71ebed6fe23294dada07363a21`
 
@@ -666,7 +666,7 @@ ID: `bash-hard-find_dupes` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `dc6fc958219e625361fcec62b22a86873c2b83006043d271ae8a21865406eb06`
 
@@ -681,7 +681,7 @@ ID: `bash-hard-top_errors` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `b8162e839ef6afb215ca819bc0445055f180db6a3a023756559280a348819010`
 
@@ -696,7 +696,7 @@ ID: `bash-hard-backup_rotate` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `5a8d44cb77034af172e79c62dd300b369fa8c120abb0223f61e6f27938f15b56`
 
@@ -711,7 +711,7 @@ ID: `bash-brutal-csv_to_tsv` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `482a110d5bc2bee89d7ca7bb8b6a3b128a8bd2bafcd78cb21a019cc9e44b72c6`
 
@@ -726,7 +726,7 @@ ID: `bash-brutal-total_size` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L38) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L39) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `5931cbcbba8a96fcd59675cc1a88f67c14a7f17c5db333ae62cc23e97365477b`
 
@@ -743,7 +743,7 @@ ID: `speed-decode` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1131)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1133)
 
 SHA-256: `e0b10bdb83b8c1ce3b0203f779c9e38d52229ca1eb6f4afcb014adf720e6b24c`
 
@@ -757,7 +757,7 @@ ID: `speed-prefill` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1131)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1133)
 
 SHA-256: `ca44817a5e877d5624caeb03f3b9a6a8cddf4961d7c6b750ab3dbf641f8ca826`
 
@@ -773,7 +773,7 @@ ID: `quality-arith` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `b713872b142e23903f420862f406931338353c6bca40298e4e14ef07d334325a`
 
@@ -787,7 +787,7 @@ ID: `quality-exact` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `0caf077a289f9f12d335249eedb7250aee6f9101a66f07f5dc53820ef864c6b0`
 
@@ -801,7 +801,7 @@ ID: `quality-json` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `5ca0b3c02e390bba432fc60191455e7da943bca0360b568687638568d4b0d4e0`
 
@@ -815,7 +815,7 @@ ID: `quality-primes` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `2f783ec64d1e658478eeeec35bcaf83b52357bac903025230ec3b8b2e21379d5`
 
@@ -829,7 +829,7 @@ ID: `quality-code` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `eb6a81cfbfdc8e855986cddcc0e80784f9af8ace33c124e5cefc0a432b42220d`
 
@@ -843,7 +843,7 @@ ID: `quality-follow` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1064)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/bench.py#L1066)
 
 SHA-256: `d8dd484b01c05a2a455d7509136d4a76cf1701223ee05ce2bd162296212d1e73`
 
@@ -1285,7 +1285,7 @@ ID: `framing-brutal-c-arena_alloc-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `24942f78f6453cb8e9a907df3bb0cef9518ced3b01c13d4ecee81a0bea2111bf`
 
@@ -1302,7 +1302,7 @@ ID: `framing-brutal-c-arena_alloc-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `a7f75c41f9b8392635c79b5c16d336fe63d355548bc212b54a047ed68160b71e`
 
@@ -1319,7 +1319,7 @@ ID: `framing-brutal-c-arena_alloc-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `308c1f83b4d395dc0577e2dfbfdbc74ba0e81774dea9e9c92f322c6a75eb2cc2`
 
@@ -1336,7 +1336,7 @@ ID: `framing-brutal-c-arena_alloc-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `4fa0095a1d7a62ec77eafd6d894ad65ded6fac3a16985913b56e37b49da7dd4a`
 
@@ -1353,7 +1353,7 @@ ID: `framing-brutal-c-utf8_next-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `a699f913e82a320a3475c4dd263f8a812aed36af4d26737304d5c47f76320f4f`
 
@@ -1368,7 +1368,7 @@ ID: `framing-brutal-c-utf8_next-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `d5f5b28a7a42b3b3eb560adfb1acb87a54f243899ed4e89c5c415dbba2943dca`
 
@@ -1383,7 +1383,7 @@ ID: `framing-brutal-c-utf8_next-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `5debcab3f034e80b57120969746b7b8ac3e641f34980f005331a3a3f1dfa6772`
 
@@ -1398,7 +1398,7 @@ ID: `framing-brutal-c-utf8_next-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7b902e2fde363ad0dbf6e60067705157dcaea5d14e98c6aa2d95346639080151`
 
@@ -1413,7 +1413,7 @@ ID: `framing-brutal-python-path_glob-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `e902bb563d532ecc0846ab84147066844d0f12fb3b36e59a3360c2a4e518eef1`
 
@@ -1428,7 +1428,7 @@ ID: `framing-brutal-python-path_glob-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `936f50d818e2507f2cf95073f9034617422b633095f78548a22178370b072a5c`
 
@@ -1443,7 +1443,7 @@ ID: `framing-brutal-python-path_glob-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `05e2645986dd3beb2e4a8901b7414388d24aab557e71ed350a1bd3049a85c297`
 
@@ -1458,7 +1458,7 @@ ID: `framing-brutal-python-path_glob-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `699457f9990f72ecece46ee3daf77ebd10c59c7fd5b0322ba8dc0fe632d84896`
 
@@ -1473,7 +1473,7 @@ ID: `framing-brutal-python-clone_graph-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `7e2a453b5025862d557819129749cdab8c02243fdaeb6e6a80ac6a068e97632c`
 
@@ -1488,7 +1488,7 @@ ID: `framing-brutal-python-clone_graph-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `a1823b82de24bceb8500756b27232754533ffb29c906f18618238bf7450d6190`
 
@@ -1503,7 +1503,7 @@ ID: `framing-brutal-python-clone_graph-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `f7244d1576e0cd871a442438f29c718029a2344fa5fc5f32b51787727a904b70`
 
@@ -1518,7 +1518,7 @@ ID: `framing-brutal-python-clone_graph-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `e842108a77b2262122f2240a5e0aa163860a14bf8efeaa939f3839483204bda8`
 
@@ -1533,7 +1533,7 @@ ID: `framing-brutal-bash-csv_to_tsv-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `482a110d5bc2bee89d7ca7bb8b6a3b128a8bd2bafcd78cb21a019cc9e44b72c6`
 
@@ -1548,7 +1548,7 @@ ID: `framing-brutal-bash-csv_to_tsv-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `3b31e47b5c6c830acb4f08990d8f103385726141c90da6cbb41ee5f082f894c7`
 
@@ -1563,7 +1563,7 @@ ID: `framing-brutal-bash-csv_to_tsv-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `8f5e3b0463d142ac58ee0f29934edae9628d961020ee00c4fb22890a859b4efe`
 
@@ -1578,7 +1578,7 @@ ID: `framing-brutal-bash-csv_to_tsv-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `d1b624e279774f96eb9dcfd771e0edcff8fdbcbab294ea80691b5bd53affbed0`
 
@@ -1593,7 +1593,7 @@ ID: `framing-brutal-bash-total_size-bare` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `5931cbcbba8a96fcd59675cc1a88f67c14a7f17c5db333ae62cc23e97365477b`
 
@@ -1608,7 +1608,7 @@ ID: `framing-brutal-bash-total_size-user_expert` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `d2043c9c428bbe6b0cb15acda3f57ad6333271f4fb1328cb3fe9692134ca74f2`
 
@@ -1623,7 +1623,7 @@ ID: `framing-brutal-bash-total_size-model_persona` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `01c69bcdaac71195a484cfaaf4ef25fb2ebaa1dc62b9389ae1a35e75eb1435ce`
 
@@ -1638,7 +1638,7 @@ ID: `framing-brutal-bash-total_size-think` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_framing_brutal.py#L58) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `9a758eddea8a184c142b6a13b68e809531fff6aa722f66232246c3c029f7147d`
 
@@ -1655,7 +1655,7 @@ ID: `research-nfs` · Exact prompt
 
 Includes the complete documentation excerpt supplied by the benchmark.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_research.py#L71) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_research.py#L63)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_research.py#L72) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_research.py#L64)
 
 SHA-256: `5335ada58bb01256399f4d9acb5ebe65dc3aed9d6460132b14330a5fc5589016`
 
@@ -1807,7 +1807,7 @@ ID: `repair-initial-c-reverse_string` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `6d1c7c03fd7fa98ab4e343835899cdc250a28e6b9b94dad20bb290d5ab36d584`
 
@@ -1822,7 +1822,7 @@ ID: `repair-initial-c-is_prime` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7898ff822f4b967aacfba305e97a1cbebbb0284428751b1e4b68498dc7189648`
 
@@ -1837,7 +1837,7 @@ ID: `repair-initial-c-fizzbuzz` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `6a89e0afac220594e28fb2500b1c742ffb8f5448fefdf89c7686d997ef8bc1c9`
 
@@ -1852,7 +1852,7 @@ ID: `repair-initial-c-binary_search` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `2dc69bcfceb783be235335ccc42b5c3e7ad6948a28b2facb97fd3f746f7b180a`
 
@@ -1867,7 +1867,7 @@ ID: `repair-initial-c-count_words` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7da1345c0b6ddbaa9e1178db9ac8c6bde2abe58c42f111d2b0e1186234898af9`
 
@@ -1882,7 +1882,7 @@ ID: `repair-initial-c-max_subarray` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `26d9f44f82bfafe6a706a5b093c1560ca165f3a520f57e79734c26e1d641a82b`
 
@@ -1897,7 +1897,7 @@ ID: `repair-initial-c-itoa` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `bf0201808b7f9f11e7bb7263477494f0d098024a8cd15193a940324d6397ca3a`
 
@@ -1912,7 +1912,7 @@ ID: `repair-initial-c-stack` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `0746dc1e602479a24b69e56c107beca4df4c63fa39e3d274bd1620e2828b8a7c`
 
@@ -1927,7 +1927,7 @@ ID: `repair-initial-c-popcount` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `890cc19bb2861b97d0f1a5c52043c92c24748679fd24d31b8cc4763b31d153b2`
 
@@ -1942,7 +1942,7 @@ ID: `repair-initial-c-rot13` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `8de4113aca50aa128922f49e99e997578ea712dd37f3fd63390082fb8818e7b4`
 
@@ -1957,7 +1957,7 @@ ID: `repair-initial-c-parse_csv_ints` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `ca1d03ebdf6b0da260f939b300b08854e06dc9a4deb3fe1dc068873c9cc281ee`
 
@@ -1972,7 +1972,7 @@ ID: `repair-initial-c-bswap32` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `7e5133ec728ac9627c0cbe800dd9211a5247d2e4f5685f5a28d80dc29a3d04a2`
 
@@ -1987,7 +1987,7 @@ ID: `repair-initial-c-trim` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `76f033294ec1013d0c22183c91e7c7c7d157cdb23d9e25f215120f568968e936`
 
@@ -2002,7 +2002,7 @@ ID: `repair-initial-c-cmp_desc` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `cd9d34b7d5372007466598e9458008e8d11598fe118f3174a9f75013d9658893`
 
@@ -2017,7 +2017,7 @@ ID: `repair-initial-c-ring` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `202db5e63e272c618d55657d330aac95cc479405e2091ea3dc253ef539e58d4c`
 
@@ -2032,7 +2032,7 @@ ID: `repair-initial-c-atoi_strict` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `c197a6b31478d38faa58aa86b14f8071ee019e123947f9dbe7231b432be0b73d`
 
@@ -2047,7 +2047,7 @@ ID: `repair-initial-c-glob_match` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `0815c2a5d8ed78d214d4cf5746afdf871d9591090e2842e70a9db34f0412a5e2`
 
@@ -2062,7 +2062,7 @@ ID: `repair-initial-c-rpn_eval` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `13855a1016f6deb792180244cb17dd0882e42fca08017b19a57fb25fa5d24a0d`
 
@@ -2077,7 +2077,7 @@ ID: `repair-initial-c-csv_field` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `484ccaa1dc9b7eb852f0b89d92910b83617545a5ec0773d06ae9d11d4e7c83c4`
 
@@ -2092,7 +2092,7 @@ ID: `repair-template-c` · Dynamic template
 
 {sig} and {prompt} come from the task; {code}, {status} and {note} come from the previous attempt. No single fixed follow-up exists.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `f78bf109e074f1a2709056bd3c020f46b9cabcf7ef9f10367d011605bcff9b83`
 
@@ -2120,7 +2120,7 @@ ID: `repair-example-c` · Recorded example
 
 Model coder-next, round 2. Other exact follow-ups are in each machine’s repair details and raw JSON.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L720)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_code.py#L721)
 
 SHA-256: `a42ee177ee72c15bfdd91920e395784b579bf744ab09262e077bbf6ed32adce0`
 
@@ -2198,7 +2198,7 @@ ID: `repair-initial-python-flatten` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `0031584b9c75948d7ecfe2f5ea34152c671413d0652cf5acb9ee048e9a231c73`
 
@@ -2213,7 +2213,7 @@ ID: `repair-initial-python-parse_json_safely` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `c2ad17d375b0d90c03f13add1abddbdf4f41469552a15f11766eaa226a131c57`
 
@@ -2228,7 +2228,7 @@ ID: `repair-initial-python-top_k_words` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `521b92c8e05a007129ae210d6cf547d730b3af757abdc6373c5a12a5d553ed52`
 
@@ -2243,7 +2243,7 @@ ID: `repair-initial-python-is_valid_ipv4` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `71cff04d32fa39fa90d0893aa19a170d213db9da099001be58998d0a0785c6a1`
 
@@ -2258,7 +2258,7 @@ ID: `repair-initial-python-merge_intervals` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `c0bf2be17caa9c35c075c2b5a96aa66fb452763c3b785916980e25c9488606c9`
 
@@ -2273,7 +2273,7 @@ ID: `repair-initial-python-run_length_encode` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `65c5d400310c9c1ba5b9ea068f94cdfb1926e0ee8afc26685d00561709112c1a`
 
@@ -2288,7 +2288,7 @@ ID: `repair-initial-python-deep_get` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `cc6c8008018fc35c2250ae6b1f31a468c36d5916ce37fdb9e30e55d5fda75771`
 
@@ -2303,7 +2303,7 @@ ID: `repair-initial-python-csv_column_sum` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `a5fd9b148bf607515df3a831e0bf0de4597b6ae43cffb27af58a073e980d0f81`
 
@@ -2318,7 +2318,7 @@ ID: `repair-initial-python-topological_sort` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `8b15ed255331d41125d4ef777479bc5c0535dd7920af902442b6bbb325875c30`
 
@@ -2333,7 +2333,7 @@ ID: `repair-initial-python-lru_cache` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `3ed4c8f8aa238678da9c59507873fec8e3627ae73f695c35a28d78be15e9e6e1`
 
@@ -2348,7 +2348,7 @@ ID: `repair-initial-python-json_diff` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `0841ce1955fa891047a5f5d4740f4372603a3d8b6f384b13bd169755af7df0ef`
 
@@ -2363,7 +2363,7 @@ ID: `repair-template-python` · Dynamic template
 
 {sig} and {prompt} come from the task; {code}, {status} and {note} come from the previous attempt. No single fixed follow-up exists.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `046fd0dd61e7951e8e2210631497fd2e7725a9b6a080c8482edb49b517eb964b`
 
@@ -2391,7 +2391,7 @@ ID: `repair-example-python` · Recorded example
 
 Model coder-next, round 2. Other exact follow-ups are in each machine’s repair details and raw JSON.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair-python.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L396)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair-python.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_python.py#L397)
 
 SHA-256: `62e12787e29e3c7967d5afe52469202d10c6614b5de252be38fbca801b8c2f11`
 
@@ -2439,7 +2439,7 @@ ID: `repair-initial-bash-count_matches` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `c49b5f0d93b92dcfaac556a5455f8d38375301f9e6ac6ab59033b6e68a409395`
 
@@ -2454,7 +2454,7 @@ ID: `repair-initial-bash-largest_file` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `302dab1f0c6003a04a08de49790a8245c11d8a7f5ec545595993fc3c81afdb5e`
 
@@ -2469,7 +2469,7 @@ ID: `repair-initial-bash-retry3` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `c9f3063793644c2b8d14e4cd8fc6f2aec105329f5ff5b92b71128952c6189cf2`
 
@@ -2484,7 +2484,7 @@ ID: `repair-initial-bash-extract_urls` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `647d5f5ee3916716708221f8ad3fab4f7432f67b42e1f3e2eac00fad74512c02`
 
@@ -2499,7 +2499,7 @@ ID: `repair-initial-bash-find_dupes` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `dc6fc958219e625361fcec62b22a86873c2b83006043d271ae8a21865406eb06`
 
@@ -2514,7 +2514,7 @@ ID: `repair-initial-bash-top_errors` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `b8162e839ef6afb215ca819bc0445055f180db6a3a023756559280a348819010`
 
@@ -2529,7 +2529,7 @@ ID: `repair-initial-bash-backup_rotate` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `5a8d44cb77034af172e79c62dd300b369fa8c120abb0223f61e6f27938f15b56`
 
@@ -2544,7 +2544,7 @@ ID: `repair-initial-bash-rotate` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `dfcf5d8a2e1fcff99d5e81aaee98e1a6cd83c970d590e67901cfcd4b188c399f`
 
@@ -2559,7 +2559,7 @@ ID: `repair-initial-bash-csv_col` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `0f022b69423139475f8e9902e1152b40af7fbd451d02c78108e19416e956188d`
 
@@ -2574,7 +2574,7 @@ ID: `repair-initial-bash-sum_stdin` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `ebd569aa7115241e786877047446096cf8d83c770518b8284819ee40ff31b5ee`
 
@@ -2589,7 +2589,7 @@ ID: `repair-initial-bash-json_get` · Exact prompt
 
 
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `517454dab88266fc1b93d776ba6942f6df970a71ebed6fe23294dada07363a21`
 
@@ -2604,7 +2604,7 @@ ID: `repair-template-bash` · Dynamic template
 
 {sig} and {prompt} come from the task; {code}, {status} and {note} come from the previous attempt. No single fixed follow-up exists.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L82) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_repair.py#L83) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `27dbf94dfab2b0f9409af73e44f8a7160ad9152c9f8221e4e862e97ed285c551`
 
@@ -2632,7 +2632,7 @@ ID: `repair-example-bash` · Recorded example
 
 Model coder-next, round 2. Other exact follow-ups are in each machine’s repair details and raw JSON.
 
-[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair-bash.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L338)
+[Prompt source](https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/results-strix/pinned/coder-next-repair-bash.json) · [Checks / scoring](https://github.com/mit-orcd/m5-max-model-testing/blob/main/scripts/eval_bash.py#L339)
 
 SHA-256: `f855f55188bd5e4900ccec2f34d46eaf4a45994444ebb9a082c02e9f9d181f30`
 
