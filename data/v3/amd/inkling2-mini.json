@@ -337,6 +337,72 @@
         },
         "round": 1,
         "submission": ""
+      },
+      {
+        "elapsed_s": 1157.291742,
+        "finished": "2026-12-17T19:47:56.553456+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.286809,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32650,
+              "deadline": false,
+              "limit": 32650,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1158.184101,
+        "finished": "2026-12-17T20:07:14.738630+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int count_words(const char *s)`. Counts words in s. Words are separated by one or more spaces; leading/trailing spaces possible.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1158.179571,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32641,
+              "deadline": false,
+              "limit": 32641,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
       }
     ],
     "c-fizzbuzz": [
@@ -478,6 +544,86 @@
         },
         "round": 3,
         "submission": ""
+      }
+    ],
+    "c-itoa": [
+      {
+        "elapsed_s": 13.697422,
+        "finished": "2026-12-17T20:07:34.296404+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\nvoid itoa(int value, char *buf)\n{\n    char tmp[12];\n    int i = 0;\n    int sign = 0;\n    unsigned int mag;\n\n    if (value == 0) {\n        buf[0] = '0';\n        buf[1] = '\\0';\n        return;\n    }\n\n    if (value < 0) {\n        sign = 1;\n        mag = (unsigned int)(-(value / 10)) * 10u + (unsigned int)(-(value % 10));\n        /* handle INT_MIN safely */\n        if (value == INT_MIN) {\n            mag = 2147483648u;\n        }\n    } else {\n        mag = (unsigned int)value;\n    }\n\n    while (mag > 0) {\n        tmp[i++] = (char)('0' + (mag % 10u));\n        mag /= 10u;\n    }\n\n    if (sign) {\n        buf[0] = '-';\n        for (int j = 0; j < i; j++) {\n            buf[j + 1] = tmp[j];\n        }\n        buf[i + 1] = '\\0';\n    } else {\n        for (int j = 0; j < i; j++) {\n            buf[j] = tmp[j];\n        }\n        buf[i] = '\\0';\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.015073,
+          "usage": [
+            {
+              "answer_tokens": 384,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 394,
+              "deadline": false,
+              "limit": 32677,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\nvoid itoa(int value, char *buf)\n{\n    char tmp[12];\n    int i = 0;\n    int sign = 0;\n    unsigned int mag;\n\n    if (value == 0) {\n        buf[0] = '0';\n        buf[1] = '\\0';\n        return;\n    }\n\n    if (value < 0) {\n        sign = 1;\n        mag = (unsigned int)(-(value / 10)) * 10u + (unsigned int)(-(value % 10));\n        /* handle INT_MIN safely */\n        if (value == INT_MIN) {\n            mag = 2147483648u;\n        }\n    } else {\n        mag = (unsigned int)value;\n    }\n\n    while (mag > 0) {\n        tmp[i++] = (char)('0' + (mag % 10u));\n        mag /= 10u;\n    }\n\n    if (sign) {\n        buf[0] = '-';\n        for (int j = 0; j < i; j++) {\n            buf[j + 1] = tmp[j];\n        }\n        buf[i + 1] = '\\0';\n    } else {\n        for (int j = 0; j < i; j++) {\n            buf[j] = tmp[j];\n        }\n        buf[i] = '\\0';\n    }\n}\n```"
+      }
+    ],
+    "c-max_subarray": [
+      {
+        "elapsed_s": 5.858585,
+        "finished": "2026-12-17T20:07:20.598321+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `int max_subarray(const int *a, int n)`. Returns the maximum sum of any non-empty contiguous subarray (Kadane). n >= 1.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\nint max_subarray(const int *a, int n)\n{\n    int max_ending = a[0];\n    int max_total = a[0];\n    for (int i = 1; i < n; i++) {\n        max_ending = (max_ending + a[i] > a[i]) ? (max_ending + a[i]) : a[i];\n        if (max_ending > max_total)\n            max_total = max_ending;\n    }\n    return max_total;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 5.424768,
+          "usage": [
+            {
+              "answer_tokens": 138,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 148,
+              "deadline": false,
+              "limit": 32681,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\nint max_subarray(const int *a, int n)\n{\n    int max_ending = a[0];\n    int max_total = a[0];\n    for (int i = 1; i < n; i++) {\n        max_ending = (max_ending + a[i] > a[i]) ? (max_ending + a[i]) : a[i];\n        if (max_ending > max_total)\n            max_total = max_ending;\n    }\n    return max_total;\n}\n```"
       }
     ],
     "c-reverse_string": [
