@@ -6,6 +6,8 @@ Read [README.md](README.md) for runner setup and [the database guide](docs/resul
 
 Keep original V1 grades and raw evidence intact. Use the [V2 runner and scoring guide](archive/benchmark-v2.md) for the 300-problem suite. Query `v2_history` and `v2_missing` separately from V1. Give each new run a unique path under `data/v2-runs/`. Resume only the same profile and revision. Validate reference answers with `python scripts/benchmark_v2.py validate`. Never treat references as model results. Keep V2 evidence local. Publish only V1 and V1-based V3 comparisons with `python scripts/publish_results.py`.
 
+Use the three-round V3 agent profile in README.md for new coding sessions. Keep these results separate from archived replays and V1 independent trials.
+
 ## Before scheduling benchmarks
 
 1. Check `git status -sb` and coordinate with anyone working on the same machine, result tree or generated reports. Identify who owns each run and who will rebuild the site.

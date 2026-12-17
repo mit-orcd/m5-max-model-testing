@@ -51,7 +51,24 @@ python scripts/eval_code.py --target "$TARGET" --set easy --trials 1
 
 `--case both` runs two speed measurements, **decode** (generating output) and **prefill** (processing input, where supported). `bench.py` defaults to a 1,200-second request timeout so slow models can respond and a stalled connection eventually stops. Override it on that command with `--timeout SECONDS`. An entire model run can take substantially longer. [Timeout details](docs/testing-explained.md#request-timeouts)
 
-## Run the full benchmark suite
+## Run new coding tests as three-round sessions
+
+Use this profile for new coding comparisons. Each of the 124 V3 problems starts with a fresh prompt. The model submits a solution, sees grader feedback if it fails, and gets up to two chances to fix it. A pass ends the session. A solution that passes in round two counts as one solved problem. Its time includes both attempts.
+
+With a running llama.cpp server, set the model name to the exact served ID and the context to the server's per-request capacity. Use a fresh output file for each model and set of weights.
+
+```bash
+docker build -f scripts/v2/Dockerfile -t m5-v2-grader:2 .
+PYTHONPATH=scripts python -m v3.agent --machine "$(hostname)" \
+  --base http://127.0.0.1:8080/v1 --model "$MODEL_ID" --context 65536 \
+  --output "agent-results/$TARGET.json"
+```
+
+Add `--task quality-code` and use a separate output file for a single problem. Rerun the same command to resume after an interruption. [Read the scoring and feedback rules](docs/benchmark-v3.md#live-coding-sessions).
+
+## Reproduce the full V1 benchmark suite
+
+V1 coding trials start independently. Its separate self-repair test allows five rounds. Keep both historical settings when reproducing the published comparisons.
 
 Use one fresh checkout per machine and run, with one model server active at a time. Run the following in the second terminal using Bash. The checkout ships with a `results` link into the published data. Replace that link locally so the evaluators write to a fresh directory.
 

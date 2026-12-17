@@ -34,12 +34,14 @@ class PagesScopeTests(unittest.TestCase):
             db = sqlite3.connect(public)
             try:
                 for table, column, expected in [
-                    ('v2_runs', 'id', []),
-                    ('budget_replays', 'key', [('a',)]),
-                    ('budget_loop_reruns', 'key', []),
-                    ('v3_sources', 'cohort', [('V1 direct',)]),
-                    ('v3_grades', 'key', [('shared',)]),
+                    ("v2_runs", "id", []),
+                    ("budget_replays", "key", [("a",)]),
+                    ("budget_loop_reruns", "key", []),
+                    ("v3_sources", "cohort", [("V1 direct",)]),
+                    ("v3_grades", "key", [("shared",)]),
                 ]:
-                    self.assertEqual(db.execute(f"SELECT {column} FROM {table}").fetchall(), expected)
+                    self.assertEqual(
+                        db.execute(f"SELECT {column} FROM {table}").fetchall(), expected
+                    )
             finally:
                 db.close()
