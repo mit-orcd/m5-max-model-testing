@@ -340,6 +340,44 @@
         },
         "round": 2,
         "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\ntypedef struct {\n    size_t size;      /* total size of this block, including header */\n    size_t used;      /* bytes used by this block's data */\n    size_t next;      /* offset of next block, or ARENA_END if none */\n    size_t prev;      /* offset of previous block, or ARENA_END if none */\n} block_t;\n\n#define ARENA_END ((size_t)0)\n\ntypedef struct {\n    void *buf;\n    size_t size;\n    size_t start; /* offset of first block */\n} arena_t;\n\nstatic arena_t A;\n\nstatic block_t *cur_block(void) {\n    return (block_t *)((char *)A.buf + A.start);\n}\n\nstatic block_t *find_block(const void *p) {\n    if (!p) return NULL;\n    size_t off = (size_t)((const char *)p - (char *)A.buf);\n    if (off < A.start || off >= A.size) return NULL;\n    block_t *b = (block_t *)((char *)A.buf + off);\n    if (off < A.start) return NULL;\n    return b;\n}\n\nstatic void remove_block(block_t *b) {\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    if (prev >= (block_t *)A.buf && prev < (block_t *)((char *)A.buf + A.size)) {\n        prev->next = next - (block_t *)A.buf;\n    }\n    if (next < (block_t *)((char *)A.buf + A.size)) {\n        next->prev = prev - (block_t *)A.buf;\n    }\n}\n\nstatic void split_block(block_t *b, size_t min_size) {\n    if (b->size - b->used <= min_size) return;\n    size_t used = b->used + min_size;\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    next->size = b->size - used;\n    next->used = 0;\n    next->next = b->next;\n    next->prev = off + sizeof(block_t) + used - sizeof(block_t);\n    b->next = off + sizeof(block_t) + next->size;\n    b->size = used;\n}\n\nvoid arena_init(void *buf, size_t size) {\n    A.buf = buf;\n    A.size = size;\n    A.start = 0;\n    if (size < sizeof(block_t)) return;\n    block_t *b = (block_t *)buf;\n    b->size = size;\n    b->used = 0;\n    b->next = ARENA_END;\n    b->prev = ARENA_END;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (!A.buf || n == 0) return NULL;\n    if (n > A.size) return NULL;\n    block_t *b = cur_block();\n    if (b->used == b->size) {\n        /* need new block: split from end */\n        if (b->next != ARENA_END) {\n            block_t *last = b;\n            while (last->next != ARENA_END) {\n                last = (block_t *)((char *)last + sizeof(block_t) + last->size - last->used);\n            }\n            size_t off = (size_t)((char *)last - (char *)A.buf);\n            size_t avail = last->size - last->used;\n            if (avail >= n) {\n                size_t used = n;\n                size_t offb = off + sizeof(block_t) + last->used;\n                void *p = (char *)A.buf + offb;\n                block_t *nb = (block_t *)p;\n                nb->used = used;\n                nb->size = avail - used;\n                nb->next = last->next;\n                nb->prev = off + sizeof(block_t) + last->used - sizeof(block_t);\n                last->used += used;\n                return p;\n            }\n        }\n        return NULL;\n    }\n    block_t *b2 = b;\n    while (b2) {\n        if (b2->size - b2->used >= n) {\n            size_t used = b2->used + n;\n            size_t off = (size_t)((char *)b2 - (char *)A.buf);\n            void *p = (char *)A.buf + off + sizeof(block_t) + b2->used;\n            block_t *nb = (block_t *)p;\n            nb->used = n;\n            nb->size = b2->size - used;\n            nb->next = b2->next;\n            nb->prev = off + sizeof(block_t) + b2->used - sizeof(block_t);\n            b2->used = used;\n            if (nb->size == 0) {\n                remove_block(nb);\n            } else {\n                split_block(nb, 0);\n            }\n            return p;\n        }\n        if (b2->next == ARENA_END) break;\n        b2 = (block_t *)((char *)b2 + sizeof(block_t) + b2->size - b2->used);\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (!p) return;\n    block_t *b = find_block(p);\n    if (!b) return;\n    b->used = 0;\n    if (b->next != ARENA_END) {\n        block_t *next = (block_t *)((char *)b + sizeof(block_t));\n        if (next->used == 0) {\n            b->size += sizeof(block_t) + next->size;\n            remove_block(next);\n        }\n    }\n    if (b->prev != ARENA_END) {\n        block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n        if (prev->used == 0) {\n            prev->size += sizeof(block_t) + b->size;\n            remove_block(b);\n            b = prev;\n        }\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (!p) return arena_alloc(n);\n    block_t *b = find_block(p);\n    if (!b) return NULL;\n    size_t old_size = b->used;\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n    if (b->size - b->used >= n) {\n        if (b->next != ARENA_END) {\n            block_t *next = (block_t *)((char *)b + sizeof(block_t));\n            if (next->used == 0 && next->size >= n - b->used) {\n                b->size += sizeof(block_t) + next->size;\n                remove_block(next);\n                return p;\n            }\n        }\n        b->used = n;\n        return p;\n    }\n    void *newp = arena_alloc(n);\n    if (!newp) return NULL;\n    size_t copy = old_size < n ? old_size : n;\n    memcpy(newp, p, copy);\n    arena_free(p);\n    return newp;\n}\n```"
+      },
+      {
+        "elapsed_s": 29.67046,
+        "finished": "2026-12-17T13:05:57.061030+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 30.77
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\ntypedef struct {\n    size_t size;      /* total size of this block, including header */\n    size_t used;      /* bytes used by this block's data */\n    size_t next;      /* offset of next block, or ARENA_END if none */\n    size_t prev;      /* offset of previous block, or ARENA_END if none */\n} block_t;\n\n#define ARENA_END ((size_t)0)\n\ntypedef struct {\n    void *buf;\n    size_t size;\n    size_t start; /* offset of first block */\n} arena_t;\n\nstatic arena_t A;\n\nstatic block_t *cur_block(void) {\n    return (block_t *)((char *)A.buf + A.start);\n}\n\nstatic block_t *find_block(const void *p) {\n    if (!p) return NULL;\n    size_t off = (size_t)((const char *)p - (char *)A.buf);\n    if (off < A.start || off >= A.size) return NULL;\n    block_t *b = (block_t *)((char *)A.buf + off);\n    if (off < A.start) return NULL;\n    return b;\n}\n\nstatic void remove_block(block_t *b) {\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    if (prev >= (block_t *)A.buf && prev < (block_t *)((char *)A.buf + A.size)) {\n        prev->next = next - (block_t *)A.buf;\n    }\n    if (next < (block_t *)((char *)A.buf + A.size)) {\n        next->prev = prev - (block_t *)A.buf;\n    }\n}\n\nstatic void split_block(block_t *b, size_t min_size) {\n    if (b->size - b->used <= min_size) return;\n    size_t used = b->used + min_size;\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    next->size = b->size - used;\n    next->used = 0;\n    next->next = b->next;\n    next->prev = off + sizeof(block_t) + used - sizeof(block_t);\n    b->next = off + sizeof(block_t) + next->size;\n    b->size = used;\n}\n\nvoid arena_init(void *buf, size_t size) {\n    A.buf = buf;\n    A.size = size;\n    A.start = 0;\n    if (size < sizeof(block_t)) return;\n    block_t *b = (block_t *)buf;\n    b->size = size;\n    b->used = 0;\n    b->next = ARENA_END;\n    b->prev = ARENA_END;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (!A.buf || n == 0) return NULL;\n    if (n > A.size) return NULL;\n    block_t *b = cur_block();\n    if (b->used == b->size) {\n        /* need new block: split from end */\n        if (b->next != ARENA_END) {\n            block_t *last = b;\n            while (last->next != ARENA_END) {\n                last = (block_t *)((char *)last + sizeof(block_t) + last->size - last->used);\n            }\n            size_t off = (size_t)((char *)last - (char *)A.buf);\n            size_t avail = last->size - last->used;\n            if (avail >= n) {\n                size_t used = n;\n                size_t offb = off + sizeof(block_t) + last->used;\n                void *p = (char *)A.buf + offb;\n                block_t *nb = (block_t *)p;\n                nb->used = used;\n                nb->size = avail - used;\n                nb->next = last->next;\n                nb->prev = off + sizeof(block_t) + last->used - sizeof(block_t);\n                last->used += used;\n                return p;\n            }\n        }\n        return NULL;\n    }\n    block_t *b2 = b;\n    while (b2) {\n        if (b2->size - b2->used >= n) {\n            size_t used = b2->used + n;\n            size_t off = (size_t)((char *)b2 - (char *)A.buf);\n            void *p = (char *)A.buf + off + sizeof(block_t) + b2->used;\n            block_t *nb = (block_t *)p;\n            nb->used = n;\n            nb->size = b2->size - used;\n            nb->next = b2->next;\n            nb->prev = off + sizeof(block_t) + b2->used - sizeof(block_t);\n            b2->used = used;\n            if (nb->size == 0) {\n                remove_block(nb);\n            } else {\n                split_block(nb, 0);\n            }\n            return p;\n        }\n        if (b2->next == ARENA_END) break;\n        b2 = (block_t *)((char *)b2 + sizeof(block_t) + b2->size - b2->used);\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (!p) return;\n    block_t *b = find_block(p);\n    if (!b) return;\n    b->used = 0;\n    if (b->next != ARENA_END) {\n        block_t *next = (block_t *)((char *)b + sizeof(block_t));\n        if (next->used == 0) {\n            b->size += sizeof(block_t) + next->size;\n            remove_block(next);\n        }\n    }\n    if (b->prev != ARENA_END) {\n        block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n        if (prev->used == 0) {\n            prev->size += sizeof(block_t) + b->size;\n            remove_block(b);\n            b = prev;\n        }\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (!p) return arena_alloc(n);\n    block_t *b = find_block(p);\n    if (!b) return NULL;\n    size_t old_size = b->used;\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n    if (b->size - b->used >= n) {\n        if (b->next != ARENA_END) {\n            block_t *next = (block_t *)((char *)b + sizeof(block_t));\n            if (next->used == 0 && next->size >= n - b->used) {\n                b->size += sizeof(block_t) + next->size;\n                remove_block(next);\n                return p;\n            }\n        }\n        b->used = n;\n        return p;\n    }\n    void *newp = arena_alloc(n);\n    if (!newp) return NULL;\n    size_t copy = old_size < n ? old_size : n;\n    memcpy(newp, p, copy);\n    arena_free(p);\n    return newp;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\ntypedef struct {\n    size_t size;      /* total size of this block, including header */\n    size_t used;      /* bytes used by this block's data */\n    size_t next;      /* offset of next block, or ARENA_END if none */\n    size_t prev;      /* offset of previous block, or ARENA_END if none */\n} block_t;\n\n#define ARENA_END ((size_t)0)\n\ntypedef struct {\n    void *buf;\n    size_t size;\n    size_t start; /* offset of first block */\n} arena_t;\n\nstatic arena_t A;\n\nstatic block_t *cur_block(void) {\n    return (block_t *)((char *)A.buf + A.start);\n}\n\nstatic block_t *find_block(const void *p) {\n    if (!p) return NULL;\n    size_t off = (size_t)((const char *)p - (char *)A.buf);\n    if (off < A.start || off >= A.size) return NULL;\n    block_t *b = (block_t *)((char *)A.buf + off);\n    if (off < A.start) return NULL;\n    return b;\n}\n\nstatic void remove_block(block_t *b) {\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    if (prev >= (block_t *)A.buf && prev < (block_t *)((char *)A.buf + A.size)) {\n        prev->next = next - (block_t *)A.buf;\n    }\n    if (next < (block_t *)((char *)A.buf + A.size)) {\n        next->prev = prev - (block_t *)A.buf;\n    }\n}\n\nstatic void split_block(block_t *b, size_t min_size) {\n    if (b->size - b->used <= min_size) return;\n    size_t used = b->used + min_size;\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    next->size = b->size - used;\n    next->used = 0;\n    next->next = b->next;\n    next->prev = off + sizeof(block_t) + used - sizeof(block_t);\n    b->next = off + sizeof(block_t) + next->size;\n    b->size = used;\n}\n\nvoid arena_init(void *buf, size_t size) {\n    A.buf = buf;\n    A.size = size;\n    A.start = 0;\n    if (size < sizeof(block_t)) return;\n    block_t *b = (block_t *)buf;\n    b->size = size;\n    b->used = 0;\n    b->next = ARENA_END;\n    b->prev = ARENA_END;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (!A.buf || n == 0) return NULL;\n    if (n > A.size) return NULL;\n    block_t *b = cur_block();\n    if (b->used == b->size) {\n        /* need new block: split from end */\n        if (b->next != ARENA_END) {\n            block_t *last = b;\n            while (last->next != ARENA_END) {\n                last = (block_t *)((char *)last + sizeof(block_t) + last->size - last->used);\n            }\n            size_t off = (size_t)((char *)last - (char *)A.buf);\n            size_t avail = last->size - last->used;\n            if (avail >= n) {\n                size_t used = n;\n                size_t offb = off + sizeof(block_t) + last->used;\n                void *p = (char *)A.buf + offb;\n                block_t *nb = (block_t *)p;\n                nb->used = used;\n                nb->size = avail - used;\n                nb->next = last->next;\n                nb->prev = off + sizeof(block_t) + last->used - sizeof(block_t);\n                last->used += used;\n                return p;\n            }\n        }\n        return NULL;\n    }\n    block_t *b2 = b;\n    while (b2) {\n        if (b2->size - b2->used >= n) {\n            size_t used = b2->used + n;\n            size_t off = (size_t)((char *)b2 - (char *)A.buf);\n            void *p = (char *)A.buf + off + sizeof(block_t) + b2->used;\n            block_t *nb = (block_t *)p;\n            nb->used = n;\n            nb->size = b2->size - used;\n            nb->next = b2->next;\n            nb->prev = off + sizeof(block_t) + b2->used - sizeof(block_t);\n            b2->used = used;\n            if (nb->size == 0) {\n                remove_block(nb);\n            } else {\n                split_block(nb, 0);\n            }\n            return p;\n        }\n        if (b2->next == ARENA_END) break;\n        b2 = (block_t *)((char *)b2 + sizeof(block_t) + b2->size - b2->used);\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (!p) return;\n    block_t *b = find_block(p);\n    if (!b) return;\n    b->used = 0;\n    if (b->next != ARENA_END) {\n        block_t *next = (block_t *)((char *)b + sizeof(block_t));\n        if (next->used == 0) {\n            b->size += sizeof(block_t) + next->size;\n            remove_block(next);\n        }\n    }\n    if (b->prev != ARENA_END) {\n        block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n        if (prev->used == 0) {\n            prev->size += sizeof(block_t) + b->size;\n            remove_block(b);\n            b = prev;\n        }\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (!p) return arena_alloc(n);\n    block_t *b = find_block(p);\n    if (!b) return NULL;\n    size_t old_size = b->used;\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n    if (b->size - b->used >= n) {\n        if (b->next != ARENA_END) {\n            block_t *next = (block_t *)((char *)b + sizeof(block_t));\n            if (next->used == 0 && next->size >= n - b->used) {\n                b->size += sizeof(block_t) + next->size;\n                remove_block(next);\n                return p;\n            }\n        }\n        b->used = n;\n        return p;\n    }\n    void *newp = arena_alloc(n);\n    if (!newp) return NULL;\n    size_t copy = old_size < n ? old_size : n;\n    memcpy(newp, p, copy);\n    arena_free(p);\n    return newp;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 28.837741,
+          "usage": [
+            {
+              "answer_tokens": 1569,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1572,
+              "deadline": false,
+              "limit": 30923,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\ntypedef struct {\n    size_t size;      /* total size of this block, including header */\n    size_t used;      /* bytes used by this block's data */\n    size_t next;      /* offset of next block, or ARENA_END if none */\n    size_t prev;      /* offset of previous block, or ARENA_END if none */\n} block_t;\n\n#define ARENA_END ((size_t)0)\n\ntypedef struct {\n    void *buf;\n    size_t size;\n    size_t start; /* offset of first block */\n} arena_t;\n\nstatic arena_t A;\n\nstatic block_t *cur_block(void) {\n    return (block_t *)((char *)A.buf + A.start);\n}\n\nstatic block_t *find_block(const void *p) {\n    if (!p) return NULL;\n    size_t off = (size_t)((const char *)p - (char *)A.buf);\n    if (off < A.start || off >= A.size) return NULL;\n    block_t *b = (block_t *)((char *)A.buf + off);\n    if (off < A.start) return NULL;\n    return b;\n}\n\nstatic void remove_block(block_t *b) {\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    if (prev >= (block_t *)A.buf && prev < (block_t *)((char *)A.buf + A.size)) {\n        prev->next = next - (block_t *)A.buf;\n    }\n    if (next < (block_t *)((char *)A.buf + A.size)) {\n        next->prev = prev - (block_t *)A.buf;\n    }\n}\n\nstatic void split_block(block_t *b, size_t min_size) {\n    if (b->size - b->used <= min_size) return;\n    size_t used = b->used + min_size;\n    size_t off = (size_t)((char *)b - (char *)A.buf);\n    block_t *next = (block_t *)((char *)b + sizeof(block_t));\n    next->size = b->size - used;\n    next->used = 0;\n    next->next = b->next;\n    next->prev = off + sizeof(block_t) + used - sizeof(block_t);\n    b->next = off + sizeof(block_t) + next->size;\n    b->size = used;\n}\n\nvoid arena_init(void *buf, size_t size) {\n    A.buf = buf;\n    A.size = size;\n    A.start = 0;\n    if (size < sizeof(block_t)) return;\n    block_t *b = (block_t *)buf;\n    b->size = size;\n    b->used = 0;\n    b->next = ARENA_END;\n    b->prev = ARENA_END;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (!A.buf || n == 0) return NULL;\n    if (n > A.size) return NULL;\n    block_t *b = cur_block();\n    if (b->used == b->size) {\n        /* need new block: split from end */\n        if (b->next != ARENA_END) {\n            block_t *last = b;\n            while (last->next != ARENA_END) {\n                last = (block_t *)((char *)last + sizeof(block_t) + last->size - last->used);\n            }\n            size_t off = (size_t)((char *)last - (char *)A.buf);\n            size_t avail = last->size - last->used;\n            if (avail >= n) {\n                size_t used = n;\n                size_t offb = off + sizeof(block_t) + last->used;\n                void *p = (char *)A.buf + offb;\n                block_t *nb = (block_t *)p;\n                nb->used = used;\n                nb->size = avail - used;\n                nb->next = last->next;\n                nb->prev = off + sizeof(block_t) + last->used - sizeof(block_t);\n                last->used += used;\n                return p;\n            }\n        }\n        return NULL;\n    }\n    block_t *b2 = b;\n    while (b2) {\n        if (b2->size - b2->used >= n) {\n            size_t used = b2->used + n;\n            size_t off = (size_t)((char *)b2 - (char *)A.buf);\n            void *p = (char *)A.buf + off + sizeof(block_t) + b2->used;\n            block_t *nb = (block_t *)p;\n            nb->used = n;\n            nb->size = b2->size - used;\n            nb->next = b2->next;\n            nb->prev = off + sizeof(block_t) + b2->used - sizeof(block_t);\n            b2->used = used;\n            if (nb->size == 0) {\n                remove_block(nb);\n            } else {\n                split_block(nb, 0);\n            }\n            return p;\n        }\n        if (b2->next == ARENA_END) break;\n        b2 = (block_t *)((char *)b2 + sizeof(block_t) + b2->size - b2->used);\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (!p) return;\n    block_t *b = find_block(p);\n    if (!b) return;\n    b->used = 0;\n    if (b->next != ARENA_END) {\n        block_t *next = (block_t *)((char *)b + sizeof(block_t));\n        if (next->used == 0) {\n            b->size += sizeof(block_t) + next->size;\n            remove_block(next);\n        }\n    }\n    if (b->prev != ARENA_END) {\n        block_t *prev = (block_t *)((char *)b - sizeof(block_t));\n        if (prev->used == 0) {\n            prev->size += sizeof(block_t) + b->size;\n            remove_block(b);\n            b = prev;\n        }\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (!p) return arena_alloc(n);\n    block_t *b = find_block(p);\n    if (!b) return NULL;\n    size_t old_size = b->used;\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n    if (b->size - b->used >= n) {\n        if (b->next != ARENA_END) {\n            block_t *next = (block_t *)((char *)b + sizeof(block_t));\n            if (next->used == 0 && next->size >= n - b->used) {\n                b->size += sizeof(block_t) + next->size;\n                remove_block(next);\n                return p;\n            }\n        }\n        b->used = n;\n        return p;\n    }\n    void *newp = arena_alloc(n);\n    if (!newp) return NULL;\n    size_t copy = old_size < n ? old_size : n;\n    memcpy(newp, p, copy);\n    arena_free(p);\n    return newp;\n}\n```"
       }
     ],
     "c-atoi_strict": [
@@ -1717,6 +1755,728 @@
         },
         "round": 3,
         "submission": "```c\nvoid trim(char *s) {\n    while (*s == ' ' || *s == '\\t' || *s == '\\n') s++;\n    char *end = s + strlen(s);\n    while (end > s && (end[-1] == ' ' || end[-1] == '\\t' || end[-1] == '\\n')) end--;\n    *end = '\\0';\n}\n```"
+      }
+    ],
+    "c-utf8_next": [
+      {
+        "elapsed_s": 8.195493,
+        "finished": "2026-12-17T13:06:05.257815+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 7.517691,
+          "usage": [
+            {
+              "answer_tokens": 447,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 450,
+              "deadline": false,
+              "limit": 32590,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+      },
+      {
+        "elapsed_s": 8.916724,
+        "finished": "2026-12-17T13:06:14.175837+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nYour last submission:\n```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.229166,
+          "usage": [
+            {
+              "answer_tokens": 447,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 450,
+              "deadline": false,
+              "limit": 32101,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+      },
+      {
+        "elapsed_s": 8.938638,
+        "finished": "2026-12-17T13:06:23.115732+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nYour last submission:\n```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.246288,
+          "usage": [
+            {
+              "answer_tokens": 447,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 450,
+              "deadline": false,
+              "limit": 32082,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0 || s == NULL || cp == NULL) return -1;\n\n    unsigned char b0 = s[0];\n    if (b0 < 0x80) {\n        *cp = b0;\n        return 1;\n    }\n\n    int len;\n    uint32_t min_cp;\n    if ((b0 & 0xE0) == 0xC0) {\n        len = 2;\n        min_cp = 0x80;\n    } else if ((b0 & 0xF0) == 0xE0) {\n        len = 3;\n        min_cp = 0x800;\n    } else if ((b0 & 0xF8) == 0xF0) {\n        len = 4;\n        min_cp = 0x10000;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    uint32_t cp_val = 0;\n    switch (len) {\n        case 2:\n            cp_val = b0 & 0x1F;\n            break;\n        case 3:\n            cp_val = b0 & 0x0F;\n            break;\n        case 4:\n            cp_val = b0 & 0x07;\n            break;\n    }\n\n    for (int i = 1; i < len; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80) return -1;\n        cp_val = (cp_val << 6) | (b & 0x3F);\n    }\n\n    if (cp_val < min_cp) return -1;\n    if (cp_val > 0x10FFFF) return -1;\n    if (cp_val >= 0xD800 && cp_val <= 0xDFFF) return -1;\n\n    *cp = cp_val;\n    return len;\n}\n```"
+      }
+    ],
+    "python-csv_column_sum": [
+      {
+        "elapsed_s": 2.079019,
+        "finished": "2026-12-17T13:06:44.556048+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            val = row[col]\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.469998,
+          "usage": [
+            {
+              "answer_tokens": 79,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 82,
+              "deadline": false,
+              "limit": 32701,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            val = row[col]\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+      },
+      {
+        "elapsed_s": 2.461208,
+        "finished": "2026-12-17T13:06:47.018638+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nYour last submission:\n```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            val = row[col]\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            if col not in row:\n                continue\n            val = row[col]\n            if val is None:\n                continue\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.854252,
+          "usage": [
+            {
+              "answer_tokens": 98,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 101,
+              "deadline": false,
+              "limit": 32593,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            if col not in row:\n                continue\n            val = row[col]\n            if val is None:\n                continue\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+      },
+      {
+        "elapsed_s": 2.50726,
+        "finished": "2026-12-17T13:06:49.527264+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nCheck handling of malformed input.\nYour last submission:\n```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            if col not in row:\n                continue\n            val = row[col]\n            if val is None:\n                continue\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            if col not in row:\n                continue\n            val = row[col]\n            if val is None:\n                continue\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.899482,
+          "usage": [
+            {
+              "answer_tokens": 98,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 101,
+              "deadline": false,
+              "limit": 32568,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ndef csv_column_sum(path, col):\n    import csv\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.DictReader(f)\n        for row in reader:\n            if col not in row:\n                continue\n            val = row[col]\n            if val is None:\n                continue\n            try:\n                total += float(val)\n            except (ValueError, TypeError):\n                pass\n    return total\n```"
+      }
+    ],
+    "python-deep_get": [
+      {
+        "elapsed_s": 1.512828,
+        "finished": "2026-12-17T13:06:42.475631+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def deep_get(d, path, default=None):` Follows a dotted path through nested dicts (deep_get({'a': {'b': 1}}, 'a.b') == 1). Returns default if any key is missing or a non-dict is encountered mid-path.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef deep_get(d, path, default=None):\n    current = d\n    for key in path.split('.'):\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.150207,
+          "usage": [
+            {
+              "answer_tokens": 55,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 58,
+              "deadline": false,
+              "limit": 32682,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef deep_get(d, path, default=None):\n    current = d\n    for key in path.split('.'):\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current\n```"
+      }
+    ],
+    "python-flatten": [
+      {
+        "elapsed_s": 0.916225,
+        "finished": "2026-12-17T13:06:24.033362+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 0.545746,
+          "usage": [
+            {
+              "answer_tokens": 21,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 24,
+              "deadline": false,
+              "limit": 32710,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```"
+      }
+    ],
+    "python-is_valid_ipv4": [
+      {
+        "elapsed_s": 2.066599,
+        "finished": "2026-12-17T13:06:32.434707+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.548896,
+          "usage": [
+            {
+              "answer_tokens": 84,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 87,
+              "deadline": false,
+              "limit": 32694,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+      },
+      {
+        "elapsed_s": 2.166803,
+        "finished": "2026-12-17T13:06:34.602886+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.639629,
+          "usage": [
+            {
+              "answer_tokens": 84,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 87,
+              "deadline": false,
+              "limit": 32574,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+      },
+      {
+        "elapsed_s": 2.214813,
+        "finished": "2026-12-17T13:06:36.819108+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.678286,
+          "usage": [
+            {
+              "answer_tokens": 84,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 87,
+              "deadline": false,
+              "limit": 32561,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit():\n            return False\n        if len(p) > 1 and p[0] == '0':\n            return False\n        if int(p) > 255:\n            return False\n    return True\n```"
+      }
+    ],
+    "python-merge_intervals": [
+      {
+        "elapsed_s": 2.08302,
+        "finished": "2026-12-17T13:06:38.903474+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def merge_intervals(intervals):` intervals is a list of [start, end] pairs (start <= end, any order). Returns the merged list of non-overlapping intervals sorted by start. Touching intervals merge ([1,4] and [4,5] -> [1,5]).\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        last_start, last_end = merged[-1]\n        if start <= last_end:\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.727701,
+          "usage": [
+            {
+              "answer_tokens": 93,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 96,
+              "deadline": false,
+              "limit": 32679,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        last_start, last_end = merged[-1]\n        if start <= last_end:\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    return merged\n```"
+      }
+    ],
+    "python-parse_json_safely": [
+      {
+        "elapsed_s": 1.456454,
+        "finished": "2026-12-17T13:06:25.491142+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 0.893521,
+          "usage": [
+            {
+              "answer_tokens": 43,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 46,
+              "deadline": false,
+              "limit": 32709,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+      },
+      {
+        "elapsed_s": 1.542366,
+        "finished": "2026-12-17T13:06:27.034900+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 0.951621,
+          "usage": [
+            {
+              "answer_tokens": 43,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 46,
+              "deadline": false,
+              "limit": 32630,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+      },
+      {
+        "elapsed_s": 1.548994,
+        "finished": "2026-12-17T13:06:28.585186+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 0.964885,
+          "usage": [
+            {
+              "answer_tokens": 43,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 46,
+              "deadline": false,
+              "limit": 32617,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ndef parse_json_safely(s):\n    try:\n        import json\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+      }
+    ],
+    "python-run_length_encode": [
+      {
+        "elapsed_s": 2.056115,
+        "finished": "2026-12-17T13:06:40.961132+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def run_length_encode(s):` Returns run-length encoding of s as a list of (char, count) tuples.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = ch\n            count = 1\n    result.append((current_char, count))\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.694633,
+          "usage": [
+            {
+              "answer_tokens": 94,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 97,
+              "deadline": false,
+              "limit": 32713,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = ch\n            count = 1\n    result.append((current_char, count))\n    return result\n```"
+      }
+    ],
+    "python-top_k_words": [
+      {
+        "elapsed_s": 1.780166,
+        "finished": "2026-12-17T13:06:30.366726+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[A-Za-z]+', text)\n    counts = Counter(w.lower() for w in words)\n    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:k]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.321055,
+          "usage": [
+            {
+              "answer_tokens": 68,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 71,
+              "deadline": false,
+              "limit": 32688,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[A-Za-z]+', text)\n    counts = Counter(w.lower() for w in words)\n    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:k]\n```"
+      }
+    ],
+    "python-topological_sort": [
+      {
+        "elapsed_s": 3.359055,
+        "finished": "2026-12-17T13:06:52.887870+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def topological_sort(deps):` deps maps each node (str) to a list of nodes it depends on. Returns a list of all nodes in an order where every node comes after its dependencies. Returns None if the graph has a cycle (including self-dependencies). Nodes mentioned only as dependencies are included.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef topological_sort(deps):\n    nodes = set(deps.keys())\n    for lst in deps.values():\n        nodes.update(lst)\n    indegree = {n: 0 for n in nodes}\n    dependents = {n: [] for n in nodes}\n    for node, lst in deps.items():\n        for dep in lst:\n            indegree[node] += 1\n            dependents[dep].append(node)\n    queue = [n for n in nodes if indegree[n] == 0]\n    order = []\n    while queue:\n        n = queue.pop()\n        order.append(n)\n        for m in dependents[n]:\n            indegree[m] -= 1\n            if indegree[m] == 0:\n                queue.append(m)\n    if len(order) != len(nodes):\n        return None\n    return order\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 2.989823,
+          "usage": [
+            {
+              "answer_tokens": 173,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 176,
+              "deadline": false,
+              "limit": 32676,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef topological_sort(deps):\n    nodes = set(deps.keys())\n    for lst in deps.values():\n        nodes.update(lst)\n    indegree = {n: 0 for n in nodes}\n    dependents = {n: [] for n in nodes}\n    for node, lst in deps.items():\n        for dep in lst:\n            indegree[node] += 1\n            dependents[dep].append(node)\n    queue = [n for n in nodes if indegree[n] == 0]\n    order = []\n    while queue:\n        n = queue.pop()\n        order.append(n)\n        for m in dependents[n]:\n            indegree[m] -= 1\n            if indegree[m] == 0:\n                queue.append(m)\n    if len(order) != len(nodes):\n        return None\n    return order\n```"
       }
     ]
   },
