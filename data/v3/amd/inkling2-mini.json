@@ -264,6 +264,47 @@
     "timeout": 1200
   },
   "sessions": {
+    "c-atoi_strict": [
+      {
+        "elapsed_s": 9.472929,
+        "finished": "2026-12-17T23:02:54.981106+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\nint atoi_strict(const char *s, int *out)\n{\n    const char *p;\n    int sign;\n    long value;\n\n    if (s == NULL || out == NULL)\n        return -1;\n\n    p = s;\n    sign = 1;\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p < '0' || *p > '9')\n        return -1;\n\n    value = 0;\n    while (*p >= '0' && *p <= '9') {\n        value = value * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0')\n        return -1;\n\n    *out = (int)(sign * value);\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.879841,
+          "usage": [
+            {
+              "answer_tokens": 240,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 250,
+              "deadline": false,
+              "limit": 32659,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\nint atoi_strict(const char *s, int *out)\n{\n    const char *p;\n    int sign;\n    long value;\n\n    if (s == NULL || out == NULL)\n        return -1;\n\n    p = s;\n    sign = 1;\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p < '0' || *p > '9')\n        return -1;\n\n    value = 0;\n    while (*p >= '0' && *p <= '9') {\n        value = value * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0')\n        return -1;\n\n    *out = (int)(sign * value);\n    return 0;\n}\n```"
+      }
+    ],
     "c-binary_search": [
       {
         "elapsed_s": 5.241045,
@@ -414,6 +455,39 @@
           ]
         },
         "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1199.495837,
+        "finished": "2026-12-17T23:02:36.817867+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int cmp_desc(const void *a, const void *b)`. qsort comparator ordering int values descending. Must be safe against overflow.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1199.491236,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32644,
+              "deadline": false,
+              "limit": 32644,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
         "submission": ""
       }
     ],
@@ -1050,6 +1124,46 @@
         },
         "round": 3,
         "submission": ""
+      }
+    ],
+    "c-ring": [
+      {
+        "elapsed_s": 8.687681,
+        "finished": "2026-12-17T23:02:45.506952+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\ntypedef struct { int data[8]; int head; int count; } Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) return -1;\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) return -1;\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.253357,
+          "usage": [
+            {
+              "answer_tokens": 204,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 214,
+              "deadline": false,
+              "limit": 32603,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\ntypedef struct { int data[8]; int head; int count; } Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) return -1;\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) return -1;\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```"
       }
     ],
     "c-rot13": [
