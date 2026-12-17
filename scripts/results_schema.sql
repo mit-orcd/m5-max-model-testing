@@ -1,4 +1,4 @@
-PRAGMA user_version = 4;
+PRAGMA user_version = 5;
 PRAGMA foreign_keys = ON;
 CREATE TABLE machines(id TEXT PRIMARY KEY, directory TEXT UNIQUE, spec TEXT NOT NULL);
 CREATE TABLE models(family TEXT PRIMARY KEY);
@@ -118,3 +118,26 @@ CREATE VIEW budget_trials AS
           a.seconds,a.usage,json_extract(a.grade,'$.loops') IS NOT NULL AS loop_detected FROM v2_attempts a JOIN v2_runs r ON a.run=r.id LEFT JOIN v2_tasks t ON t.id=a.task
     UNION ALL SELECT 'Recovery V'||version,replay_machine,target,key,suite,task,trial,passed,seconds,usage,loop_detected
           FROM budget_history WHERE outcome!='pending';
+
+-- V3 evaluates existing code without changing any original run or trial.
+CREATE TABLE v3_tasks(task TEXT PRIMARY KEY, suite TEXT, fingerprint TEXT, prompt TEXT, dimensions TEXT);
+CREATE TABLE v3_grades(key TEXT PRIMARY KEY, task TEXT REFERENCES v3_tasks, graded_at TEXT,
+    grader_host TEXT, image TEXT, score REAL CHECK(score BETWEEN 0 AND 100),
+    ready INTEGER CHECK(ready IN (0,1)), flags TEXT, UNIQUE(key,task));
+CREATE TABLE v3_sources(cohort TEXT, machine TEXT REFERENCES machines, target TEXT, source TEXT,
+    task TEXT, trial INTEGER, original INTEGER CHECK(original IN (0,1)), key TEXT,
+    PRIMARY KEY(cohort,machine,target,source,task,trial),
+    FOREIGN KEY(key,task) REFERENCES v3_grades(key,task));
+CREATE VIEW v3_history AS SELECT s.*, t.suite, g.score, g.ready,
+    json_extract(g.flags,'$.functional') AS functional,
+    json_extract(g.flags,'$.boundary') AS boundary,
+    json_extract(g.flags,'$.malformed') AS malformed,
+    json_extract(g.flags,'$.integrity') AS integrity_check,
+    json_extract(g.flags,'$.resources') AS resources,
+    g.graded_at,g.grader_host,g.image
+    FROM v3_sources s JOIN v3_grades g USING(key,task) JOIN v3_tasks t USING(task);
+CREATE VIEW v3_comparison AS SELECT cohort,machine,target,suite,count(*) AS matched,
+    sum(original) AS previous_passes,sum(ready) AS ready,
+    sum(original AND NOT ready) AS lost,sum(ready AND NOT original) AS gained,
+    avg(score) AS mean_score FROM v3_history WHERE original IS NOT NULL
+    GROUP BY cohort,machine,target,suite;

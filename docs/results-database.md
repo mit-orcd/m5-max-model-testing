@@ -68,3 +68,13 @@ Schema 3 adds optional per-request completion counts and reasoning character cou
 ## Response budgets in schema 4
 
 `budget_plan` identifies the original evidence using the artifact digest or V2 run ID and trial coordinates. `budget_replays` keeps a separate record with answers, finish reasons, usage, runtime and timing. `budget_history` joins the two, retaining pending rows. `budget_errors` records unscored infrastructure attempts. `budget_trials` normalizes incomplete outcomes to SQL NULL without rewriting the historical tables. Use `avg(accepted)` for accuracy, `count(accepted)` for graded trials and `count(*)` for all recorded trials. Filter by profile and machine before comparing models.
+
+## Version 3 coding replays
+
+Schema 5 adds `v3_tasks`, `v3_grades` and `v3_sources` without rewriting earlier scores. `v3_history` links each saved observation to a unique task and source hash. `original IS NULL` identifies diagnostics without a comparable prior grade. `v3_comparison` excludes those rows. Distinguish source machine from grader host, and compare cohorts separately. See the [V3 replay guide](benchmark-v3.md).
+
+```sql
+SELECT cohort, machine, target, sum(matched), sum(previous_passes),
+       sum(ready), sum(lost), sum(gained)
+FROM v3_comparison GROUP BY cohort, machine, target;
+```

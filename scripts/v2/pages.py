@@ -29,7 +29,7 @@ STYLE = """*{box-sizing:border-box}body{margin:0;background:#0c121c;color:#e6eef
 
 def page(title, body):
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Local model benchmarks</title><style>{STYLE}</style><main>
-<nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v2/">Version 2</a><a href="../v2/budgets.html">Budget charts</a><a href="../v2/#problems">V2 prompts</a><a href="../results-data/">SQLite and history</a></nav>{body}</main></html>"""
+<nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v2/">Version 2</a><a href="../v3/">V3 robustness</a><a href="../v2/budgets.html">Budget charts</a><a href="../v2/#problems">V2 prompts</a><a href="../results-data/">SQLite and history</a></nav>{body}</main></html>"""
 
 
 def band(p):

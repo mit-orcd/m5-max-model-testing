@@ -57,3 +57,7 @@ git status -sb
 - Check changed scores against `coding_trials` and the originating files. Verify gallery links, model counts, denominators, coverage gaps and the compressed database download. Investigate unexplained ranking changes before publishing.
 - Distinguish the 126-trial headline from the 41-problem coding quadrant and the 47-problem comparison including brutal tasks. For cost per solution, count time through the first pass and all attempts on unsolved problems. Only correct framing answers qualify as fast or slow.
 - Review the diff for unrelated work. Keep local SQLite files, weights and temporary logs out of Git. Include the generated download when publishing the site. After an authorized push, verify GitHub Pages before calling the results live.
+
+## V3 saved-code grading
+
+See [the V3 guide](docs/benchmark-v3.md). Keep the source attempts and historical grades intact. Use the isolated V3 Docker supervisor for replay. Never execute model submissions in a database build. Preserve the frozen replay snapshot and its rubric. Do not extrapolate V1 failure dumps to a model pass rate. Verify both paired denominators and the diagnostic archive when publishing.

@@ -316,6 +316,8 @@ def build(dest, root=ROOT, local=None):
                 from v2.storage import ingest
 
                 ingest(db, root)
+                from v3.storage import ingest as load_v3
+                load_v3(db, root)
             validate(db)
             db.commit()
             for name in ("machines", "artifacts", "runs", "trials"):
