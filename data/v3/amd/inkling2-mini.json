@@ -584,6 +584,72 @@
         },
         "round": 1,
         "submission": "```c\nvoid itoa(int value, char *buf)\n{\n    char tmp[12];\n    int i = 0;\n    int sign = 0;\n    unsigned int mag;\n\n    if (value == 0) {\n        buf[0] = '0';\n        buf[1] = '\\0';\n        return;\n    }\n\n    if (value < 0) {\n        sign = 1;\n        mag = (unsigned int)(-(value / 10)) * 10u + (unsigned int)(-(value % 10));\n        /* handle INT_MIN safely */\n        if (value == INT_MIN) {\n            mag = 2147483648u;\n        }\n    } else {\n        mag = (unsigned int)value;\n    }\n\n    while (mag > 0) {\n        tmp[i++] = (char)('0' + (mag % 10u));\n        mag /= 10u;\n    }\n\n    if (sign) {\n        buf[0] = '-';\n        for (int j = 0; j < i; j++) {\n            buf[j + 1] = tmp[j];\n        }\n        buf[i + 1] = '\\0';\n    } else {\n        for (int j = 0; j < i; j++) {\n            buf[j] = tmp[j];\n        }\n        buf[i] = '\\0';\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 1147.308781,
+        "finished": "2026-12-17T20:26:41.605949+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\nvoid itoa(int value, char *buf)\n{\n    char tmp[12];\n    int i = 0;\n    int sign = 0;\n    unsigned int mag;\n\n    if (value == 0) {\n        buf[0] = '0';\n        buf[1] = '\\0';\n        return;\n    }\n\n    if (value < 0) {\n        sign = 1;\n        mag = (unsigned int)(-(value / 10)) * 10u + (unsigned int)(-(value % 10));\n        /* handle INT_MIN safely */\n        if (value == INT_MIN) {\n            mag = 2147483648u;\n        }\n    } else {\n        mag = (unsigned int)value;\n    }\n\n    while (mag > 0) {\n        tmp[i++] = (char)('0' + (mag % 10u));\n        mag /= 10u;\n    }\n\n    if (sign) {\n        buf[0] = '-';\n        for (int j = 0; j < i; j++) {\n            buf[j + 1] = tmp[j];\n        }\n        buf[i + 1] = '\\0';\n    } else {\n        for (int j = 0; j < i; j++) {\n            buf[j] = tmp[j];\n        }\n        buf[i] = '\\0';\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1147.30519,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32257,
+              "deadline": false,
+              "limit": 32257,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1159.171067,
+        "finished": "2026-12-17T20:46:00.778077+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `void itoa(int value, char *buf)`. Writes the decimal string of value into buf (NUL-terminated). Must handle 0 and negatives, including INT_MIN.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1159.166543,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32633,
+              "deadline": false,
+              "limit": 32633,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
       }
     ],
     "c-max_subarray": [
@@ -624,6 +690,46 @@
         },
         "round": 1,
         "submission": "```c\nint max_subarray(const int *a, int n)\n{\n    int max_ending = a[0];\n    int max_total = a[0];\n    for (int i = 1; i < n; i++) {\n        max_ending = (max_ending + a[i] > a[i]) ? (max_ending + a[i]) : a[i];\n        if (max_ending > max_total)\n            max_total = max_ending;\n    }\n    return max_total;\n}\n```"
+      }
+    ],
+    "c-popcount": [
+      {
+        "elapsed_s": 2.787211,
+        "finished": "2026-12-17T20:46:10.663677+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `unsigned popcount(unsigned x)`. Returns the number of set bits in x.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\nunsigned popcount(unsigned x)\n{\n    unsigned count = 0;\n    while (x) {\n        x &= x - 1;\n        count++;\n    }\n    return count;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 2.354582,
+          "usage": [
+            {
+              "answer_tokens": 55,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 65,
+              "deadline": false,
+              "limit": 32702,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\nunsigned popcount(unsigned x)\n{\n    unsigned count = 0;\n    while (x) {\n        x &= x - 1;\n        count++;\n    }\n    return count;\n}\n```"
       }
     ],
     "c-reverse_string": [
@@ -730,6 +836,86 @@
         },
         "round": 3,
         "submission": ""
+      }
+    ],
+    "c-rot13": [
+      {
+        "elapsed_s": 6.12141,
+        "finished": "2026-12-17T20:46:16.785859+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 10.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void rot13(char *s)`. Applies ROT13 to s in place: letters rotate by 13, all other characters unchanged.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\nvoid rot13(char *s)\n{\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        char c = s[i];\n        if (c >= 'A' && c <= 'Z') {\n            s[i] = 'A' + (c - 'A' + 13) % 26;\n        } else if (c >= 'a' && c <= 'z') {\n            s[i] = 'a' + (c - 'a' + 13) % 26;\n        }\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 5.44921,
+          "usage": [
+            {
+              "answer_tokens": 151,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 161,
+              "deadline": false,
+              "limit": 32689,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\nvoid rot13(char *s)\n{\n    for (size_t i = 0; s[i] != '\\0'; i++) {\n        char c = s[i];\n        if (c >= 'A' && c <= 'Z') {\n            s[i] = 'A' + (c - 'A' + 13) % 26;\n        } else if (c >= 'a' && c <= 'z') {\n            s[i] = 'a' + (c - 'a' + 13) % 26;\n        }\n    }\n}\n```"
+      }
+    ],
+    "c-stack": [
+      {
+        "elapsed_s": 7.096542,
+        "finished": "2026-12-17T20:46:07.875726+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `void stack_init(Stack *s); int stack_push(Stack *s, int v); int stack_pop(Stack *s, int *out)`. Fixed-capacity int stack (16). Include this exact definition in your code: typedef struct { int data[16]; int top; } Stack; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\ntypedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = 0;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 16) {\n        return -1;\n    }\n    s->data[s->top] = v;\n    s->top++;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top <= 0) {\n        return -1;\n    }\n    s->top--;\n    *out = s->data[s->top];\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.671423,
+          "usage": [
+            {
+              "answer_tokens": 172,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 182,
+              "deadline": false,
+              "limit": 32626,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\ntypedef struct { int data[16]; int top; } Stack;\n\nvoid stack_init(Stack *s) {\n    s->top = 0;\n}\n\nint stack_push(Stack *s, int v) {\n    if (s->top >= 16) {\n        return -1;\n    }\n    s->data[s->top] = v;\n    s->top++;\n    return 0;\n}\n\nint stack_pop(Stack *s, int *out) {\n    if (s->top <= 0) {\n        return -1;\n    }\n    s->top--;\n    *out = s->data[s->top];\n    return 0;\n}\n```"
       }
     ]
   },
