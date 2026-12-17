@@ -1,4 +1,4 @@
-PRAGMA user_version = 5;
+PRAGMA user_version = 6;
 PRAGMA foreign_keys = ON;
 CREATE TABLE machines(id TEXT PRIMARY KEY, directory TEXT UNIQUE, spec TEXT NOT NULL);
 CREATE TABLE models(family TEXT PRIMARY KEY);
@@ -141,3 +141,26 @@ CREATE VIEW v3_comparison AS SELECT cohort,machine,target,suite,count(*) AS matc
     sum(original AND NOT ready) AS lost,sum(ready AND NOT original) AS gained,
     avg(score) AS mean_score FROM v3_history WHERE original IS NOT NULL
     GROUP BY cohort,machine,target,suite;
+
+-- One campaign per directory, separate from historical replays.
+CREATE TABLE agent_models(
+    model TEXT PRIMARY KEY, machine TEXT NOT NULL, state TEXT NOT NULL,
+    config TEXT, metadata TEXT, started TEXT);
+CREATE TABLE agent_rounds(
+    model TEXT REFERENCES agent_models, task TEXT REFERENCES v3_tasks,
+    attempt INTEGER CHECK(attempt BETWEEN 1 AND 3), finished TEXT,
+    passed INTEGER CHECK(passed IN (0,1)), elapsed REAL NOT NULL CHECK(elapsed>=0),
+    tokens INTEGER, record TEXT NOT NULL, PRIMARY KEY(model,task,attempt));
+CREATE VIEW agent_sessions AS
+SELECT model,task,suite,count(*) AS rounds,min(CASE WHEN passed THEN attempt END) AS solved_at,
+       sum(elapsed) AS seconds,CASE WHEN count(tokens)=count(*) THEN sum(tokens) END AS tokens,
+       max(finished) AS latest, (count(*)=3 OR max(coalesce(passed,0))=1) AS closed
+FROM agent_rounds JOIN v3_tasks USING(task) GROUP BY model,task;
+CREATE VIEW agent_progress AS
+SELECT model,count(*) AS finished,
+       sum(solved_at=1 AND solved_at IS NOT NULL) AS first,
+       sum(solved_at=2 AND solved_at IS NOT NULL) AS second,
+       sum(solved_at=3 AND solved_at IS NOT NULL) AS third,
+       count(solved_at) AS solved, sum(seconds) AS seconds,
+       sum(seconds)/nullif(count(solved_at),0) AS seconds_per_solution
+FROM agent_sessions WHERE closed GROUP BY model;

@@ -63,3 +63,5 @@ git status -sb
 ## V3 saved-code grading
 
 See [the V3 guide](docs/benchmark-v3.md). Keep the source attempts and historical grades intact. Use the isolated V3 Docker supervisor for replay. Never execute model submissions in a database build. Preserve the frozen replay snapshot and its rubric. Do not extrapolate V1 failure dumps to a model pass rate. Verify both paired denominators and the diagnostic archive when publishing.
+
+The live AMD V3 queue publishes from a dedicated release checkout. Coordinate before changing main during collection. Import only append-only round histories and keep the model and runtime metadata beside the sessions. Regenerate the dashboard through the central publisher.

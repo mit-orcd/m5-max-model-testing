@@ -121,7 +121,7 @@ def dashboard(database, folder):
 a{{color:#79c0ff}} h2{{margin-top:2em}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #30363d}}section{{overflow:auto}}li{{overflow-wrap:anywhere}}nav{{display:flex;gap:1rem;flex-wrap:wrap}}small{{color:#b4c1d0}}</style>
 <nav><a href="../">Machines</a><a href="../v1/">Version 1</a><a href="../compare.html">Compare</a><a href="../decision-quadrants/">Decision quadrants</a></nav>
 <h1>Benchmark results database</h1>
-<p>The download includes V1 results and <a href="../v3/">V3 robustness checks on saved V1 answers</a>. The coverage tables and history below cover V1.</p>
+<p>The download includes <a href="../v3/agent.html">live V3 coding sessions</a>, V1 results and <a href="../v3/">V3 robustness checks on saved V1 answers</a>. The coverage tables and history below cover V1.</p>
 <p>Each row in the history represents a suite run or component, such as decode or prefill. The selected flag identifies the inputs to the reports.</p>
 <nav><a download href="results.sqlite.gz">SQLite database (gzip)</a><a download href="history.csv">Run history (CSV)</a>
 <a download href="coding-history.csv">Coding history (CSV)</a><a download href="missing.csv">Missing tests (CSV)</a></nav>
@@ -270,6 +270,9 @@ def publish():
         from v3.pages import publish as publish_replays
 
         publish_replays(public, stage / "docs")
+        from v3.agent_pages import publish as publish_sessions
+
+        publish_sessions(public, stage / "docs")
         changes = []
         for source in (stage / "docs").rglob("*"):
             if not source.is_file() or source.suffix not in (

@@ -6,6 +6,8 @@ Benchmark local language models on your own hardware. Measure generation speed, 
 
 [Response budgets, accuracy and recovered answers](https://mit-orcd.github.io/m5-max-model-testing/v1/budgets.html) · Correct answers above 4,096 tokens still count.
 
+[V3 coding sessions on AMD](https://mit-orcd.github.io/m5-max-model-testing/v3/agent.html) tracks how many problems each model solves immediately or after feedback.
+
 [Version 3 · Input robustness](https://mit-orcd.github.io/m5-max-model-testing/v3/) compares historical answers with stricter coding tests. [Inspect the fixtures and reproduce a replay](docs/benchmark-v3.md).
 
 The quick start below reproduces [Version 1](https://mit-orcd.github.io/m5-max-model-testing/v1/), including the original machine comparisons and historical grades.
