@@ -23,7 +23,7 @@ function groupBy(a,key) {
 const lost=a=>a.filter(r=>r[4]&&!r[5]).length;
 const bar=n=>'<div class=bar><i style="width:'+100*n+'%"></i></div>';
 function refresh(){
- let a=select('cohort',rows,r=>r[0],'V2 direct');
+ let a=select('cohort',rows,r=>r[0],'V1 direct');
  a=select('machine',a,r=>r[1],'All');
  a=select('suite',a,suite,'All');
  a=select('model',a,r=>r[2],'All');

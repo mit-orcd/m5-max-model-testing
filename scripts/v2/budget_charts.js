@@ -56,6 +56,6 @@ function draw(){
  details();
 }
 const profiles=uniq(trials.map(r=>r[0]));
-options('profile',profiles,profiles.includes('V2.2')?'V2.2':'V1 coding');
+options('profile',profiles,'V1 coding');
 for(const id of ['profile','machine','suite','metric'])el(id).onchange=draw;
 el('find').oninput=details;el('scope').onchange=details;draw();

@@ -119,9 +119,9 @@ def dashboard(database, folder):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchmark results database</title>
 <style>body{{font:16px/1.6 system-ui;background:#0d1117;color:#e6edf3;margin:3% auto;padding:0 4%;max-width:1100px}}
 a{{color:#79c0ff}} h2{{margin-top:2em}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #30363d}}section{{overflow:auto}}li{{overflow-wrap:anywhere}}nav{{display:flex;gap:1rem;flex-wrap:wrap}}small{{color:#b4c1d0}}</style>
-<nav><a href="../">Machines</a><a href="../v1/">Version 1</a><a href="../v2/">Version 2</a><a href="../compare.html">Compare</a><a href="../decision-quadrants/">Decision quadrants</a></nav>
+<nav><a href="../">Machines</a><a href="../v1/">Version 1</a><a href="../compare.html">Compare</a><a href="../decision-quadrants/">Decision quadrants</a></nav>
 <h1>Benchmark results database</h1>
-<p>The SQLite download contains all three versions. See <a href="../v3/">V3 input robustness</a>. The coverage tables and history below cover V1. See <a href="../v2/#results">V2 results</a>, <a href="../v2/runs.csv">V2 runs</a> and <a href="../v2/trials.csv">V2 trials</a>.</p>
+<p>The download includes V1 results and <a href="../v3/">V3 robustness checks on saved V1 answers</a>. The coverage tables and history below cover V1.</p>
 <p>Each row in the history represents a suite run or component, such as decode or prefill. The selected flag identifies the inputs to the reports.</p>
 <nav><a download href="results.sqlite.gz">SQLite database (gzip)</a><a download href="history.csv">Run history (CSV)</a>
 <a download href="coding-history.csv">Coding history (CSV)</a><a download href="missing.csv">Missing tests (CSV)</a></nav>
@@ -186,6 +186,36 @@ def verify_exports(database, results, mid):
         db.close()
 
 
+def pages_snapshot(database, destination):
+    """Keep the complete local history and publish only V1 and its V3 replays."""
+    shutil.copyfile(database, destination)
+    db = sqlite3.connect(destination)
+    try:
+        db.executescript("""
+            PRAGMA foreign_keys = ON;
+            BEGIN;
+            DELETE FROM v3_sources WHERE cohort LIKE 'V2 %';
+            DELETE FROM v3_grades WHERE key NOT IN
+                (SELECT key FROM v3_sources WHERE key IS NOT NULL);
+            DELETE FROM budget_loop_reruns WHERE key IN
+                (SELECT key FROM budget_plan WHERE version=2);
+            DELETE FROM budget_replays WHERE key IN
+                (SELECT key FROM budget_plan WHERE version=2);
+            DELETE FROM budget_plan WHERE version=2;
+            DELETE FROM budget_errors WHERE NOT EXISTS
+                (SELECT 1 FROM budget_plan WHERE key=json_extract(error,'$.key'));
+            DELETE FROM v2_attempts;
+            DELETE FROM v2_runs;
+            DELETE FROM v2_tasks;
+            COMMIT;
+            VACUUM;
+        """)
+        if db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("Broken references in Pages snapshot")
+    finally:
+        db.close()
+
+
 def publish():
     # A failed importer, plot or validation must not replace a working gallery.
     with tempfile.TemporaryDirectory() as tmp:
@@ -231,13 +261,15 @@ def publish():
                     raise ValueError(f"Unlinked chart: {chart}")
         run("make_report.py", "--hub-only")
         run("make_decision_quadrants.py")
-        dashboard(database, stage / "docs/results-data")
+        public = stage / "public.sqlite"
+        pages_snapshot(database, public)
+        dashboard(public, stage / "docs/results-data")
         from v2.pages import publish as publish_versions
 
-        publish_versions(database, stage / "docs")
+        publish_versions(public, stage / "docs", public_only=True)
         from v3.pages import publish as publish_replays
 
-        publish_replays(database, stage / "docs")
+        publish_replays(public, stage / "docs")
         changes = []
         for source in (stage / "docs").rglob("*"):
             if not source.is_file() or source.suffix not in (

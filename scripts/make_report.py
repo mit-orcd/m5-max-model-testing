@@ -1232,7 +1232,7 @@ def write_compare() -> None:
 <html><head><meta charset='utf-8'><title>Compare across machines</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='v1/'>V1</a> <a href='v2/'>V2</a> <a href='v3/'>V3 robustness</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
+<nav id='top'><a href='index.html'>machines</a> <b>compare</b> <a href='v1/'>V1</a> <a href='v3/'>V3 robustness</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a> <a href='#pinned'>pinned</a><span class='sp'></span></nav>
 <h1>Same model, same tests, different machines</h1>
 <p><a href='decision-quadrants/'>Coding model decision quadrants by machine and across machines</a></p>
 <p class='note'>Join key is the <b>model family</b> (weights), not the target id.
@@ -1488,10 +1488,10 @@ def write_hub() -> None:
 <html><head><meta charset='utf-8'><title>Local coding-model evals</title>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>{CSS}{FIGCSS}</style></head><body>
-<nav id='top'><b>machines</b> <a href='v1/'>Version 1</a> <a href='v2/'>Version 2</a> <a href='v3/'>V3 robustness</a> <a href='v2/budgets.html'>budget charts</a> <a href='results-data/'>results database</a> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
+<nav id='top'><b>machines</b> <a href='v1/'>Version 1</a> <a href='v3/'>V3 robustness</a> <a href='v1/budgets.html'>budget charts</a> <a href='results-data/'>results database</a> <a href='decision-quadrants/'>decision quadrants</a> <a href='compare.html'>compare</a> <a href='how-testing-works.html'>how testing works</a> <a href='prompt-catalogue.html'>prompt catalogue</a>
 <span class='sp'></span>{jumps}</nav>
 <h1>Local coding-model evals · Version 1</h1>
-<p><a href='v2/'><b>Explore Version 2</b></a> · 300 problems across eight suites, including SQL, software maintenance, Linux log replay and enterprise workflows. <a href='v1/#audit'>Review the V1 grading audit</a>.</p>
+<p><a href='v3/'><b>Explore V3 robustness</b></a> · See how saved V1 answers handle unexpected inputs. <a href='v1/#audit'>Review the V1 grading audit</a>.</p>
 <p class='note'>Each column is one machine. The title and the links under it open
 that box's report and test pages (C, Python, Bash, research). A model name or
 score opens that model's tests on <b>that</b> machine. /126 is the full suite;
@@ -2444,7 +2444,7 @@ def main() -> None:
             f"<b>{l}</b>" if h == cur else f"<a href='{h}'>{l}</a>" for h, l in links)
         return (f"<nav id='top'><a class='up' href='{hub_href()}'>machines</a> "
                 f"<a class='up' href='{sibling_href('compare.html')}'>compare</a> "
-                f"<a href='{sibling_href('v1/index.html')}'>V1</a> <a href='{sibling_href('v2/index.html')}'>V2</a> <a href='{sibling_href('v3/index.html')}'>V3</a> "
+                f"<a href='{sibling_href('v1/index.html')}'>V1</a> <a href='{sibling_href('v3/index.html')}'>V3</a> "
                 f"<a href='{sibling_href('how-testing-works.html')}'>how testing works</a> "
                 f"<a href='{sibling_href('prompt-catalogue.html')}'>prompt catalogue</a> "
                 f"<a href='{sibling_href('results-data/index.html')}'>results database</a> "

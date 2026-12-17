@@ -29,7 +29,7 @@ STYLE = """*{box-sizing:border-box}body{margin:0;background:#0c121c;color:#e6eef
 
 def page(title, body):
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Local model benchmarks</title><style>{STYLE}</style><main>
-<nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v2/">Version 2</a><a href="../v3/">V3 robustness</a><a href="../v2/budgets.html">Budget charts</a><a href="../v2/#problems">V2 prompts</a><a href="../results-data/">SQLite and history</a></nav>{body}</main></html>"""
+<nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v3/">V3 robustness</a><a href="../v1/budgets.html">Budget charts</a><a href="../prompt-catalogue.html">V1 prompts</a><a href="../results-data/">SQLite and history</a></nav>{body}</main></html>"""
 
 
 def band(p):
@@ -65,11 +65,11 @@ def calibrate(db, cohort):
     }
 
 
-def publish(database, docs):
+def publish(database, docs, *, public_only=False):
     db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
     try:
-        folder = docs / "v2"
+        folder = docs / ("v1" if public_only else "v2")
         folder.mkdir(exist_ok=True)
         v1 = docs / "v1"
         v1.mkdir(exist_ok=True)
@@ -78,7 +78,7 @@ def publish(database, docs):
 
         def export(name, sql):
             cur = db.execute(sql)
-            with (folder / name).open("w", newline="") as handle:
+            with ((v1 if name == "v1-review.csv" else folder) / name).open("w", newline="") as handle:
                 w = csv.writer(handle, lineterminator="\n")
                 w.writerow([x[0] for x in cur.description])
                 w.writerows(cur)
@@ -86,11 +86,6 @@ def publish(database, docs):
         from .budget_pages import render
 
         render(db, folder)
-        export("runs.csv", "SELECT * FROM v2_history ORDER BY started_at,id")
-        export(
-            "trials.csv",
-            "SELECT run,task,trial,a.seconds,passed,score,grade,finish,usage,r.target,r.current_revision FROM v2_attempts a JOIN v2_runs r ON r.id=a.run ORDER BY run,task,trial",
-        )
         export(
             "v1-review.csv",
             "SELECT machine,target,suite,task,trial,recorded,reviewed FROM v1_grade_review JOIN runs ON runs.id=run ORDER BY machine,target,suite,task,trial",
@@ -105,13 +100,20 @@ def publish(database, docs):
         audit = f"""<h2 id="audit">Rechecking saved V1 responses</h2>
 <p>These are the same recorded answers under two grading rules. The original rankings remain unchanged. This audit does not measure performance on the new problems.</p>
 <section><table><tr><th>Suite</th><th>Original passes</th><th>Reviewed passes</th></tr>{"".join(audits)}</table></section>
-<p>Operations now requires an accepted action and recovery check. A calculation can cite the source containing all numeric inputs without citing an unrelated event. Quality checks exact outputs, JSON content and supported string-reversal expressions. <a href="../v2/v1-review.csv">Download the audit</a>.</p>"""
+<p>Operations now requires an accepted action and recovery check. A calculation can cite the source containing all numeric inputs without citing an unrelated event. Quality checks exact outputs, JSON content and supported string-reversal expressions. <a href="v1-review.csv">Download the audit</a>.</p>"""
         (v1 / "index.html").write_text(
             page(
                 "Version 1",
                 """<div class=tag>VERSION 1 · HISTORICAL BASELINE</div><h1>Original benchmark results</h1><p>The headline covers 41 coding problems and one research question with three attempts each. Six brutal coding problems and 48 operations cases are reported separately. Some Bash questions requested macOS tools on Linux. Treat those scores as platform dependent.</p><div class=row><a href="../">All machines</a><a href="../decision-quadrants/">Decision quadrants</a><a href="../prompt-catalogue.html">V1 prompts</a><a href="../results-data/results.sqlite.gz">Combined database</a></div>"""
                 + audit,
             )
+        )
+        if public_only:
+            return
+        export("runs.csv", "SELECT * FROM v2_history ORDER BY started_at,id")
+        export(
+            "trials.csv",
+            "SELECT run,task,trial,a.seconds,passed,score,grade,finish,usage,r.target,r.current_revision FROM v2_attempts a JOIN v2_runs r ON r.id=a.run ORDER BY run,task,trial",
         )
         history = list(
             db.execute("SELECT * FROM v2_history ORDER BY started_at DESC,id")
@@ -185,7 +187,7 @@ def publish(database, docs):
             '<p>A solution counts once if any trial passes. The mean includes partial credit across completed trials. Only full credit passes. Times include every measured attempt. Compare matching task sets, trial counts and profiles. Earlier revisions remain in the downloads.</p><div class=row><a href="runs.csv">Run history</a><a href="trials.csv">Trial grades</a></div>'
         )
         body.append(
-            '<h2>How V2 is scored</h2><p>Code and SQL must pass every fixture. Structured answers earn credit for correct fields and must match every required field to pass. Operations grades cover the initial assessment (10%), final status (20%), host (5%), diagnosis (15%), action (15%), recovery (15%), metric (10%) and evidence (10%). Incomplete responses are reported separately and excluded from accuracy.</p><a href="https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/benchmark-v2.md">Run V2 and interpret results</a><h2>Problem counts</h2><div class=grid>'
+            '<h2>How V2 is scored</h2><p>Code and SQL must pass every fixture. Structured answers earn credit for correct fields and must match every required field to pass. Operations grades cover the initial assessment (10%), final status (20%), host (5%), diagnosis (15%), action (15%), recovery (15%), metric (10%) and evidence (10%). Incomplete responses are reported separately and excluded from accuracy.</p><a href="https://github.com/mit-orcd/m5-max-model-testing/blob/main/archive/benchmark-v2.md">Run V2 and interpret results</a><h2>Problem counts</h2><div class=grid>'
         )
         for suite, n in COUNTS.items():
             body.append(

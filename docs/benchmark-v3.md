@@ -1,5 +1,7 @@
 # Version 3 · Coding robustness
 
+GitHub Pages shows V3 replays of saved V1 answers. The full local database also contains replays of V2 answers.
+
 [Compare original and replay grades](https://mit-orcd.github.io/m5-max-model-testing/v3/) · [Inspect the checks](https://mit-orcd.github.io/m5-max-model-testing/v3/#cases) · [Download all trial links](https://mit-orcd.github.io/m5-max-model-testing/v3/trials.csv)
 
 V3 replays saved code. The first release takes a fixed snapshot of the repository at `755ac00`. It reuses the original input prompts and evaluates stronger requirements. It does not pretend the authors of historical answers saw those requirements. Later inference checkpoints are separate. Log diagnosis, research and enterprise scores remain under their own historical rubrics.

@@ -1,6 +1,6 @@
 # Benchmark Version 2
 
-[Browse all V2 problems and results](https://mit-orcd.github.io/m5-max-model-testing/v2/) · [V1 archive and grading audit](https://mit-orcd.github.io/m5-max-model-testing/v1/) · [Database guide](results-database.md)
+Archived suite · local use only · [V1 archive and grading audit](https://mit-orcd.github.io/m5-max-model-testing/v1/) · [Database guide](../docs/results-database.md)
 
 V2 measures 300 problems. The original reports, prompt catalogue and machine comparisons remain available as V1. Keep the versions separate when comparing scores.
 
@@ -58,7 +58,7 @@ The V1 audit rechecks selected quality responses and operations responses with a
 
 ## V2.1 replay and output budgets
 
-The original Comet run put diagnoses and actions into the early status field. The original Flint server allowed internal reasoning to consume the output budget despite a template setting requesting otherwise. The [results page](https://mit-orcd.github.io/m5-max-model-testing/v2/#results) retains the original trials under earlier V2 runs. The original run metadata describes the requested setting. It did not guarantee that the server enforced it.
+The original Comet run put diagnoses and actions into the early status field. The original Flint server allowed internal reasoning to consume the output budget despite a template setting requesting otherwise. The local database retains the original trials under earlier V2 runs. The original run metadata describes the requested setting. It did not guarantee that the server enforced it.
 
 V2.1 separates the early status request from the noon runbook and specifies the evidence ID and field formats after the logs. Both responses must still pass the original strict checks. A malformed response receives no credit and the grader does not extract partial matches from prose.
 
@@ -69,7 +69,7 @@ Use a new output path for this revision. To prioritize affected tasks without ex
 
 ## V2.2 response budgets
 
-[Compare accuracy and cost](https://mit-orcd.github.io/m5-max-model-testing/v2/budgets.html). The soft target is 4,096 generated tokens per request. An answer over that target earns full credit if correct. Requests over 16,384 receive a second flag. The default generation ceiling is 32,768. For llama.cpp the runner measures the rendered input and reserves eight tokens of margin. It requests the smaller of the remaining space and the ceiling. Operations has two independently budgeted responses per trial.
+ The soft target is 4,096 generated tokens per request. An answer over that target earns full credit if correct. Requests over 16,384 receive a second flag. The default generation ceiling is 32,768. For llama.cpp the runner measures the rendered input and reserves eight tokens of margin. It requests the smaller of the remaining space and the ceiling. Operations has two independently budgeted responses per trial.
 
 A length stop without a verified answer boundary leaves an incomplete answer with null score and pass status. The llama.cpp streaming path retains received answer text when it reaches the 1,200-second deadline. Server or transport failures are unscored and logged separately, with up to three requests per attempt. Repeated failures interrupt the run for later resumption. The default HTTP timeout applies to network inactivity. Both settings use `--timeout`.
 
@@ -83,7 +83,7 @@ V1 replays use the original task definitions, language test fixtures and framing
 
 ### Repetition handling
 
-The [repetition chart](https://mit-orcd.github.io/m5-max-model-testing/v2/budgets.html#loops) separates accepted, incorrect and incomplete trials. Streaming checks visible output every 128 or more characters. The grader also checks the final text. Three identical consecutive JSON responses or fenced answers, or three copies of a recognized whole program, establish a loop. A sustained periodic suffix requires at least 1,024 characters and four periods. Short repeated lines alone do not qualify.
+The repetition chart separates accepted, incorrect and incomplete trials. Streaming checks visible output every 128 or more characters. The grader also checks the final text. Three identical consecutive JSON responses or fenced answers, or three copies of a recognized whole program, establish a loop. A sustained periodic suffix requires at least 1,024 characters and four periods. Short repeated lines alone do not qualify.
 
 Only the first independently delimited answer goes to the normal grader, even if a later copy looks better. A loop without a usable boundary stays incomplete. Both operations responses must be gradable. The runner saves the captured output, time, token measurements and per-request character offsets in the evidence. Stops initiated by the detector use `repetition`. Detection is conservative and can miss paraphrased repetition.
 
