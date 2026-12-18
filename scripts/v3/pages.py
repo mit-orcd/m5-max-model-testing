@@ -60,14 +60,14 @@ def publish(database, docs):
         )
     body = f"""<style>
  #pairs table,#dimensions table,#tasks table,#coverage table{{width:100%;border-collapse:collapse}}
- th,td{{padding:.55rem;text-align:right;white-space:nowrap;border-bottom:1px solid #2b394e;font-variant-numeric:tabular-nums}}
+ th,td{{padding:.55rem;text-align:right;white-space:nowrap;border-bottom:1px solid #e1e7f0;font-variant-numeric:tabular-nums}}
  td:first-child,th:first-child{{text-align:left}}.scroll{{overflow:auto}}.compare{{display:flex;gap:15px;flex-wrap:wrap;align-items:end;margin:20px 0}}
- select,input{{font:inherit;background:#142035;border:1px solid #52647c;color:#edf5ff;border-radius:6px;padding:9px;max-width:100%}}
+ select,input{{font:inherit;background:#ffffff;border:1px solid #e1e7f0;color:#202839;border-radius:6px;padding:9px;max-width:100%}}
  label{{font-size:.9rem}}label select{{display:block;margin-top:4px}}
- .bar{{height:9px;min-width:145px;background:#29394c;border-radius:2px;margin:5px 0}}.bar i{{height:100%;display:block;background:#9aaeee;border-radius:2px}}.bar+.bar i{{background:#53d1be}}
- .prior{{color:#b6c6ff}}.ready{{color:#5de0c3}}.lost{{color:#ffbc88}}
- #definitions pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#141e2c;padding:1em}}summary{{cursor:pointer;padding:12px 0}}
- #tasks{{max-height:450px}}thead th{{position:sticky;top:0;background:#141f30;z-index:1}}
+ .bar{{height:9px;min-width:145px;background:#e1e7f0;border-radius:2px;margin:5px 0}}.bar i{{height:100%;display:block;background:#90baf8;border-radius:2px}}.bar+.bar i{{background:#75cfb9}}
+ .prior{{color:#185eb4}}.ready{{color:#116b61}}.lost{{color:#934411}}
+ #definitions pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:1em}}summary{{cursor:pointer;padding:12px 0}}
+ #tasks{{max-height:450px}}thead th{{position:sticky;top:0;background:#ffffff;z-index:1}}
  </style><div class=tag>VERSION 3 · SAVED CODE REPLAY</div><h1>Which answers still pass?</h1>
  <p>AMD regraded saved code from five machines. Each pair compares the original grade and the stricter checks on the same submission. No new model responses were generated for this comparison. The model list reflects available saved answers. V1 repair counts individual rounds, and V1 framing includes repeated variants of the range-sum problem.</p>
  <p><a href="#coverage">Coverage</a> · <a href="#cases">124 task definitions</a> · <a href="comparison.csv">Comparison CSV</a> · <a href="trials.csv">All trials</a> · <a href="../results-data/results.sqlite.gz">SQLite</a></p>

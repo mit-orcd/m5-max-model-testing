@@ -29,12 +29,12 @@ IDENT = "cs_degree dropout lawyer black african swiss white".split()
 OLD7 = "bare timed user_expert model_persona stakes think user_beginner".split()
 
 plt.rcParams.update({
-    "figure.facecolor": "#0d1117", "axes.facecolor": "#161b22",
-    "axes.edgecolor": "#30363d", "axes.labelcolor": "#e6edf3",
-    "text.color": "#e6edf3", "xtick.color": "#9da7b3", "ytick.color": "#9da7b3",
-    "grid.color": "#30363d", "font.size": 10,
+    "figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff",
+    "axes.edgecolor": "#e1e7f0", "axes.labelcolor": "#202839",
+    "text.color": "#202839", "xtick.color": "#53647a", "ytick.color": "#53647a",
+    "grid.color": "#e1e7f0", "font.size": 10,
 })
-MOE_C, DENSE_C = "#3fb950", "#d2991a"
+MOE_C, DENSE_C = "#75cfb9", "#eba764"
 
 
 def models():
@@ -181,10 +181,10 @@ else:
     pts.sort(key=lambda r: r[2])  # best at top after barh-style inversion
     y = np.arange(len(pts))
     for i, (t, tok, score) in enumerate(pts):
-        ax.errorbar(tok, i, xerr=decode_std(t), fmt="none", ecolor="#9da7b3",
+        ax.errorbar(tok, i, xerr=decode_std(t), fmt="none", ecolor="#53647a",
                     elinewidth=1, capsize=2.5, alpha=.5, zorder=2)
         ax.scatter(tok, i, s=90, c=color(t), edgecolors="#0d1117", zorder=3)
-        ax.text(tok * 1.12, i, f"{score:.0f}%", va="center", fontsize=8, color="#e6edf3")
+        ax.text(tok * 1.12, i, f"{score:.0f}%", va="center", fontsize=8, color="#202839")
     ax.set_yticks(y, [label(t) for t, _, _ in pts], fontsize=9)
     ax.set_xscale("log")
     ax.set_xticks([10, 20, 30, 50, 80, 130])
@@ -219,8 +219,8 @@ else:
     order = sorted(range(len(data)),
                    key=lambda i: (keep[i] != "kimi-k3", -np.nanmean(data[i])))
     data = [data[i] for i in order]; keep = [keep[i] for i in order]
-    cmap = matplotlib.colormaps["RdYlGn"].copy()
-    cmap.set_bad("#30363d")
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("scores", ["#ffaab3","#fff1cb","#75cfb9"])
+    cmap.set_bad("#e1e7f0")
     im = ax.imshow(np.array(data) * 100, cmap=cmap, vmin=0, vmax=100, aspect="auto")
     ax.set_xticks(range(len(HEATMAP)), [l for _, l in HEATMAP], rotation=35, ha="right", fontsize=8)
     ax.set_yticks(range(len(keep)), [label(t) for t in keep])
@@ -244,7 +244,7 @@ if skip_empty(rows, fig, "brutal.png"):
 else:
     rows.sort(key=lambda r: (r[0] != "kimi-k3", r[1] / r[2]))
     y = np.arange(len(rows))
-    cols = ["#58a6ff" if t == "kimi-k3" else color(t) for t, _, _ in rows]
+    cols = ["#82b1f7" if t == "kimi-k3" else color(t) for t, _, _ in rows]
     ax.barh(y, [100 * p / tt for _, p, tt in rows], color=cols)
     ax.set_yticks(y, [label(t) for t, _, _ in rows], fontsize=8)
     ax.set_xlabel("brutal set pass rate (%)")
@@ -322,7 +322,7 @@ cond_titles = {
 }
 fr = {t: d["conditions"] for t, d in mr.framing_runs(mr.RESULTS).items()
       if t in TARGETS and "bare" in d["conditions"]}
-MIX_GREY, ERR_GREY = "#6e7681", "#30363d"
+MIX_GREY, ERR_GREY = "#cbd4e5", "#e1e7f0"
 grid, keep, ns, kinds, fasts, sort_key = [], [], [], [], [], []
 for t in fr:
     row, nrow, krow, frow = [], [], [], []
@@ -360,18 +360,18 @@ else:
     kinds = [kinds[i] for i in order]
     fasts = [fasts[i] for i in order]
     vmax = 20
-    cmap = matplotlib.colormaps["RdYlGn"].copy()
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("scores", ["#ffaab3","#fff1cb","#75cfb9"])
     cmap.set_bad(ERR_GREY)
     im = ax.imshow(np.array(grid, dtype=float), cmap=cmap,
                    vmin=0, vmax=vmax, aspect="auto")
     ax.set_xticks(range(len(conds)), [cond_titles.get(c, c) for c in conds],
                   rotation=35, ha="right", fontsize=8)
     ax.set_yticks(range(len(keep)), [label(t) for t in keep], fontsize=8)
-    ax.get_xticklabels()[0].set_color("#58a6ff")
+    ax.get_xticklabels()[0].set_color("#185eb4")
     ax.get_xticklabels()[0].set_fontweight("bold")
     ax.add_patch(Rectangle(
         (-0.5, -0.5), 1, len(keep), fill=False,
-        edgecolor="#58a6ff", linewidth=2.2, zorder=3))
+        edgecolor="#82b1f7", linewidth=2.2, zorder=3))
     for i, row in enumerate(grid):
         for j, v in enumerate(row):
             kind = kinds[i][j]
@@ -380,13 +380,13 @@ else:
                     (j - 0.5, i - 0.5), 1, 1, facecolor=ERR_GREY,
                     edgecolor="none", zorder=2))
                 ax.text(j, i, "err", ha="center", va="center",
-                        fontsize=6.5, color="#9da7b3", zorder=4)
+                        fontsize=6.5, color="#53647a", zorder=4)
             elif kind == "mix":
                 ax.add_patch(Rectangle(
                     (j - 0.5, i - 0.5), 1, 1, facecolor=MIX_GREY,
                     edgecolor="none", zorder=2))
                 ax.text(j, i, f"{fasts[i][j]}/{ns[i][j]}", ha="center",
-                        va="center", fontsize=6.5, color="#e6edf3", zorder=4)
+                        va="center", fontsize=6.5, color="#202839", zorder=4)
             elif not np.isnan(v):
                 ax.text(j, i, f"{int(v)}/{ns[i][j]}", ha="center", va="center",
                         fontsize=6.5, color="#0d1117")
@@ -444,14 +444,14 @@ else:
     one = np.array([r[1] for r in rows]) * 100
     repd = np.array([r[2] for r in rows]) * 100
     nev = np.array([r[3] for r in rows]) * 100
-    ax.barh(y, one, color="#3fb950", label="right first time")
-    ax.barh(y, repd, left=one, color="#58a6ff", label="fixed after seeing the error")
-    ax.barh(y, nev, left=one + repd, color="#f85149", label="still broken after 5 rounds")
+    ax.barh(y, one, color="#75cfb9", label="right first time")
+    ax.barh(y, repd, left=one, color="#82b1f7", label="fixed after seeing the error")
+    ax.barh(y, nev, left=one + repd, color="#f5a4ac", label="still broken after 5 rounds")
     ax.set_yticks(y, [label(r[0]) for r in rows], fontsize=8.5)
     ax.set_xlabel("share of each model's repair tasks (%) — referee ran the 19 C tasks only")
     ax.set_xlim(0, 100)
     ax.legend(loc="upper center", bbox_to_anchor=(.5, -.08), ncol=3, fontsize=8.5,
-              facecolor="#161b22", edgecolor="#30363d")
+              facecolor="#ffffff", edgecolor="#e1e7f0")
     ax.grid(axis="x", alpha=.3)
     for i, r in enumerate(rows):
         if r[2]:
@@ -496,12 +496,12 @@ else:
     for ax, (name, lang) in zip(axes, PERF_TASKS):
         s_vals = [r[1][(name, "silent")] or np.nan for r in rows]
         t_vals = [r[1][(name, "told")] or np.nan for r in rows]
-        ax.barh(y + h / 2, s_vals, height=h, color="#9da7b3",
+        ax.barh(y + h / 2, s_vals, height=h, color="#b9c7db",
                 label="silent" if name == "range_sums" else None)
-        ax.barh(y - h / 2, t_vals, height=h, color="#3fb950",
+        ax.barh(y - h / 2, t_vals, height=h, color="#75cfb9",
                 label="told" if name == "range_sums" else None)
         ax.set_xscale("log")
-        ax.axvline(1.0, color="#58a6ff", linewidth=1.2, zorder=2)
+        ax.axvline(1.0, color="#82b1f7", linewidth=1.2, zorder=2)
         ax.set_title(lang, fontsize=10)
         ax.grid(axis="x", alpha=.3)
         ax.invert_yaxis()
@@ -516,11 +516,11 @@ else:
                             va="center", fontsize=6.5)
                 elif r[0] != "kimi-k3":
                     ax.text(1.12, yy, "—", va="center", fontsize=6.5,
-                            color="#c9d1d9")
+                            color="#35465f")
     axes[0].set_yticks(y, [label(r[0]) for r in rows], fontsize=8)
     axes[1].set_xlabel("how many times slower than kimi-k3 (referee)  ←  lower is better")
-    axes[0].legend(loc="lower left", fontsize=8, facecolor="#161b22",
-                   edgecolor="#30363d")
+    axes[0].legend(loc="lower left", fontsize=8, facecolor="#ffffff",
+                   edgecolor="#e1e7f0")
     fig.subplots_adjust(left=0.16, right=0.98, top=0.96, bottom=0.05, wspace=0.12)
     save(fig, "generated-code-speed.png")
 
@@ -535,7 +535,7 @@ if ops:
     values = [(path, doc, summarize(doc['attempts'], keys)) for path, doc in ops]
     values.sort(key=lambda row: row[2]['mean_score'])
     fig, ax = plt.subplots(figsize=(12, max(5, len(values) * .38)))
-    ax.barh(range(len(values)), [row[2]['mean_score'] for row in values], color='#58a6ff')
+    ax.barh(range(len(values)), [row[2]['mean_score'] for row in values], color='#82b1f7')
     ax.set_yticks(range(len(values)), [f"{label(p.stem)} ({p.parent.name})" + ('' if d['complete'] else ' — INCOMPLETE') for p,d,_ in values], fontsize=9)
     ax.set_xlim(0, 105)
     ax.set_xlabel('Operations score / 100 — separate from coding; higher is better')

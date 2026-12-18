@@ -266,7 +266,7 @@ figcaption { color: var(--dim); font-size: 12.5px; margin-top: .3rem; }
 """
 
 CSS = """
- :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --dim:#9da7b3; --link:#58a6ff; }
+ :root { --bg:#ffffff; --panel:#ffffff; --line:#e1e7f0; --fg:#202839; --dim:#53647a; --link:#185eb4; }
  * { box-sizing: border-box; }
  body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; max-width: 1400px;
         margin: 0 auto; padding: 0 1rem 4rem; background: var(--bg); color: var(--fg); }
@@ -276,7 +276,7 @@ CSS = """
  h3 { font-size: 14px; margin: .9rem 0 .2rem; }
  h2 small, h3 small { color: var(--dim); font-weight: normal; }
 
- nav { position: sticky; top: 0; z-index: 10; background: rgba(13,17,23,.94);
+ nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94);
        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
        padding: .5rem 0; margin-bottom: .6rem; display: flex; gap: 1rem; align-items: center;
        flex-wrap: wrap; font-size: 13px; }
@@ -319,26 +319,26 @@ CSS = """
  table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.25; }
  td, th { border: 1px solid var(--line); padding: 2px 6px; white-space: nowrap; }
  th { background: var(--panel); position: sticky; top: 42px; cursor: pointer; user-select: none; }
- th:hover { background: #1d242e; }
+ th:hover { background: #f4f7fb; }
  th.sorted::after { content: ' \\25BE'; color: var(--link); }
  th.sorted.asc::after { content: ' \\25B4'; }
- tbody tr:hover { background: #12181f; }
+ tbody tr:hover { background: #f4f7fb; }
 
  /* score shading — lets you scan a column without reading every number */
  .s-hi  { background: rgba(63,185,80,.20); }
  .s-mid { background: rgba(210,153,34,.16); }
  .s-lo  { background: rgba(219,109,40,.16); }
  .s-bad { background: rgba(248,81,73,.18); }
- .s-err { background: #30363d; color: var(--dim); }
- .s-mix { background: #6e7681; color: #e6edf3; }
+ .s-err { background: #e1e7f0; color: var(--dim); }
+ .s-mix { background: #adbdd1; color: #202839; }
  td.s-hi > a, td.s-mid > a, td.s-lo > a, td.s-bad > a,
  td.s-err > a, td.s-mix > a { color: inherit; display: block;
    margin: -2px -6px; padding: 2px 6px; }
  td.s-hi > a:hover, td.s-mid > a:hover, td.s-lo > a:hover, td.s-bad > a:hover,
  td.s-err > a:hover, td.s-mix > a:hover { text-decoration: underline; }
  .dim { color: var(--dim); }
- .d-up { color: #3fb950; }
- .d-dn { color: #f85149; }
+ .d-up { color: #116b61; }
+ .d-dn { color: #a13e41; }
  .d-eq { color: var(--dim); }
  .cmp { overflow-x: auto; margin: .6rem 0 1.2rem; }
 
@@ -348,7 +348,7 @@ CSS = """
  .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); }
  .card .v { font-size: 15px; font-weight: 600; margin: .1rem 0; }
  .card .d { font-size: 12px; color: var(--dim); line-height: 1.35; }
- .refcard { border-left-color: #8b949e; flex-basis: 100%; }
+ .refcard { border-left-color: #53647a; flex-basis: 100%; }
 
  .side { display: flex; gap: 1.5rem; align-items: flex-start; }
  .side > div { flex: 1; min-width: 0; }
@@ -365,26 +365,28 @@ CSS = """
  details.chart-method > summary { color: var(--dim); }
  details.chart-method[open] { color: var(--fg); }
  details.chart-method p { margin: .35rem 0 0; }
- details.example { border: 1px solid var(--line); border-left: 3px solid #7a8;
+ details.example { border: 1px solid var(--line); border-left: 3px solid #116b61;
    border-radius: 6px; padding: .3rem .7rem; margin: .5rem 0 1rem; }
  details.example > summary { color: var(--link); font-size: 13px; }
- details.prompt > summary { color: #7a8; font-size: .85rem; }
- pre.prompt-text { white-space: pre-wrap; background: #10151c; border-left: 3px solid #7a8;
-   padding: .6rem .8rem; margin: .3rem 0 .6rem 0; font-size: .85rem; color: #cfd6dd; }
+ details.prompt > summary { color: #116b61; font-size: .85rem; }
+ pre.prompt-text { white-space: pre-wrap; background: #f4f7fb; border-left: 3px solid #116b61;
+   padding: .6rem .8rem; margin: .3rem 0 .6rem 0; font-size: .85rem; color: #35465f; }
  .promptlist { columns: 2; column-gap: 1.5rem; } .promptlist details { break-inside: avoid; }
  .csvlist { font-size: 13px; line-height: 1.7; }
  @media (max-width: 900px) { .promptlist { columns: 1; } }
  summary:hover { color: var(--link); }
  .meta { color: var(--dim); font-size: 12.5px; margin: .5rem 0 .2rem; }
- .status { color: #f85149; }
+ .status { color: #a13e41; }
  .top { float: right; font-size: 11px; font-weight: normal; }
  .fr-cell { scroll-margin-top: 56px; padding: .55rem .75rem; margin: 0 0 .8rem;
             border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
  .fr-cell:target { outline: 2px solid var(--link); }
  .fr-cell h3 { margin: .1rem 0 .35rem; border: 0; padding: 0; }
- pre.fr-console { white-space: pre-wrap; background: #010409; border: 1px solid var(--line);
-   padding: .7rem .85rem; margin: .3rem 0 0; font-size: 12.5px; color: #c9d1d9; }
+ pre.fr-console { white-space: pre-wrap; background: #f4f7fb; border: 1px solid var(--line);
+   padding: .7rem .85rem; margin: .3rem 0 0; font-size: 12.5px; color: #35465f; }
 """
+
+CSS += Path(__file__).with_name("soft-light.css").read_text()
 
 SCRIPT = """
 if (typeof hljs !== 'undefined') hljs.highlightAll();
@@ -2421,7 +2423,7 @@ def main() -> None:
     HEAD = ("<!doctype html>\n<html><head><meta charset='utf-8'>"
             f"<title>{html.escape(MACHINE.get('short', 'evals'))}</title>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-            "<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'>"
+            "<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'>"
             "<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>"
             "<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js'></script>"
             "<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js'></script>"
@@ -2510,7 +2512,7 @@ def main() -> None:
             "N is 20 when every answer was correct; invalid answers are dropped from "
             "the count (mid-grey), so 5 fast + 12 slow + 3 invalid answers is "
             "<b>5/17</b>. <b>0/20</b> is the slow loop every time; <b>20/20</b> "
-            "is the prefix sum every time. <b>err</b> (dark grey) means all 20 "
+            "is the prefix sum every time. <b>err</b> (pale grey) means all 20 "
             "failed correctness checks. This includes compilation, linking and wrong answers.</p>"
             "<p><b>Baseline</b> (outlined first column) is the plain prompt with no extra "
             "wording. Every other column adds a framing. Greener than that row's baseline "

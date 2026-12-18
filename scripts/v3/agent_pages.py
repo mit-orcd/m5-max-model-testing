@@ -4,32 +4,93 @@ import csv
 import json
 import sqlite3
 from html import escape
+from pathlib import Path
 
 from v2.pages import page
 
+NAMES = {
+    "qwen27": "Qwen 3.8 27B",
+    "flint11": "Flint 1.1",
+    "inkling2-mini": "Inkling 2 Mini",
+}
+SUITES = {
+    "c": "C",
+    "python": "Python",
+    "bash": "Bash",
+    "sql": "SQL",
+    "maintenance": "Maintenance",
+    "perf": "Performance",
+    "quality": "Code quality",
+}
 
-def chart(rows, total):
+
+def chart(rows):
     peak = max((r["seconds_per_solution"] or 0 for r in rows), default=0) or 1
-    parts = []
+    cards, times = [], []
     for r in rows:
-        n = r["finished"]
-        counts = [r["first"], r["second"], r["third"], n - r["solved"]]
-        bars = "".join(
-            f'<span class="c{i}" style="width:{100 * v / n:.4f}%" title="{v}"></span>'
-            for i, v in enumerate(counts)
-        )
-        cost = r["seconds_per_solution"]
-        label = f"{cost:.1f} s" if cost else "—"
+        n, solved = r["finished"], r["solved"]
+        counts = [r["first"], r["second"], r["third"], n - solved]
+        labels = ["First pass", "Round 2", "Round 3", "Unsolved"]
+        stops, key = [], []
+        start = 0
+        for color, label, count in zip(
+            ("mint", "blue", "lilac", "track"), labels, counts
+        ):
+            stops.append(
+                f"var(--{color}) {100 * start / n:.5f}% {100 * (start + count) / n:.5f}%"
+            )
+            key.append(
+                f'<div><span><i style="background:var(--{color})"></i>{label}</span><b>{count}</b></div>'
+            )
+            start += count
+        name = escape(NAMES.get(r["model"], r["model"]))
         model = escape(r["model"])
-        parts.append(f"""<tr><td><a href="#{model}">{model}</a><br><small>{n}/{total} tested</small></td>
-        <td><div class="stack">{bars}</div><small>{" / ".join(map(str, counts))}</small></td>
-        <td>{r["solved"]}/{n}<br><small>{100 * r["solved"] / n:.1f}%</small></td>
-        <td><div class="stack"><span class="time" style="width:{100 * (cost or 0) / peak:.4f}%"></span></div>{label}</td></tr>""")
-    return (
-        "<section><table><thead><tr><th>Model</th><th>Outcome by round</th><th>Solved</th><th>Time per solve</th></tr></thead><tbody>"
-        + "".join(parts)
-        + "</tbody></table></section>"
-    )
+        cards.append(f"""<article class="solution">
+        <div class="split"><a href="#{model}">{name}</a><small>{solved} of {n} solved</small></div>
+        <div class="breakdown"><div class="ring" style="background:conic-gradient({",".join(stops)})">
+        <div><strong>{100 * solved / n:.1f}%</strong><small>solved</small></div></div>
+        <div class="keys">{"".join(key)}</div></div>
+        <footer><b>+{solved - counts[0]}</b> solved after feedback</footer></article>""")
+        cost = r["seconds_per_solution"]
+        duration = f"{cost:,.1f} s" if cost is not None else "No solves"
+        times.append(
+            f'<div><div class="split"><b>{name}</b><strong>{duration}</strong></div><div class="meter"><i style="width:{100 * (cost or 0) / peak:.4f}%"></i></div></div>'
+        )
+    return f"""<div class="solutions">{"".join(cards)}</div>
+    <article class="timing"><h3>Time per solution</h3><small>Includes generation and grading for failed attempts. Shorter is faster.</small>
+    <div class="solutions">{"".join(times)}</div></article>"""
+
+
+def comparisons(db, complete):
+    if not complete:
+        return "<p>Completed models will appear here after all problems finish.</p>"
+    options = ['<option value="all">All problems</option>']
+    panels = [f'<div data-suite="all">{chart(complete)}</div>']
+    for suite, name in SUITES.items():
+        rows = db.execute(
+            """SELECT model,count(*) AS finished,
+        sum(solved_at IS 1) AS first,sum(solved_at IS 2) AS second,
+        sum(solved_at IS 3) AS third,count(solved_at) AS solved,
+        sum(agent_sessions.seconds)/nullif(count(solved_at),0) AS seconds_per_solution
+        FROM agent_sessions JOIN agent_progress USING(model)
+        WHERE suite=? AND closed AND finished=(SELECT count(*) FROM v3_tasks)
+        GROUP BY model ORDER BY count(solved_at) DESC,sum(agent_sessions.seconds),model""",
+            (suite,),
+        ).fetchall()
+        if rows:
+            options.append(f'<option value="{suite}">{name}</option>')
+            panels.append(f'<div data-suite="{suite}" hidden>{chart(rows)}</div>')
+    return f"""<div class="split"><h2>Completed suites</h2>
+    <select id="suite" aria-label="Problem suite">{"".join(options)}</select></div>
+    <div aria-live="polite">{"".join(panels)}</div>
+    <script>
+    const suite=document.getElementById('suite');
+    function showSuite() {{
+      document.querySelectorAll('[data-suite]').forEach(panel=>panel.hidden=panel.dataset.suite!==suite.value);
+    }}
+    suite.addEventListener('change',showSuite);
+    showSuite();
+    </script>"""
 
 
 def publish(database, docs):
@@ -55,31 +116,20 @@ def publish(database, docs):
             ", ".join(escape(m["model"]) for m in models if m["state"] == "running")
             or "None"
         )
-        body = f"""<style>
-        .stack{{display:flex;background:#28384b;height:13px;min-width:148px;border-radius:3px;overflow:hidden;margin:6px 0}}
-        .c0{{background:#58d9bd}}.c1{{background:#77aeff}}.c2{{background:#c796ff}}.c3{{background:#65758b}}.time{{background:#efbc6b}}
-        .key span{{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px}}
-        .key{{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}}td{{vertical-align:middle}}section{{overflow:auto}}th:nth-child(2){{width:36%}}
-        </style><div class=tag>V3 · AMD RADEON 8060S · LIVE CODING</div>
-        <h1>How often does feedback fix the code?</h1>
-        <p>Each problem starts fresh. If the first solution fails, the model gets its code and grader feedback for up to two revisions. Passing ends the session.</p>
-        <div class=grid><div class=box>Full suites<span class=big>{len(complete)} / {len(models)}</span></div>
-        <div class=box>Finished problems<span class=big>{finished:,} / {total * len(models):,}</span></div>
-        <div class=box>Running at last update<span class=big>{active}</span></div></div>
-        <p>Latest graded round · {escape(str(latest or "Pending"))}<br>
-        <a href="#queue">Model queue and details</a> · <a href="agent-sessions.csv">Session CSV</a> · <a href="./#cases">Tasks and checks</a> · <a href="../results-data/">SQLite</a> · <a href="./">Historical replay</a></p>
-        <div class=key><b><span class=c0></span>First pass</b><b><span class=c1></span>Fixed in round 2</b><b><span class=c2></span>Fixed in round 3</b><b><span class=c3></span>Unsolved</b></div>
-        <p>Counts follow the legend order. Time per solve divides total generation and grading time, including failed attempts, by problems solved. Shorter gold bars mean less time. Each table has its own time scale.</p>
-        <h2>Completed suites</h2>"""
-        body += (
-            chart(complete, total)
-            if complete
-            else "<p>Results enter this comparison after all 124 problems finish.</p>"
-        )
+        style = Path(__file__).with_name("agent.css").read_text()
+        body = f"""<style>{style}</style>
+        <div class="tag">AMD Radeon 8060S · V3</div><h1>Coding sessions</h1>
+        <div class="facts"><span><b>{len(complete)} / {len(models)}</b> models complete</span>
+        <span><b>{finished:,} / {total * len(models):,}</b> problems finished</span>
+        <span>Running at last update · <b>{active}</b></span></div>
+        <small>Latest graded round · {escape(str(latest or "Pending"))}</small>
+        <p><a href="#queue">Model queue and details</a> · <a href="agent-sessions.csv">Session CSV</a> · <a href="./#cases">Tasks and checks</a> · <a href="../results-data/">SQLite</a> · <a href="./">Historical replay</a></p>
+        <p>Each problem starts fresh. After a failure the model sees its code and feedback, with up to two chances to revise it. A pass ends the session.</p>"""
+        body += comparisons(db, complete)
         if partial:
             body += (
-                "<h2>In progress</h2><p>Only closed sessions count. Task mixes differ until the suite finishes.</p>"
-                + chart(partial, total)
+                "<h2>In progress</h2><p>All suites combined. Only finished problems count. Time bars use a separate scale for partial runs.</p>"
+                + chart(partial)
             )
         body += '<h2 id="queue">Model queue and details</h2><p>Expand a model to inspect its weights and results by suite. Status reflects the last published checkpoint.</p>'
         for m in models:

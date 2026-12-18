@@ -40,7 +40,7 @@ function refresh(){
   return [safe(m),ok.length,...[7,8,9,10,11].map(i=>{
    const q=ok.filter(r=>r[i]!=null);if(!q.length)return '—';
    const x=sum(q,i)/q.length;
-   return '<span style="color:'+(x===1?'#5de0c3':'#ffbc88')+'">'+pct(x)+'</span> <small>'+sum(q,i)+'/'+q.length+'</small>';
+   return '<span style="color:'+(x===1?'#116b61':'#934411')+'">'+pct(x)+'</span> <small>'+sum(q,i)+'/'+q.length+'</small>';
   })];
  }));
  table('tasks',['Problem','N','Original','V3','Lost','Mean / 100'],groupBy(a,r=>r[3]).sort((x,y)=>lost(y[1])-lost(x[1])||x[0].localeCompare(y[0])).map(([k,b])=>['<a href="#'+encodeURIComponent(k)+'">'+safe(k)+'</a>',b.length,sum(b,4),sum(b,5),lost(b),(sum(b,6)/b.length).toFixed(1)]));

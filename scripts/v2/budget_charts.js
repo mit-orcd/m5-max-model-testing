@@ -32,7 +32,7 @@ function draw(){
  const max=Math.max(1,...valid.map(m=>m[k]))*1.08,X=x=>72+820*x/max,Y=y=>350-3*y;
  let svg='<svg viewBox="0 0 940 424" role="img" aria-label="Accuracy against cost, lower cost to the left">';
  const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="13">'+s+'</text>';
- for(let i=0;i<=4;i++){svg+=label(36,Y(25*i)+5,25*i+'%')+'<path stroke="#34465b" d="M72 '+Y(25*i)+'H892"/>'+label(X(max*i/4),373,fmt(max*i/4));}
+ for(let i=0;i<=4;i++){svg+=label(36,Y(25*i)+5,25*i+'%')+'<path stroke="#e1e7f0" d="M72 '+Y(25*i)+'H892"/>'+label(X(max*i/4),373,fmt(max*i/4));}
  svg+=label(480,407,el('metric').selectedOptions[0].text)+'<text x="12" y="23">Accuracy</text>';
  if(valid.length>1){
   const x=X(median(valid.map(m=>m[k]))),y=Y(median(valid.map(m=>m.accuracy)));
@@ -44,7 +44,7 @@ function draw(){
   const x=X(m[k]),y=Y(m.accuracy);let ty=y-11;
   while(used.some(p=>Math.abs(p[0]-x)<22&&Math.abs(p[1]-ty)<14))ty+=15;
   used.push([x,ty]);
-  svg+='<g><title>'+m.name+' · '+fmt(m.accuracy)+'% · '+fmt(m[k])+'</title><circle cx="'+x+'" cy="'+y+'" r="5" fill="#5de0c3"/>'+label(x,ty,m.i)+'</g>';
+  svg+='<g><title>'+m.name+' · '+fmt(m.accuracy)+'% · '+fmt(m[k])+'</title><circle cx="'+x+'" cy="'+y+'" r="5" fill="#116b61"/>'+label(x,ty,m.i)+'</g>';
  }
  el('points').innerHTML=valid.length?svg+'</svg>':'No comparable measurements for this selection.';
  el('caption').textContent='Accuracy = full passes ÷ completed trials. Numbers link points to the table. '+(models.length-valid.length)+' models lack a value for this chart.';

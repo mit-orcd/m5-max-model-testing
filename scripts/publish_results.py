@@ -117,8 +117,8 @@ def dashboard(database, folder):
         folder / "index.html"
     ).write_text(f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchmark results database</title>
-<style>body{{font:16px/1.6 system-ui;background:#0d1117;color:#e6edf3;margin:3% auto;padding:0 4%;max-width:1100px}}
-a{{color:#79c0ff}} h2{{margin-top:2em}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #30363d}}section{{overflow:auto}}li{{overflow-wrap:anywhere}}nav{{display:flex;gap:1rem;flex-wrap:wrap}}small{{color:#b4c1d0}}</style>
+<style>body{{font:16px/1.6 system-ui;background:#ffffff;color:#202839;margin:3% auto;padding:0 4%;max-width:1100px}}
+a{{color:#185eb4}} h2{{margin-top:2em}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #e1e7f0}}section{{overflow:auto}}li{{overflow-wrap:anywhere}}nav{{display:flex;gap:1rem;flex-wrap:wrap}}small{{color:#53647a}}{(ROOT / "scripts/soft-light.css").read_text()}</style>
 <nav><a href="../">Machines</a><a href="../v1/">Version 1</a><a href="../compare.html">Compare</a><a href="../decision-quadrants/">Decision quadrants</a></nav>
 <h1>Benchmark results database</h1>
 <p>The download includes <a href="../v3/agent.html">live V3 coding sessions</a>, V1 results and <a href="../v3/">V3 robustness checks on saved V1 answers</a>. The coverage tables and history below cover V1.</p>
@@ -216,6 +216,20 @@ def pages_snapshot(database, destination):
         db.close()
 
 
+def style_evidence_indexes(docs):
+    # Standalone archive indexes have no report template. Preserve their links.
+    marker = '<style id="evidence-theme">'
+    for path in docs.glob("results*/supplemental/**/index.html"):
+        content = path.read_text()
+        if marker in content:
+            before, rest = content.split(marker, 1)
+            content = before + rest.split("</style>", 1)[1]
+        if 'name="viewport"' not in content:
+            content = content.replace("<title>", '<meta name="viewport" content="width=device-width,initial-scale=1"><title>', 1)
+        path.write_text(content.replace("</title>", "</title>" + marker + make_report.CSS +
+            "body{max-width:1050px;overflow-wrap:anywhere}li{margin:.5rem 0}</style>", 1))
+
+
 def publish():
     # A failed importer, plot or validation must not replace a working gallery.
     with tempfile.TemporaryDirectory() as tmp:
@@ -273,6 +287,7 @@ def publish():
         from v3.agent_pages import publish as publish_sessions
 
         publish_sessions(public, stage / "docs")
+        style_evidence_indexes(stage / "docs")
         changes = []
         for source in (stage / "docs").rglob("*"):
             if not source.is_file() or source.suffix not in (

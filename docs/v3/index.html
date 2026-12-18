@@ -1,14 +1,45 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V3 · Robustness · Local model benchmarks</title><style>*{box-sizing:border-box}body{margin:0;background:#0c121c;color:#e6eef7;font:16px/1.55 system-ui,sans-serif}main{width:min(1120px,92%);margin:auto;padding-bottom:5rem}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;padding:22px 0;border-bottom:1px solid #324050}a{color:#85caff;text-underline-offset:4px}nav a{text-decoration:none}h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:18px 0}h2{margin:2.5rem 0 .5rem;letter-spacing:-.025em}p{max-width:85ch;color:#bdcddd}.tag{font-size:.78rem;letter-spacing:.13em;font-weight:700;color:#5de0c3;margin-top:3rem}.box{background:#15212f;border:1px solid #34495d;border-radius:12px;padding:1.2rem;margin-top:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.grid .box{margin:0}.big{font-size:2rem;font-weight:650;display:block}small{color:#b6c6d8}.track{background:#29394c;height:6px;border-radius:3px;margin:14px 0}.track i{display:block;background:#53d1be;height:100%;border-radius:3px}details{border-bottom:1px solid #2b3c50}summary{cursor:pointer;padding:12px 3px}summary small{float:right}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;font:14px/1.6 ui-monospace,monospace;background:#111c29;max-height:60vh;overflow:auto}input,select{color:inherit;background:#142333;padding:12px;font-size:1em;max-width:100%;border:1px solid #42617a;border-radius:6px}section{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #34495d}th{color:#9bdcd1}code{color:#99e1cc}.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}button{cursor:pointer}h3{margin-top:2rem}@media(max-width:650px){summary small{float:none;display:block}.box{padding:.9rem}}</style><main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V3 · Robustness · Local model benchmarks</title><style>*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#202839;font:16px/1.55 system-ui,sans-serif}main{width:min(1120px,92%);margin:auto;padding-bottom:5rem}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;padding:22px 0;border-bottom:1px solid #e1e7f0}a{color:#185eb4;text-underline-offset:4px}nav a{text-decoration:none}h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;letter-spacing:-.04em;margin:18px 0}h2{margin:2.5rem 0 .5rem;letter-spacing:-.025em}p{max-width:85ch;color:#35465f}.tag{font-size:.78rem;letter-spacing:.13em;font-weight:700;color:#116b61;margin-top:3rem}.box{background:#ffffff;border:1px solid #e1e7f0;border-radius:12px;padding:1.2rem;margin-top:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.grid .box{margin:0}.big{font-size:2rem;font-weight:650;display:block}small{color:#53647a}.track{background:#e1e7f0;height:6px;border-radius:3px;margin:14px 0}.track i{display:block;background:#75cfb9;height:100%;border-radius:3px}details{border-bottom:1px solid #e1e7f0}summary{cursor:pointer;padding:12px 3px}summary small{float:right}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;font:14px/1.6 ui-monospace,monospace;background:#f4f7fb;max-height:60vh;overflow:auto}input,select{color:inherit;background:#ffffff;padding:12px;font-size:1em;max-width:100%;border:1px solid #e1e7f0;border-radius:6px}section{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #e1e7f0}th{color:#116b61}code{color:#35465f}.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}button{cursor:pointer}h3{margin-top:2rem}@media(max-width:650px){summary small{float:none;display:block}.box{padding:.9rem}}/* Shared screen and print palette for all standalone reports. */
+:root{color-scheme:light;--ink:#202839;--muted:#526176;--edge:#e1e7f0;--mint:#75cfb9;--blue:#90baf8;--lilac:#c4a3f5;--track:#e3e8ef;--time:#eba764;--shadow:0 5px 20px #3b54820b}
+html{min-height:100%;background:#f4f6fb linear-gradient(140deg,#ecf4ff,#f6f6fb 48%,#edf7f5) fixed;scroll-padding-top:7rem}
+body{background:transparent;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;font-variant-numeric:tabular-nums}
+body nav{background:#ffffffdf;backdrop-filter:blur(20px);border:0;border-radius:18px;box-shadow:var(--shadow);padding:14px 18px;margin:12px 0 24px;gap:9px 18px;font-size:14px;line-height:1.5;align-items:center}
+body nav a{font-weight:500;text-decoration:none}body a:hover{text-decoration:underline}
+body h1{font-size:clamp(27px,3.4vw,41px);line-height:1.13;letter-spacing:-.04em;margin:20px 0 12px}
+body h2{font-size:clamp(19px,2vw,24px);letter-spacing:-.025em;line-height:1.25;border:0}
+.mhead h2{font-size:19px}
+body h3{font-size:16px;letter-spacing:-.012em}
+body :is(.box,.card,.fr-cell,.mhead,.mresults,article,.cmp){border:0;background:white;border-radius:20px;box-shadow:var(--shadow)}
+body :is(.card,.mhead,.fr-cell){padding:16px}
+body .mfoot{background:white;border:0;border-radius:0 0 20px 20px}
+body .mresults table{border-radius:16px 16px 0 0}
+body :is(select,button,input),body nav select{color:var(--ink);border:1px solid #d5deeb;background:white;border-radius:14px;padding:9px 12px;max-width:100%}
+body :is(button,select){cursor:pointer}
+body table{background:white;font-variant-numeric:tabular-nums}
+body :is(th,td){padding-block:7px;border-color:var(--edge)}
+body th{background:#f6f9fd;color:#33455f}
+body tbody tr:hover,body th:hover{background:#eef5ff}
+body .s-hi{background:#cbf1e4}body .s-mid{background:#fff0c7}body .s-lo{background:#ffe0c9}body .s-bad{background:#ffd9df}
+body .s-err{background:#edf0f5}body .s-mix{background:#d8def1}
+body figure img,body section img{background:white;border:0;border-radius:18px;box-shadow:var(--shadow)}
+body pre{border-radius:14px;color:#26374f}
+body .tag{letter-spacing:.09em;color:#116b61}
+body .big{letter-spacing:-.035em}
+body :is(.scroll,#records,#points){background:white;border-radius:16px;box-shadow:var(--shadow)}
+body .bar,body .bar i{border-radius:8px}
+body summary{overflow-wrap:anywhere}
+@media(max-width:900px){body nav{position:static;margin-top:6px;gap:10px 15px}html{scroll-padding-top:12px}body .top{float:none}body .machines{grid-template-columns:minmax(0,1fr)}}
+@media print{html{background:white}body nav{position:static;box-shadow:none}}
+</style><main>
 <nav><a href="../">V1 · Machine results</a><a href="../compare.html">V1 comparison</a><a href="../v3/agent.html">V3 coding sessions</a><a href="../v3/">V3 replay</a><a href="../v1/budgets.html">Budget charts</a><a href="../prompt-catalogue.html">V1 prompts</a><a href="../results-data/">SQLite and history</a></nav><style>
  #pairs table,#dimensions table,#tasks table,#coverage table{width:100%;border-collapse:collapse}
- th,td{padding:.55rem;text-align:right;white-space:nowrap;border-bottom:1px solid #2b394e;font-variant-numeric:tabular-nums}
+ th,td{padding:.55rem;text-align:right;white-space:nowrap;border-bottom:1px solid #e1e7f0;font-variant-numeric:tabular-nums}
  td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}.compare{display:flex;gap:15px;flex-wrap:wrap;align-items:end;margin:20px 0}
- select,input{font:inherit;background:#142035;border:1px solid #52647c;color:#edf5ff;border-radius:6px;padding:9px;max-width:100%}
+ select,input{font:inherit;background:#ffffff;border:1px solid #e1e7f0;color:#202839;border-radius:6px;padding:9px;max-width:100%}
  label{font-size:.9rem}label select{display:block;margin-top:4px}
- .bar{height:9px;min-width:145px;background:#29394c;border-radius:2px;margin:5px 0}.bar i{height:100%;display:block;background:#9aaeee;border-radius:2px}.bar+.bar i{background:#53d1be}
- .prior{color:#b6c6ff}.ready{color:#5de0c3}.lost{color:#ffbc88}
- #definitions pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#141e2c;padding:1em}summary{cursor:pointer;padding:12px 0}
- #tasks{max-height:450px}thead th{position:sticky;top:0;background:#141f30;z-index:1}
+ .bar{height:9px;min-width:145px;background:#e1e7f0;border-radius:2px;margin:5px 0}.bar i{height:100%;display:block;background:#90baf8;border-radius:2px}.bar+.bar i{background:#75cfb9}
+ .prior{color:#185eb4}.ready{color:#116b61}.lost{color:#934411}
+ #definitions pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fb;padding:1em}summary{cursor:pointer;padding:12px 0}
+ #tasks{max-height:450px}thead th{position:sticky;top:0;background:#ffffff;z-index:1}
  </style><div class=tag>VERSION 3 · SAVED CODE REPLAY</div><h1>Which answers still pass?</h1>
  <p>AMD regraded saved code from five machines. Each pair compares the original grade and the stricter checks on the same submission. No new model responses were generated for this comparison. The model list reflects available saved answers. V1 repair counts individual rounds, and V1 framing includes repeated variants of the range-sum problem.</p>
  <p><a href="#coverage">Coverage</a> · <a href="#cases">124 task definitions</a> · <a href="comparison.csv">Comparison CSV</a> · <a href="trials.csv">All trials</a> · <a href="../results-data/results.sqlite.gz">SQLite</a></p>
@@ -2866,7 +2897,7 @@ function refresh(){
   return [safe(m),ok.length,...[7,8,9,10,11].map(i=>{
    const q=ok.filter(r=>r[i]!=null);if(!q.length)return '—';
    const x=sum(q,i)/q.length;
-   return '<span style="color:'+(x===1?'#5de0c3':'#ffbc88')+'">'+pct(x)+'</span> <small>'+sum(q,i)+'/'+q.length+'</small>';
+   return '<span style="color:'+(x===1?'#116b61':'#934411')+'">'+pct(x)+'</span> <small>'+sum(q,i)+'/'+q.length+'</small>';
   })];
  }));
  table('tasks',['Problem','N','Original','V3','Lost','Mean / 100'],groupBy(a,r=>r[3]).sort((x,y)=>lost(y[1])-lost(x[1])||x[0].localeCompare(y[0])).map(([k,b])=>['<a href="#'+encodeURIComponent(k)+'">'+safe(k)+'</a>',b.length,sum(b,4),sum(b,5),lost(b),(sum(b,6)/b.length).toFixed(1)]));

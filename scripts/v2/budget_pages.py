@@ -152,11 +152,11 @@ def render(db, folder):
     )
     body = (
         """<style>
-.stack{display:flex;background:#34465b;height:10px;min-width:100px;border-radius:5px;overflow:hidden}.recovered{background:#53d1be}.incorrect{background:#ee946a}.incomplete{background:#efd16b}.pending{background:#455970}
+.stack{display:flex;background:#e1e7f0;height:10px;min-width:100px;border-radius:5px;overflow:hidden}.recovered{background:#75cfb9}.incorrect{background:#eea78e}.incomplete{background:#efd16b}.pending{background:#adbdd1}
 th,td{font-size:14px;white-space:nowrap;text-align:right}th:first-child,td:first-child{text-align:left}
-#points svg{min-width:650px;width:100%}label{font-size:13px;color:#adc1d6}label select{display:block;margin-top:5px}
-#points text{fill:#c1d2e7;font-family:system-ui,sans-serif}.pill{color:#5de0c3;font-weight:650}.warn{color:#ffce75}
-#records{max-height:520px}thead th{position:sticky;top:0;background:#15212f}
+#points svg{min-width:650px;width:100%}label{font-size:13px;color:#53647a}label select{display:block;margin-top:5px}
+#points text{fill:#35465f;font-family:system-ui,sans-serif}.pill{color:#116b61;font-weight:650}.warn{color:#934411}
+#records{max-height:520px}thead th{position:sticky;top:0;background:#ffffff}
 </style><div class=tag>BENCHMARKS · RESPONSE BUDGETS</div>
 <h1>What does a correct answer cost?</h1>
 <p>A correct answer earns full credit even above 4,096 tokens. We flag requests above 16,384 separately. At the safety limit of 32,768 tokens or the remaining context, unfinished trials stay outside accuracy. Timings and token totals still include them.</p>

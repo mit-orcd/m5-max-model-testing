@@ -39,25 +39,25 @@ def decision_quadrant(points, total, save, title="Choosing a coding model on AMD
     fig.subplots_adjust(left=.07, right=.98, bottom=.17, top=.84, wspace=.12)
     fig.suptitle(title, fontsize=22, x=.07, ha="left")
     fig.text(.07, .90, f"{len(points)} models  ·  {total} identical problems  ·  up to three attempts per problem",
-             fontsize=12, color="#b8c2ce")
+             fontsize=12, color="#53647a")
     xmax = max(p[2] for p in points) * 1.10
     bottom = max(0, min(p[1] for p in points) - 2)
     top = max(p[1] for p in points) + 2
     ax.set(xlim=(0, xmax), ylim=(bottom, top), xlabel="Solved problems per hour of model response time",
            ylabel=f"{'Machine-weighted' if weighted else 'Distinct'} problems solved out of {total}")
-    ax.fill_between([mid_x, xmax], mid_y, top, color="#174739", alpha=.75)
+    ax.fill_between([mid_x, xmax], mid_y, top, color="#d2f3e8", alpha=.75)
     ax.axhline(mid_y, ls="--", lw=1, color="#a4afb8")
     ax.axvline(mid_x, ls="--", lw=1, color="#a4afb8")
     for x, y, label, align in [
         (.02,.97,"Broader coverage","left"), (.98,.97,"Speed and coverage","right"),
         (.02,.03,"Lower on both","left"), (.98,.03,"Higher speed","right")]:
         ax.text(x, y, label, transform=ax.transAxes, ha=align, va="center",
-                fontsize=10, color="#e2e9ed")
+                fontsize=10, color="#35465f")
     key.set_axis_off()
     for x, label, align in [(0,"Model (machine count)" if weighted else "Model","left"),(.83,"Solved","right"),(1,"Per hour","right")]:
         key.text(x,1,label,transform=key.transAxes,ha=align,weight="bold")
     for number, (name, solved, rate) in enumerate(points, start=1):
-        color = "#6de3c1" if solved >= mid_y and rate >= mid_x else "#b4c9ed"
+        color = "#75cfb9" if solved >= mid_y and rate >= mid_x else "#90baf8"
         neighbors = [p for p in points if p[1] == solved and abs(p[2] - rate) < .035*xmax]
         offset = 0
         if len(neighbors) > 1:
@@ -155,8 +155,8 @@ def compare_problems(results: Path, names, save):
         fig, (a,b) = plt.subplots(1,2,sharey=True,figsize=(12,2.3+0.30*len(cohort)))
         y = np.arange(len(cohort))
         for ax, values, color, caption in [
-            (a,[coverage(t,basket) for t in cohort],"#51bcab",f"Problems solved out of {len(basket)}"),
-            (b,[cost(t,basket) for t in cohort],"#e7aa60","Request seconds per solved problem"),
+            (a,[coverage(t,basket) for t in cohort],"#75cfb9",f"Problems solved out of {len(basket)}"),
+            (b,[cost(t,basket) for t in cohort],"#eba764","Request seconds per solved problem"),
         ]:
             bars=ax.barh(y,values,color=color,height=.62)
             ax.bar_label(bars,labels=[f"{v:.0f}" if np.isfinite(v) else "n/a" for v in values],padding=4,fontsize=8)
@@ -177,7 +177,7 @@ def compare_problems(results: Path, names, save):
     cohort = sorted(runs,key=lambda t:(-coverage(t,core),labels[t]))
     values = [[-1 if data[t,k][0] is None else data[t,k][0] for k in ordered] for t in cohort]
     fig,ax = plt.subplots(figsize=(18,3.7+.30*len(cohort)))
-    colors = ["#5a6070","#893e45","#d29650","#8bc3ae","#177a72"]
+    colors = ["#e3e8ef","#f09b9f","#f6cc90","#a1e5d0","#379e8b"]
     ax.imshow(values,aspect="auto",cmap=ListedColormap(colors),vmin=-1.5,vmax=3.5,interpolation="nearest")
     ax.set_xticks(range(len(ordered)),[f"{tasks[k][0]} · {k[1]} ({difficulty[k]:.0f})" for k in ordered],rotation=65,ha="right",fontsize=8)
     ax.set_yticks(range(len(cohort)),[labels[t] for t in cohort],fontsize=9)

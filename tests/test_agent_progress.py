@@ -48,3 +48,33 @@ class AgentProgress(unittest.TestCase):
         row["grade"]["passed"] = False
         with self.assertRaises(ValueError):
             check_rounds(task, [row], set(flags))
+
+    def test_dashboard_filters_complete_models_and_preserves_zero_solves(self):
+        from v3.agent_pages import comparisons
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.executescript((SCRIPTS / "results_schema.sql").read_text())
+        db.executescript("""
+            INSERT INTO agent_models(model,machine,state)
+                VALUES ('alpha','strix-halo','complete'),('beta','strix-halo','running');
+            INSERT INTO v3_tasks(task,suite) VALUES ('a','c'),('b','python');
+            INSERT INTO agent_rounds VALUES
+                ('alpha','a',1,NULL,0,2,NULL,'{}'),
+                ('alpha','a',2,NULL,1,3,NULL,'{}'),
+                ('alpha','b',1,NULL,0,2,NULL,'{}'),
+                ('alpha','b',2,NULL,0,2,NULL,'{}'),
+                ('alpha','b',3,NULL,0,2,NULL,'{}'),
+                ('beta','a',1,NULL,1,1,NULL,'{}');
+        """)
+        html = comparisons(
+            db, db.execute("SELECT * FROM agent_progress WHERE finished=2").fetchall()
+        )
+        self.assertNotIn("beta", html)
+        self.assertIn("50.0%", html)
+        self.assertIn("11.0 s", html)
+        self.assertIn('data-suite="python" hidden', html)
+        self.assertIn("No solves", html)
+        self.assertIn("5.0 s", html)
+        self.assertIn("100.0%", html)

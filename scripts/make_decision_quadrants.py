@@ -63,7 +63,7 @@ def build():
             writer.writerows(rows)
 
     sections = []
-    with plt.style.context('dark_background'):
+    with plt.style.context({'text.color':'#202839','axes.labelcolor':'#35465f','axes.edgecolor':'#e1e7f0','grid.color':'#d9e2ee'}):
         for key, (title, rows) in tables.items():
             points = []
             body = []
