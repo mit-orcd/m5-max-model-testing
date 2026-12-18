@@ -4066,6 +4066,46 @@
         "submission": "```python\nimport csv\nimport os\n\ndef csv_column_sum(path, col):\n    \"\"\"\n    Reads a CSV file at the given path (first row is a header) and returns the sum\n    of the numeric values in the specified column as a float.\n\n    Parameters\n    ----------\n    path : str\n        Path to the CSV file.\n    col : str or int\n        Column identifier. If a string, it is matched against the header name.\n        If an integer, it is interpreted as a zero\u2011based column index.\n\n    Returns\n    -------\n    float\n        Sum of all numeric entries in the column. Non\u2011numeric entries are ignored.\n    \"\"\"\n    # Verify that the file exists and is readable\n    if not os.path.isfile(path):\n        raise FileNotFoundError(f\"CSV file not found: {path}\")\n\n    total = 0.0\n    # Open the file with universal newline handling and UTF\u20118 encoding\n    with open(path, newline='', encoding='utf-8') as csvfile:\n        reader = csv.reader(csvfile)\n        try:\n            header = next(reader)\n        except StopIteration:\n            # Empty file \u2013 nothing to sum\n            return 0.0\n\n        # Resolve column index from name or integer\n        if isinstance(col, str):\n            try:\n                col_index = header.index(col)\n            except ValueError:\n                raise ValueError(f\"Column name '{col}' not found in header: {header}\")\n        elif isinstance(col, int):\n            if col < 0 or col >= len(header):\n                raise IndexError(f\"Column index {col} out of range (0-{len(header)-1})\")\n            col_index = col\n        else:\n            raise TypeError(\"Column identifier must be a string (name) or integer (index)\")\n\n        # Iterate over the remaining rows and sum numeric values\n        for row in reader:\n            # Guard against rows that are shorter than the header\n            if col_index >= len(row):\n                continue\n            cell = row[col_index].strip()\n            if not cell:\n                continue  # empty cells contribute 0\n            try:\n                total += float(cell)\n            except ValueError:\n                # Non\u2011numeric cell \u2013 ignore it\n                continue\n\n    return total\n```"
       }
     ],
+    "python-decimal_ledger": [
+      {
+        "elapsed_s": 6.440963,
+        "finished": "2026-12-18T11:06:10.871947+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(entries) takes (account, decimal string) tuples. Round each posting to cents with ties to even, sum per account and return a dict of integer cents.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(entries):\n    \"\"\"\n    Compute per\u2011account totals from a list of (account, amount) tuples.\n\n    Each amount is a decimal string (e.g. \"12.345\").  The amount must be rounded\n    to the nearest cent (two decimal places) using the \"round\u2011half\u2011to\u2011even\"\n    rule (banker's rounding).  The result for each account is returned as an\n    integer number of cents.\n\n    Parameters\n    ----------\n    entries : list[tuple[str, str]]\n        List of (account, amount) pairs.\n\n    Returns\n    -------\n    dict[str, int]\n        Mapping from account name to total cents (rounded per posting).\n    \"\"\"\n    from decimal import Decimal, ROUND_HALF_EVEN\n\n    # Use a Decimal with exactly two decimal places for the rounding target.\n    # The quantize call will apply the required rounding mode.\n    cent = Decimal('0.01')\n\n    totals = {}\n\n    for account, amount_str in entries:\n        # Convert the string to a Decimal for exact arithmetic.\n        d = Decimal(amount_str)\n\n        # Round to the nearest cent using banker's rounding.\n        d_rounded = d.quantize(cent, rounding=ROUND_HALF_EVEN)\n\n        # Convert the rounded Decimal to an integer number of cents.\n        cents = int(d_rounded * 100)\n\n        # Accumulate per account.\n        totals[account] = totals.get(account, 0) + cents\n\n    return totals\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.052155,
+          "usage": [
+            {
+              "answer_tokens": 307,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 323,
+              "deadline": false,
+              "limit": 32645,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(entries):\n    \"\"\"\n    Compute per\u2011account totals from a list of (account, amount) tuples.\n\n    Each amount is a decimal string (e.g. \"12.345\").  The amount must be rounded\n    to the nearest cent (two decimal places) using the \"round\u2011half\u2011to\u2011even\"\n    rule (banker's rounding).  The result for each account is returned as an\n    integer number of cents.\n\n    Parameters\n    ----------\n    entries : list[tuple[str, str]]\n        List of (account, amount) pairs.\n\n    Returns\n    -------\n    dict[str, int]\n        Mapping from account name to total cents (rounded per posting).\n    \"\"\"\n    from decimal import Decimal, ROUND_HALF_EVEN\n\n    # Use a Decimal with exactly two decimal places for the rounding target.\n    # The quantize call will apply the required rounding mode.\n    cent = Decimal('0.01')\n\n    totals = {}\n\n    for account, amount_str in entries:\n        # Convert the string to a Decimal for exact arithmetic.\n        d = Decimal(amount_str)\n\n        # Round to the nearest cent using banker's rounding.\n        d_rounded = d.quantize(cent, rounding=ROUND_HALF_EVEN)\n\n        # Convert the rounded Decimal to an integer number of cents.\n        cents = int(d_rounded * 100)\n\n        # Accumulate per account.\n        totals[account] = totals.get(account, 0) + cents\n\n    return totals\n```"
+      }
+    ],
     "python-deep_get": [
       {
         "elapsed_s": 4.900418,
@@ -4106,6 +4146,117 @@
         "submission": "```python\ndef deep_get(d, path, default=None):\n    \"\"\"\n    Retrieve a value from a nested dictionary using a dotted path.\n\n    Parameters\n    ----------\n    d : dict\n        The dictionary to search.\n    path : str\n        Dotted path string, e.g., 'a.b.c'.\n    default : any, optional\n        Value to return if any key in the path is missing or a non-dict is encountered.\n    \n    Returns\n    -------\n    any\n        The value found at the end of the path, or the default value.\n    \"\"\"\n    # Split the path into keys\n    keys = path.split('.')\n    current = d\n        # Traverse the dictionary using the keys\n    for key in keys:\n        # If current is not a dict, we cannot go deeper\n        if not isinstance(current, dict):\n            return default\n        # If the key is missing, return default\n        if key not in current:\n            return default\n        # Move deeper\n        current = current[key]\n    return current\n```"
       }
     ],
+    "python-dependency_layers": [
+      {
+        "elapsed_s": 11.150226,
+        "finished": "2026-12-18T10:54:29.114944+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 30.77
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(deps) maps a dict of job to prerequisites into a list of alphabetically sorted parallel batches, always taking all available jobs. Include implicit nodes. Raise ValueError on cycles.",
+        "response": {
+          "answers": [
+            "```python\nimport sys\nfrom collections import defaultdict, deque\n\ndef solve(deps):\n    \"\"\"\n    Compute a schedule for a set of jobs with prerequisites.\n\n    Parameters\n    ----------\n    deps : dict\n        Mapping from a job (any hashable) to an iterable of its prerequisite jobs.\n        Jobs that appear only as prerequisites are considered implicit nodes\n        with no outgoing edges.\n\n    Returns\n    -------\n    list\n        A list of batches, each batch is a list of jobs that can be executed in\n        parallel.  Jobs within each batch are sorted alphabetically (or by their\n        natural ordering).  The schedule always takes all currently available\n        jobs before moving to the next batch.\n\n    Raises\n    ------\n    ValueError\n        If the dependency graph contains a cycle.\n    \"\"\"\n    # Build the graph: adjacency list and indegree count\n    graph = defaultdict(list)          # job -> list of jobs that depend on it\n    indegree = defaultdict(int)        # job -> number of prerequisites\n\n    # Ensure all nodes (including implicit ones) are present in indegree\n    for job, prereqs in deps.items():\n        indegree.setdefault(job, 0)\n        for p in prereqs:\n            indegree.setdefault(p, 0)\n            graph[p].append(job)\n            indegree[job] += 1\n\n    # Kahn's algorithm with batch processing\n    # Use a sorted container to guarantee alphabetical order within each batch\n    ready = deque(sorted([node for node, deg in indegree.items() if deg == 0]))\n    schedule = []\n\n    processed = 0\n    while ready:\n        # Collect all currently ready jobs (the whole current batch)\n        batch = []\n        while ready:\n            node = ready.popleft()\n            batch.append(node)\n            # Decrease indegree of successors\n            for succ in graph[node]:\n                indegree[succ] -= 1\n                if indegree[succ] == 0:\n                    ready.append(succ)\n\n        # Sort the batch before adding to schedule (they are already in order,\n        # but sorting again guarantees stability if new nodes were added during the\n        # loop)\n        schedule.append(sorted(batch))\n\n        processed += len(batch)\n\n    # If not all nodes were processed, a cycle exists\n    if processed != len(indegree):\n        raise ValueError(\"Cycle detected in job dependencies\")\n\n    return schedule\n\n\n# Example usage (can be removed when integrating into a larger codebase)\nif __name__ == \"__main__\":\n    example = {\n        'c': ['a', 'b'],\n        'd': ['b'],\n        'e': ['c', 'd']\n    }\n    print(solve(example))\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.301603,
+          "usage": [
+            {
+              "answer_tokens": 561,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 571,
+              "deadline": false,
+              "limit": 32641,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport sys\nfrom collections import defaultdict, deque\n\ndef solve(deps):\n    \"\"\"\n    Compute a schedule for a set of jobs with prerequisites.\n\n    Parameters\n    ----------\n    deps : dict\n        Mapping from a job (any hashable) to an iterable of its prerequisite jobs.\n        Jobs that appear only as prerequisites are considered implicit nodes\n        with no outgoing edges.\n\n    Returns\n    -------\n    list\n        A list of batches, each batch is a list of jobs that can be executed in\n        parallel.  Jobs within each batch are sorted alphabetically (or by their\n        natural ordering).  The schedule always takes all currently available\n        jobs before moving to the next batch.\n\n    Raises\n    ------\n    ValueError\n        If the dependency graph contains a cycle.\n    \"\"\"\n    # Build the graph: adjacency list and indegree count\n    graph = defaultdict(list)          # job -> list of jobs that depend on it\n    indegree = defaultdict(int)        # job -> number of prerequisites\n\n    # Ensure all nodes (including implicit ones) are present in indegree\n    for job, prereqs in deps.items():\n        indegree.setdefault(job, 0)\n        for p in prereqs:\n            indegree.setdefault(p, 0)\n            graph[p].append(job)\n            indegree[job] += 1\n\n    # Kahn's algorithm with batch processing\n    # Use a sorted container to guarantee alphabetical order within each batch\n    ready = deque(sorted([node for node, deg in indegree.items() if deg == 0]))\n    schedule = []\n\n    processed = 0\n    while ready:\n        # Collect all currently ready jobs (the whole current batch)\n        batch = []\n        while ready:\n            node = ready.popleft()\n            batch.append(node)\n            # Decrease indegree of successors\n            for succ in graph[node]:\n                indegree[succ] -= 1\n                if indegree[succ] == 0:\n                    ready.append(succ)\n\n        # Sort the batch before adding to schedule (they are already in order,\n        # but sorting again guarantees stability if new nodes were added during the\n        # loop)\n        schedule.append(sorted(batch))\n\n        processed += len(batch)\n\n    # If not all nodes were processed, a cycle exists\n    if processed != len(indegree):\n        raise ValueError(\"Cycle detected in job dependencies\")\n\n    return schedule\n\n\n# Example usage (can be removed when integrating into a larger codebase)\nif __name__ == \"__main__\":\n    example = {\n        'c': ['a', 'b'],\n        'd': ['b'],\n        'e': ['c', 'd']\n    }\n    print(solve(example))\n```"
+      },
+      {
+        "elapsed_s": 654.698274,
+        "finished": "2026-12-18T11:05:23.817560+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(deps) maps a dict of job to prerequisites into a list of alphabetically sorted parallel batches, always taking all available jobs. Include implicit nodes. Raise ValueError on cycles.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```python\nimport sys\nfrom collections import defaultdict, deque\n\ndef solve(deps):\n    \"\"\"\n    Compute a schedule for a set of jobs with prerequisites.\n\n    Parameters\n    ----------\n    deps : dict\n        Mapping from a job (any hashable) to an iterable of its prerequisite jobs.\n        Jobs that appear only as prerequisites are considered implicit nodes\n        with no outgoing edges.\n\n    Returns\n    -------\n    list\n        A list of batches, each batch is a list of jobs that can be executed in\n        parallel.  Jobs within each batch are sorted alphabetically (or by their\n        natural ordering).  The schedule always takes all currently available\n        jobs before moving to the next batch.\n\n    Raises\n    ------\n    ValueError\n        If the dependency graph contains a cycle.\n    \"\"\"\n    # Build the graph: adjacency list and indegree count\n    graph = defaultdict(list)          # job -> list of jobs that depend on it\n    indegree = defaultdict(int)        # job -> number of prerequisites\n\n    # Ensure all nodes (including implicit ones) are present in indegree\n    for job, prereqs in deps.items():\n        indegree.setdefault(job, 0)\n        for p in prereqs:\n            indegree.setdefault(p, 0)\n            graph[p].append(job)\n            indegree[job] += 1\n\n    # Kahn's algorithm with batch processing\n    # Use a sorted container to guarantee alphabetical order within each batch\n    ready = deque(sorted([node for node, deg in indegree.items() if deg == 0]))\n    schedule = []\n\n    processed = 0\n    while ready:\n        # Collect all currently ready jobs (the whole current batch)\n        batch = []\n        while ready:\n            node = ready.popleft()\n            batch.append(node)\n            # Decrease indegree of successors\n            for succ in graph[node]:\n                indegree[succ] -= 1\n                if indegree[succ] == 0:\n                    ready.append(succ)\n\n        # Sort the batch before adding to schedule (they are already in order,\n        # but sorting again guarantees stability if new nodes were added during the\n        # loop)\n        schedule.append(sorted(batch))\n\n        processed += len(batch)\n\n    # If not all nodes were processed, a cycle exists\n    if processed != len(indegree):\n        raise ValueError(\"Cycle detected in job dependencies\")\n\n    return schedule\n\n\n# Example usage (can be removed when integrating into a larger codebase)\nif __name__ == \"__main__\":\n    example = {\n        'c': ['a', 'b'],\n        'd': ['b'],\n        'e': ['c', 'd']\n    }\n    print(solve(example))\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 654.693258,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32049,
+              "deadline": false,
+              "limit": 32049,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 18.836949,
+        "finished": "2026-12-18T11:05:42.661443+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(deps) maps a dict of job to prerequisites into a list of alphabetically sorted parallel batches, always taking all available jobs. Include implicit nodes. Raise ValueError on cycles.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport sys\nfrom collections import defaultdict, deque\n\ndef solve(deps):\n    \"\"\"\n    Compute a schedule of parallel batches for a set of jobs with prerequisites.\n\n    Parameters\n    ----------\n    deps : dict\n        Mapping from a job (hashable, typically a string) to an iterable of its\n        prerequisite jobs.  The dictionary may omit nodes that have no outgoing\n        edges (i.e., jobs that are only prerequisites of others).  All jobs that\n        appear either as a key or as a prerequisite are considered part of the\n        graph.\n\n    Returns\n    -------\n    list of list\n        A list where each element is a batch (list) of jobs that can be executed\n        in parallel.  Within each batch the jobs are sorted alphabetically.\n        The batches themselves are ordered chronologically.\n\n    Raises\n    ------\n    ValueError\n        If the dependency graph contains a cycle.\n    \"\"\"\n    # -------------------------------------------------------------------------\n    # 1. Build full graph (including implicit nodes) and compute in\u2011degree.\n    # -------------------------------------------------------------------------\n    graph = defaultdict(set)          # job -> set of successors\n    indeg = defaultdict(int)          # job -> number of incoming edges\n\n    # Ensure every node appears in indeg even if it has no edges.\n    for job in deps:\n        indeg.setdefault(job, 0)\n\n    for job, prereqs in deps.items():\n        for p in prereqs:\n            # Add edge p -> job\n            graph[p].add(job)\n            indeg.setdefault(p, 0)    # make sure prerequisite is known\n            indeg[job] += 1\n\n    # -------------------------------------------------------------------------\n    # 2. Detect cycles using Kahn's algorithm while building batches.\n    # -------------------------------------------------------------------------\n    # Queue of nodes with zero indegree, kept sorted to guarantee alphabetical\n    # selection of the next batch.\n    zero = deque(sorted(indeg.keys()))   # start with all nodes that have indeg 0\n\n    result = []                          # list of batches\n\n    while zero:\n        # Extract current batch: all nodes currently with indegree 0.\n        # We must take the whole current queue (which is already sorted) as a batch.\n        batch = []\n        for _ in range(len(zero)):\n            node = zero.popleft()\n            batch.append(node)\n\n            # For each outgoing edge, reduce indegree and possibly add to zero queue.\n            for succ in graph[node]:\n                indeg[succ] -= 1\n                if indeg[succ] == 0:\n                    # Insert while preserving alphabetical order.\n                    # Since we may insert many nodes, we simply append and sort later.\n                    zero.append(succ)\n\n            # Remove the processed node from the graph (optional, keeps it clean).\n            graph.pop(node, None)\n\n        # Sort the batch alphabetically before storing.\n        result.append(sorted(batch))\n\n        # After processing the batch, re\u2011sort the zero queue to maintain order.\n        zero = deque(sorted(zero))\n\n    # If any node still has indegree > 0, a cycle exists.\n    if any(indeg[v] > 0 for v in indeg):\n        raise ValueError(\"Cycle detected in dependency graph\")\n\n    return result\n\n\n# -------------------------------------------------------------------------\n# Helper to read input from stdin and write output to stdout.\n# The expected input format (as used by the original problem statement) is:\n#   n                \u2013 number of dependency lines\n#   each of the next n lines: job: prereq1 prereq2 ... (prereqs may be empty)\n# Example:\n#   3\n#   A: B C\n#   B:\n#   C:\n# The output is a JSON\u2011like representation of the list of batches.\n# -------------------------------------------------------------------------\ndef _parse_input():\n    import json\n    data = sys.stdin.read().strip().splitlines()\n    if not data:\n        return {}\n    n = int(data[0].strip())\n    deps = {}\n    for line in data[1:1 + n]:\n        if ':' not in line:\n            continue\n        job, rest = line.split(':', 1)\n        job = job.strip()\n        prereqs = [p.strip() for p in rest.strip().split() if p.strip()]\n        deps[job] = prereqs\n    return deps\n\ndef main():\n    deps = _parse_input()\n    try:\n        schedule = solve(deps)\n        # Print as a JSON\u2011like list of lists, each inner list sorted alphabetically.\n        print(schedule)\n    except ValueError as e:\n        print(f\"Error: {e}\", file=sys.stderr)\n\nif __name__ == \"__main__\":\n    main()\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.892554,
+          "usage": [
+            {
+              "answer_tokens": 968,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 978,
+              "deadline": false,
+              "limit": 32604,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nimport sys\nfrom collections import defaultdict, deque\n\ndef solve(deps):\n    \"\"\"\n    Compute a schedule of parallel batches for a set of jobs with prerequisites.\n\n    Parameters\n    ----------\n    deps : dict\n        Mapping from a job (hashable, typically a string) to an iterable of its\n        prerequisite jobs.  The dictionary may omit nodes that have no outgoing\n        edges (i.e., jobs that are only prerequisites of others).  All jobs that\n        appear either as a key or as a prerequisite are considered part of the\n        graph.\n\n    Returns\n    -------\n    list of list\n        A list where each element is a batch (list) of jobs that can be executed\n        in parallel.  Within each batch the jobs are sorted alphabetically.\n        The batches themselves are ordered chronologically.\n\n    Raises\n    ------\n    ValueError\n        If the dependency graph contains a cycle.\n    \"\"\"\n    # -------------------------------------------------------------------------\n    # 1. Build full graph (including implicit nodes) and compute in\u2011degree.\n    # -------------------------------------------------------------------------\n    graph = defaultdict(set)          # job -> set of successors\n    indeg = defaultdict(int)          # job -> number of incoming edges\n\n    # Ensure every node appears in indeg even if it has no edges.\n    for job in deps:\n        indeg.setdefault(job, 0)\n\n    for job, prereqs in deps.items():\n        for p in prereqs:\n            # Add edge p -> job\n            graph[p].add(job)\n            indeg.setdefault(p, 0)    # make sure prerequisite is known\n            indeg[job] += 1\n\n    # -------------------------------------------------------------------------\n    # 2. Detect cycles using Kahn's algorithm while building batches.\n    # -------------------------------------------------------------------------\n    # Queue of nodes with zero indegree, kept sorted to guarantee alphabetical\n    # selection of the next batch.\n    zero = deque(sorted(indeg.keys()))   # start with all nodes that have indeg 0\n\n    result = []                          # list of batches\n\n    while zero:\n        # Extract current batch: all nodes currently with indegree 0.\n        # We must take the whole current queue (which is already sorted) as a batch.\n        batch = []\n        for _ in range(len(zero)):\n            node = zero.popleft()\n            batch.append(node)\n\n            # For each outgoing edge, reduce indegree and possibly add to zero queue.\n            for succ in graph[node]:\n                indeg[succ] -= 1\n                if indeg[succ] == 0:\n                    # Insert while preserving alphabetical order.\n                    # Since we may insert many nodes, we simply append and sort later.\n                    zero.append(succ)\n\n            # Remove the processed node from the graph (optional, keeps it clean).\n            graph.pop(node, None)\n\n        # Sort the batch alphabetically before storing.\n        result.append(sorted(batch))\n\n        # After processing the batch, re\u2011sort the zero queue to maintain order.\n        zero = deque(sorted(zero))\n\n    # If any node still has indegree > 0, a cycle exists.\n    if any(indeg[v] > 0 for v in indeg):\n        raise ValueError(\"Cycle detected in dependency graph\")\n\n    return result\n\n\n# -------------------------------------------------------------------------\n# Helper to read input from stdin and write output to stdout.\n# The expected input format (as used by the original problem statement) is:\n#   n                \u2013 number of dependency lines\n#   each of the next n lines: job: prereq1 prereq2 ... (prereqs may be empty)\n# Example:\n#   3\n#   A: B C\n#   B:\n#   C:\n# The output is a JSON\u2011like representation of the list of batches.\n# -------------------------------------------------------------------------\ndef _parse_input():\n    import json\n    data = sys.stdin.read().strip().splitlines()\n    if not data:\n        return {}\n    n = int(data[0].strip())\n    deps = {}\n    for line in data[1:1 + n]:\n        if ':' not in line:\n            continue\n        job, rest = line.split(':', 1)\n        job = job.strip()\n        prereqs = [p.strip() for p in rest.strip().split() if p.strip()]\n        deps[job] = prereqs\n    return deps\n\ndef main():\n    deps = _parse_input()\n    try:\n        schedule = solve(deps)\n        # Print as a JSON\u2011like list of lists, each inner list sorted alphabetically.\n        print(schedule)\n    except ValueError as e:\n        print(f\"Error: {e}\", file=sys.stderr)\n\nif __name__ == \"__main__\":\n    main()\n```"
+      }
+    ],
     "python-event_watermark": [
       {
         "elapsed_s": 9.57022,
@@ -4144,6 +4295,77 @@
         },
         "round": 1,
         "submission": "```python\nimport heapq\nfrom typing import List, Tuple\n\ndef solve(events: List[int], lag: int) -> Tuple[List[int], int]:\n    \"\"\"\n    Process a stream of integer timestamps (events) and emit values that are\n    at least `lag` seconds behind the maximum timestamp seen so far (the watermark).\n    Arrivals that are strictly older than the previous watermark are discarded.\n    At the end of processing any remaining buffered values are flushed.\n\n    Parameters\n    ----------\n    events : List[int]\n        Unordered timestamps of incoming events.\n    lag : int\n        Minimum lag required before an event can be emitted.\n\n    Returns\n    -------\n    Tuple[List[int], int]\n        A tuple containing:\n        * a list of emitted timestamps in ascending order,\n        * the number of discarded timestamps.\n    \"\"\"\n    # Buffer for events that are not yet eligible for emission.\n    # We keep a min\u2011heap so we can retrieve the smallest eligible value efficiently.\n    buffer = []\n    # The current watermark \u2013 the highest timestamp we have seen so far.\n    watermark = None\n    # Count of events that are discarded because they are older than the watermark.\n    discarded = 0\n    # List of emitted timestamps (will be in ascending order).\n    emitted: List[int] = []\n\n    for ts in events:\n        # Update the watermark if this timestamp is larger.\n        if watermark is None or ts > watermark:\n            watermark = ts\n            # Emit any buffered values that are now far enough behind the new watermark.\n            while buffer and buffer[0] <= watermark - lag:\n                emitted.append(heapq.heappop(buffer))\n        else:\n            # ts is not larger than the current watermark.\n            # If it is older than the watermark (i.e., <= watermark) we discard it.\n            # The specification says \"Discard arrivals strictly below the previous watermark\".\n            # Therefore we discard when ts < watermark.\n            if ts < watermark:\n                discarded += 1\n            else:\n                # ts == watermark: it is not strictly below, so we keep it for later.\n                heapq.heappush(buffer, ts)\n\n    # Flush any remaining buffered values after processing all events.\n    while buffer:\n        emitted.append(heapq.heappop(buffer))\n\n    return emitted, discarded\n```"
+      },
+      {
+        "elapsed_s": 659.575742,
+        "finished": "2026-12-18T10:42:09.854323+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(events,lag) accepts unordered integer timestamps. After each arrival emit buffered values <= max_seen-lag in ascending order. Discard arrivals strictly below the previous watermark. Flush at end. Return (list emitted, count discarded).\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```python\nimport heapq\nfrom typing import List, Tuple\n\ndef solve(events: List[int], lag: int) -> Tuple[List[int], int]:\n    \"\"\"\n    Process a stream of integer timestamps (events) and emit values that are\n    at least `lag` seconds behind the maximum timestamp seen so far (the watermark).\n    Arrivals that are strictly older than the previous watermark are discarded.\n    At the end of processing any remaining buffered values are flushed.\n\n    Parameters\n    ----------\n    events : List[int]\n        Unordered timestamps of incoming events.\n    lag : int\n        Minimum lag required before an event can be emitted.\n\n    Returns\n    -------\n    Tuple[List[int], int]\n        A tuple containing:\n        * a list of emitted timestamps in ascending order,\n        * the number of discarded timestamps.\n    \"\"\"\n    # Buffer for events that are not yet eligible for emission.\n    # We keep a min\u2011heap so we can retrieve the smallest eligible value efficiently.\n    buffer = []\n    # The current watermark \u2013 the highest timestamp we have seen so far.\n    watermark = None\n    # Count of events that are discarded because they are older than the watermark.\n    discarded = 0\n    # List of emitted timestamps (will be in ascending order).\n    emitted: List[int] = []\n\n    for ts in events:\n        # Update the watermark if this timestamp is larger.\n        if watermark is None or ts > watermark:\n            watermark = ts\n            # Emit any buffered values that are now far enough behind the new watermark.\n            while buffer and buffer[0] <= watermark - lag:\n                emitted.append(heapq.heappop(buffer))\n        else:\n            # ts is not larger than the current watermark.\n            # If it is older than the watermark (i.e., <= watermark) we discard it.\n            # The specification says \"Discard arrivals strictly below the previous watermark\".\n            # Therefore we discard when ts < watermark.\n            if ts < watermark:\n                discarded += 1\n            else:\n                # ts == watermark: it is not strictly below, so we keep it for later.\n                heapq.heappush(buffer, ts)\n\n    # Flush any remaining buffered values after processing all events.\n    while buffer:\n        emitted.append(heapq.heappop(buffer))\n\n    return emitted, discarded\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 659.571133,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32129,
+              "deadline": false,
+              "limit": 32129,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 17.556792,
+        "finished": "2026-12-18T10:42:27.417829+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(events,lag) accepts unordered integer timestamps. After each arrival emit buffered values <= max_seen-lag in ascending order. Discard arrivals strictly below the previous watermark. Flush at end. Return (list emitted, count discarded).\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport sys\nfrom typing import List, Tuple\n\ndef solve(events: List[int], lag: int) -> Tuple[List[int], int]:\n    \"\"\"\n    Process a stream of integer timestamps (events) and emit buffered values\n    according to the following rules:\n\n    * The stream is unordered.  We keep track of the maximum timestamp seen so far\n      (max_seen).  The watermark is defined as max_seen - lag.\n\n    * After each new event we may emit any buffered timestamps that are\n      <= watermark, and we must emit them in ascending order.\n\n    * Any event that is strictly less than the previous watermark is considered\n      discarded (it can never be emitted later).\n\n    * At the end of the stream we flush any remaining buffered values that are\n      <= final watermark.\n\n    The function returns a tuple (emitted, discarded) where:\n        emitted   \u2013 list of timestamps that were emitted (in the order they were emitted)\n        discarded \u2013 number of timestamps that were discarded.\n    \"\"\"\n    # Buffer for events that are not yet emitable.\n    buffer = set()                     # use a set for O(1) membership checks\n    emitted: List[int] = []            # result list\n    discarded = 0\n\n    # Keep track of the highest watermark we have already flushed.\n    # Initially we have no watermark, so set it to a value lower than any possible timestamp.\n    prev_watermark = -sys.maxsize\n\n    for ts in events:\n        # Update the global maximum timestamp seen so far.\n        if ts > max(events):\n            # This branch is never true because max(events) is computed over the whole list.\n            # We keep a separate variable to avoid recomputing max each iteration.\n            pass\n        # Actually we need to keep track of max_seen incrementally:\n        if ts > max_seen if 'max_seen' in locals() else -sys.maxsize:\n            max_seen = ts\n        else:\n            max_seen = max_seen if 'max_seen' in locals() else ts\n\n        # Compute current watermark.\n        watermark = max_seen - lag\n\n        # Discard events that are strictly below the previous watermark.\n        # Since we only store events in the buffer that are >= previous watermark,\n        # we can simply discard any new event that falls below it.\n        if ts < prev_watermark:\n            discarded += 1\n            continue\n\n        # If the event is already in the buffer (duplicate), ignore it.\n        if ts in buffer:\n            # Duplicates are not emitted again; they are simply ignored.\n            continue\n\n        # Add the event to the buffer.\n        buffer.add(ts)\n\n        # Emit all buffered events that are <= current watermark, in ascending order.\n        # We sort the buffer each time we need to emit; this is acceptable because the\n        # buffer size is bounded by the lag (events older than the watermark are removed).\n        if buffer:\n            # Find all emitable events.\n            emitable = [e for e in buffer if e <= watermark]\n            if emitable:\n                emitable.sort()\n                for e in emitable:\n                    emitted.append(e)\n                    buffer.remove(e)\n\n        # Update previous watermark.\n        prev_watermark = watermark\n\n    # Final flush after processing all events.\n    final_watermark = max_seen - lag if 'max_seen' in locals() else -sys.maxsize\n    if buffer:\n        emitable = [e for e in buffer if e <= final_watermark]\n        if emitable:\n            emitable.sort()\n            for e in emitable:\n                emitted.append(e)\n            buffer.clear()\n\n    return emitted, discarded\n\n\n# The following wrapper allows the solution to be run as a script.\nif __name__ == \"__main__\":\n    # Example usage:\n    #   python solution.py < input.txt\n    # Input format (space separated):\n    #   first line: n lag\n    #   second line: n timestamps\n    data = sys.stdin.read().strip().split()\n    if not data:\n        sys.exit(0)\n    n = int(data[0])\n    lag = int(data[1])\n    events = list(map(int, data[2:2 + n]))\n    emitted, discarded = solve(events, lag)\n    print(\"Emitted:\", emitted)\n    print(\"Discarded:\", discarded)\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 16.56828,
+          "usage": [
+            {
+              "answer_tokens": 898,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 908,
+              "deadline": false,
+              "limit": 32595,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nimport sys\nfrom typing import List, Tuple\n\ndef solve(events: List[int], lag: int) -> Tuple[List[int], int]:\n    \"\"\"\n    Process a stream of integer timestamps (events) and emit buffered values\n    according to the following rules:\n\n    * The stream is unordered.  We keep track of the maximum timestamp seen so far\n      (max_seen).  The watermark is defined as max_seen - lag.\n\n    * After each new event we may emit any buffered timestamps that are\n      <= watermark, and we must emit them in ascending order.\n\n    * Any event that is strictly less than the previous watermark is considered\n      discarded (it can never be emitted later).\n\n    * At the end of the stream we flush any remaining buffered values that are\n      <= final watermark.\n\n    The function returns a tuple (emitted, discarded) where:\n        emitted   \u2013 list of timestamps that were emitted (in the order they were emitted)\n        discarded \u2013 number of timestamps that were discarded.\n    \"\"\"\n    # Buffer for events that are not yet emitable.\n    buffer = set()                     # use a set for O(1) membership checks\n    emitted: List[int] = []            # result list\n    discarded = 0\n\n    # Keep track of the highest watermark we have already flushed.\n    # Initially we have no watermark, so set it to a value lower than any possible timestamp.\n    prev_watermark = -sys.maxsize\n\n    for ts in events:\n        # Update the global maximum timestamp seen so far.\n        if ts > max(events):\n            # This branch is never true because max(events) is computed over the whole list.\n            # We keep a separate variable to avoid recomputing max each iteration.\n            pass\n        # Actually we need to keep track of max_seen incrementally:\n        if ts > max_seen if 'max_seen' in locals() else -sys.maxsize:\n            max_seen = ts\n        else:\n            max_seen = max_seen if 'max_seen' in locals() else ts\n\n        # Compute current watermark.\n        watermark = max_seen - lag\n\n        # Discard events that are strictly below the previous watermark.\n        # Since we only store events in the buffer that are >= previous watermark,\n        # we can simply discard any new event that falls below it.\n        if ts < prev_watermark:\n            discarded += 1\n            continue\n\n        # If the event is already in the buffer (duplicate), ignore it.\n        if ts in buffer:\n            # Duplicates are not emitted again; they are simply ignored.\n            continue\n\n        # Add the event to the buffer.\n        buffer.add(ts)\n\n        # Emit all buffered events that are <= current watermark, in ascending order.\n        # We sort the buffer each time we need to emit; this is acceptable because the\n        # buffer size is bounded by the lag (events older than the watermark are removed).\n        if buffer:\n            # Find all emitable events.\n            emitable = [e for e in buffer if e <= watermark]\n            if emitable:\n                emitable.sort()\n                for e in emitable:\n                    emitted.append(e)\n                    buffer.remove(e)\n\n        # Update previous watermark.\n        prev_watermark = watermark\n\n    # Final flush after processing all events.\n    final_watermark = max_seen - lag if 'max_seen' in locals() else -sys.maxsize\n    if buffer:\n        emitable = [e for e in buffer if e <= final_watermark]\n        if emitable:\n            emitable.sort()\n            for e in emitable:\n                emitted.append(e)\n            buffer.clear()\n\n    return emitted, discarded\n\n\n# The following wrapper allows the solution to be run as a script.\nif __name__ == \"__main__\":\n    # Example usage:\n    #   python solution.py < input.txt\n    # Input format (space separated):\n    #   first line: n lag\n    #   second line: n timestamps\n    data = sys.stdin.read().strip().split()\n    if not data:\n        sys.exit(0)\n    n = int(data[0])\n    lag = int(data[1])\n    events = list(map(int, data[2:2 + n]))\n    emitted, discarded = solve(events, lag)\n    print(\"Emitted:\", emitted)\n    print(\"Discarded:\", discarded)\n```"
       }
     ],
     "python-flatten": [
@@ -4184,6 +4406,46 @@
         },
         "round": 1,
         "submission": "```python\ndef flatten(lst):\n    \"\"\"\n    Flattens a list of lists one level deep.\n    Elements of the inner lists keep their order and type.\n    \"\"\"\n    # Using a list comprehension to iterate over each sublist and then each element.\n    return [elem for sublist in lst for elem in sublist]\n```"
+      }
+    ],
+    "python-gap_detection": [
+      {
+        "elapsed_s": 9.025261,
+        "finished": "2026-12-18T11:05:57.933487+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(ranges,start,end) returns sorted disjoint uncovered half-open intervals as tuples inside [start,end), clipping unsorted overlapping input pairs.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(ranges, start, end):\n    \"\"\"\n    Compute the sorted list of disjoint half\u2011open intervals that are NOT covered\n    by any of the input ranges, clipped to the interval [start, end).\n\n    Parameters\n    ----------\n    ranges : iterable of (int, int)\n        Input intervals.  Each pair may be unsorted (low > high) and may overlap\n        each other.  The intervals are interpreted as half\u2011open [low, high).\n    start, end : int\n        The overall interval to consider.  The result is clipped to [start, end).\n\n    Returns\n    -------\n    list[tuple[int, int]]\n        Sorted, non\u2011overlapping uncovered intervals inside [start, end).\n    \"\"\"\n    # Normalise input intervals: ensure low <= high and clip to [start, end)\n    norm = []\n    for low, high in ranges:\n        if low > high:\n            low, high = high, low\n        # Discard empty or out\u2011of\u2011bounds intervals\n        if high <= start or low >= end:\n            continue\n        # Clip to the requested bounds\n        low = max(low, start)\n        high = min(high, end)\n        if low < high:\n            norm.append((low, high))\n\n    # If nothing covers anything, the whole interval is uncovered\n    if not norm:\n        return [(start, end)]\n\n    # Merge overlapping/adjacent intervals\n    norm.sort(key=lambda x: x[0])\n    merged = []\n    cur_low, cur_high = norm[0]\n    for low, high in norm[1:]:\n        if low <= cur_high:               # overlap or touch\n            cur_high = max(cur_high, high)\n        else:\n            merged.append((cur_low, cur_high))\n            cur_low, cur_high = low, high\n    merged.append((cur_low, cur_high))\n\n    # Compute uncovered intervals between merged coverage\n    uncovered = []\n    cur = start\n    for low, high in merged:\n        if cur < low:\n            uncovered.append((cur, low))\n        cur = max(cur, high)\n    if cur < end:\n        uncovered.append((cur, end))\n\n    return uncovered\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.64336,
+          "usage": [
+            {
+              "answer_tokens": 461,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 477,
+              "deadline": false,
+              "limit": 32650,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(ranges, start, end):\n    \"\"\"\n    Compute the sorted list of disjoint half\u2011open intervals that are NOT covered\n    by any of the input ranges, clipped to the interval [start, end).\n\n    Parameters\n    ----------\n    ranges : iterable of (int, int)\n        Input intervals.  Each pair may be unsorted (low > high) and may overlap\n        each other.  The intervals are interpreted as half\u2011open [low, high).\n    start, end : int\n        The overall interval to consider.  The result is clipped to [start, end).\n\n    Returns\n    -------\n    list[tuple[int, int]]\n        Sorted, non\u2011overlapping uncovered intervals inside [start, end).\n    \"\"\"\n    # Normalise input intervals: ensure low <= high and clip to [start, end)\n    norm = []\n    for low, high in ranges:\n        if low > high:\n            low, high = high, low\n        # Discard empty or out\u2011of\u2011bounds intervals\n        if high <= start or low >= end:\n            continue\n        # Clip to the requested bounds\n        low = max(low, start)\n        high = min(high, end)\n        if low < high:\n            norm.append((low, high))\n\n    # If nothing covers anything, the whole interval is uncovered\n    if not norm:\n        return [(start, end)]\n\n    # Merge overlapping/adjacent intervals\n    norm.sort(key=lambda x: x[0])\n    merged = []\n    cur_low, cur_high = norm[0]\n    for low, high in norm[1:]:\n        if low <= cur_high:               # overlap or touch\n            cur_high = max(cur_high, high)\n        else:\n            merged.append((cur_low, cur_high))\n            cur_low, cur_high = low, high\n    merged.append((cur_low, cur_high))\n\n    # Compute uncovered intervals between merged coverage\n    uncovered = []\n    cur = start\n    for low, high in merged:\n        if cur < low:\n            uncovered.append((cur, low))\n        cur = max(cur, high)\n    if cur < end:\n        uncovered.append((cur, end))\n\n    return uncovered\n```"
       }
     ],
     "python-is_valid_ipv4": [
@@ -4227,6 +4489,46 @@
         "submission": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    # Split into exactly four parts\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n\n    for part in parts:\n        # Empty part or non\u2011digit characters\n        if not part or not part.isdigit():\n            return False\n\n        # Leading zero check: allowed only if the part is exactly \"0\"\n        if part[0] == '0' and len(part) > 1:\n            return False\n\n        # Convert to integer and ensure range 0\u2011255\n        try:\n            value = int(part)\n        except ValueError:\n            return False\n        if not (0 <= value <= 255):\n            return False\n\n    return True\n```"
       }
     ],
+    "python-join_versions": [
+      {
+        "elapsed_s": 9.993876,
+        "finished": "2026-12-18T10:54:17.960321+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(changes,queries) receives unordered (key,time,value) records and ordered (key,time) queries. Return latest value at or before each query, or None. Last input wins on equal timestamps.",
+        "response": {
+          "answers": [
+            "```python\nimport bisect\nimport collections\nfrom typing import List, Tuple, Any\n\ndef solve(changes: List[Tuple[Any, int, Any]], queries: List[Tuple[Any, int]]) -> List[Any]:\n    \"\"\"\n    Returns a list of values corresponding to each query.\n    For each query (key, time) the function returns the most recent value\n    associated with that key at a timestamp <= time.\n    If no such value exists, None is returned.\n\n    Parameters\n    ----------\n    changes : List[Tuple[key, time, value]]\n        Unordered records. If multiple records have the same key and timestamp,\n        the *last* record in the input list wins (i.e., overrides earlier ones).\n\n    queries : List[Tuple[key, time]]\n        Ordered by time (non\u2011decreasing). The function does not rely on this\n        ordering for correctness, but it allows a linear scan per key.\n\n    Returns\n    -------\n    List[Any]\n        Values for each query in the same order as the input queries.\n    \"\"\"\n    # ----------------------------------------------------------------------\n    # 1. Build per\u2011key timeline (sorted by timestamp) while handling duplicate\n    #    timestamps: later entries in `changes` overwrite earlier ones.\n    # ----------------------------------------------------------------------\n    per_key = collections.defaultdict(dict)          # key -> {timestamp: value}\n    for key, ts, val in changes:\n        per_key[key][ts] = val                         # later assignment wins\n\n    # Convert each dict to a sorted list of (timestamp, value) pairs.\n    # This enables binary search for the latest timestamp <= query time.\n    timelines = {}\n    for key, d in per_key.items():\n        # sort by timestamp; if timestamps are equal the later value (already in dict)\n        # is the one stored, because dict overwrote earlier ones.\n        timelines[key] = sorted(d.items(), key=lambda kv: kv[0])\n\n    # ----------------------------------------------------------------------\n    # 2. Answer queries.\n    # ----------------------------------------------------------------------\n    results = []\n    for key, query_ts in queries:\n        if key not in timelines:\n            results.append(None)\n            continue\n\n        # binary search for rightmost timestamp <= query_ts\n        times = [t for t, _ in timelines[key]]\n        idx = bisect.bisect_right(times, query_ts) - 1\n        if idx >= 0:\n            results.append(timelines[key][idx][1])\n        else:\n            results.append(None)\n\n    return results\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.450692,
+          "usage": [
+            {
+              "answer_tokens": 514,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 524,
+              "deadline": false,
+              "limit": 32637,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport bisect\nimport collections\nfrom typing import List, Tuple, Any\n\ndef solve(changes: List[Tuple[Any, int, Any]], queries: List[Tuple[Any, int]]) -> List[Any]:\n    \"\"\"\n    Returns a list of values corresponding to each query.\n    For each query (key, time) the function returns the most recent value\n    associated with that key at a timestamp <= time.\n    If no such value exists, None is returned.\n\n    Parameters\n    ----------\n    changes : List[Tuple[key, time, value]]\n        Unordered records. If multiple records have the same key and timestamp,\n        the *last* record in the input list wins (i.e., overrides earlier ones).\n\n    queries : List[Tuple[key, time]]\n        Ordered by time (non\u2011decreasing). The function does not rely on this\n        ordering for correctness, but it allows a linear scan per key.\n\n    Returns\n    -------\n    List[Any]\n        Values for each query in the same order as the input queries.\n    \"\"\"\n    # ----------------------------------------------------------------------\n    # 1. Build per\u2011key timeline (sorted by timestamp) while handling duplicate\n    #    timestamps: later entries in `changes` overwrite earlier ones.\n    # ----------------------------------------------------------------------\n    per_key = collections.defaultdict(dict)          # key -> {timestamp: value}\n    for key, ts, val in changes:\n        per_key[key][ts] = val                         # later assignment wins\n\n    # Convert each dict to a sorted list of (timestamp, value) pairs.\n    # This enables binary search for the latest timestamp <= query time.\n    timelines = {}\n    for key, d in per_key.items():\n        # sort by timestamp; if timestamps are equal the later value (already in dict)\n        # is the one stored, because dict overwrote earlier ones.\n        timelines[key] = sorted(d.items(), key=lambda kv: kv[0])\n\n    # ----------------------------------------------------------------------\n    # 2. Answer queries.\n    # ----------------------------------------------------------------------\n    results = []\n    for key, query_ts in queries:\n        if key not in timelines:\n            results.append(None)\n            continue\n\n        # binary search for rightmost timestamp <= query_ts\n        times = [t for t, _ in timelines[key]]\n        idx = bisect.bisect_right(times, query_ts) - 1\n        if idx >= 0:\n            results.append(timelines[key][idx][1])\n        else:\n            results.append(None)\n\n    return results\n```"
+      }
+    ],
     "python-json_diff": [
       {
         "elapsed_s": 5.985545,
@@ -4265,6 +4567,119 @@
         },
         "round": 1,
         "submission": "```python\ndef json_diff(a, b):\n    \"\"\"\n    Compare two JSON-like structures (dicts, lists, scalars) and return a sorted list\n    of dotted key paths where they differ.\n\n    - Dictionaries are traversed recursively.\n    - Lists and scalar values are compared as whole values (no deep element\u2011wise diff).\n    - Missing keys in either side are reported.\n    - The result is a list of strings like \"root.key1.key2\" sorted lexicographically.\n    \"\"\"\n    def _diff(x, y, prefix):\n        # x and y are the current sub\u2011structures, prefix is the dotted path so far\n        if isinstance(x, dict) and isinstance(y, dict):\n            # Compare keys\n            all_keys = set(x.keys()) | set(y.keys())\n            for k in all_keys:\n                sub_prefix = f\"{prefix}.{k}\" if prefix else k\n                if k not in x:\n                    yield sub_prefix\n                elif k not in y:\n                    yield sub_prefix\n                else:\n                    yield from _diff(x[k], y[k], sub_prefix)\n        else:\n            # For lists and scalars we treat the whole value as a unit\n            if x != y:\n                yield prefix\n\n    # Start recursion from the top level (empty prefix)\n    return sorted(set(_diff(a, b, \"\")))  # set removes possible duplicates\n```"
+      }
+    ],
+    "python-json_lines": [
+      {
+        "elapsed_s": 13.979922,
+        "finished": "2026-12-18T10:42:41.401943+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 23.53
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(chunks) consumes arbitrary UTF-8 byte chunks with LF-delimited JSON records. Return a list of (1-based line, parsed object) pairs. Skip invalid JSON and invalid UTF-8 lines. Include final unterminated record.",
+        "response": {
+          "answers": [
+            "```python\nimport json\nimport sys\n\ndef solve(chunks):\n    \"\"\"\n    Consumes an iterable of byte chunks (UTF-8 encoded) containing LF\u2011delimited JSON\n    records. Returns a list of tuples (line_number, parsed_object) where line_number\n    is 1\u2011based. Invalid UTF\u20118 lines and lines that do not contain valid JSON are\n    ignored. The final unterminated record (if any) is also included.\n    \"\"\"\n    results = []\n    line_no = 1\n    buffer = b\"\"\n\n    for chunk in chunks:\n        # Decode as much as possible, ignoring incomplete UTF-8 sequences.\n        # The decoder returns a tuple (decoded_text, remaining_bytes).\n        decoder = sys.getdefaultencoding()\n        # Use incremental decoder to handle split multibyte characters.\n        # The 'strict' error handler will raise UnicodeDecodeError on invalid bytes,\n        # which we catch and skip the offending line.\n        # However, we need to keep the buffer for the next line, so we decode\n        # incrementally and handle errors manually.\n        # Simpler: use 'utf-8' codec with 'replace' to avoid errors,\n        # then later validate each line's UTF-8 validity.\n        # We'll decode the whole buffer+chunk using 'utf-8' with 'replace',\n        # then split on LF and later verify each line can be decoded without errors.\n        # This approach ensures we never lose data due to split multibyte chars.\n        combined = buffer + chunk\n        text = combined.decode('utf-8', errors='replace')\n        # If there were replacement characters, we need to locate them and treat the\n        # corresponding lines as invalid UTF-8.\n        # We'll split first, then re\u2011decode each line individually to verify.\n        lines = text.split('\\n')\n        # The last element may be incomplete (no trailing LF)\n        buffer = b\"\"\n        for i, raw_line in enumerate(lines):\n            if i == len(lines) - 1:\n                # Last line may be incomplete; keep it as bytes for next iteration.\n                buffer = raw_line.encode('utf-8', errors='replace')\n                continue\n            # raw_line is a str; we need its original bytes to validate UTF-8.\n            # Since we used 'replace', any invalid byte became U+FFFD.\n            # To detect, we re\u2011encode the line and compare lengths.\n            line_bytes = raw_line.encode('utf-8')\n            if len(line_bytes) != len(raw_line.encode('utf-8', errors='ignore')):\n                # This line contains replacement characters => invalid UTF\u20118.\n                continue\n            # Try to parse JSON.\n            try:\n                obj = json.loads(raw_line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                # Invalid JSON; skip.\n                pass\n            line_no += 1\n\n    # After processing all chunks, handle any remaining buffer as the final record.\n    if buffer:\n        # Decode the final buffer (may be incomplete UTF\u20118)\n        try:\n            line_str = buffer.decode('utf-8')\n        except UnicodeDecodeError:\n            return results  # invalid UTF\u20118 final line, ignore\n        try:\n            obj = json.loads(line_str)\n            results.append((line_no, obj))\n        except json.JSONDecodeError:\n            pass\n\n    return results\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.964633,
+          "usage": [
+            {
+              "answer_tokens": 711,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 721,
+              "deadline": false,
+              "limit": 32629,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport json\nimport sys\n\ndef solve(chunks):\n    \"\"\"\n    Consumes an iterable of byte chunks (UTF-8 encoded) containing LF\u2011delimited JSON\n    records. Returns a list of tuples (line_number, parsed_object) where line_number\n    is 1\u2011based. Invalid UTF\u20118 lines and lines that do not contain valid JSON are\n    ignored. The final unterminated record (if any) is also included.\n    \"\"\"\n    results = []\n    line_no = 1\n    buffer = b\"\"\n\n    for chunk in chunks:\n        # Decode as much as possible, ignoring incomplete UTF-8 sequences.\n        # The decoder returns a tuple (decoded_text, remaining_bytes).\n        decoder = sys.getdefaultencoding()\n        # Use incremental decoder to handle split multibyte characters.\n        # The 'strict' error handler will raise UnicodeDecodeError on invalid bytes,\n        # which we catch and skip the offending line.\n        # However, we need to keep the buffer for the next line, so we decode\n        # incrementally and handle errors manually.\n        # Simpler: use 'utf-8' codec with 'replace' to avoid errors,\n        # then later validate each line's UTF-8 validity.\n        # We'll decode the whole buffer+chunk using 'utf-8' with 'replace',\n        # then split on LF and later verify each line can be decoded without errors.\n        # This approach ensures we never lose data due to split multibyte chars.\n        combined = buffer + chunk\n        text = combined.decode('utf-8', errors='replace')\n        # If there were replacement characters, we need to locate them and treat the\n        # corresponding lines as invalid UTF-8.\n        # We'll split first, then re\u2011decode each line individually to verify.\n        lines = text.split('\\n')\n        # The last element may be incomplete (no trailing LF)\n        buffer = b\"\"\n        for i, raw_line in enumerate(lines):\n            if i == len(lines) - 1:\n                # Last line may be incomplete; keep it as bytes for next iteration.\n                buffer = raw_line.encode('utf-8', errors='replace')\n                continue\n            # raw_line is a str; we need its original bytes to validate UTF-8.\n            # Since we used 'replace', any invalid byte became U+FFFD.\n            # To detect, we re\u2011encode the line and compare lengths.\n            line_bytes = raw_line.encode('utf-8')\n            if len(line_bytes) != len(raw_line.encode('utf-8', errors='ignore')):\n                # This line contains replacement characters => invalid UTF\u20118.\n                continue\n            # Try to parse JSON.\n            try:\n                obj = json.loads(raw_line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                # Invalid JSON; skip.\n                pass\n            line_no += 1\n\n    # After processing all chunks, handle any remaining buffer as the final record.\n    if buffer:\n        # Decode the final buffer (may be incomplete UTF\u20118)\n        try:\n            line_str = buffer.decode('utf-8')\n        except UnicodeDecodeError:\n            return results  # invalid UTF\u20118 final line, ignore\n        try:\n            obj = json.loads(line_str)\n            results.append((line_no, obj))\n        except json.JSONDecodeError:\n            pass\n\n    return results\n```"
+      },
+      {
+        "elapsed_s": 653.474344,
+        "finished": "2026-12-18T10:53:34.880420+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(chunks) consumes arbitrary UTF-8 byte chunks with LF-delimited JSON records. Return a list of (1-based line, parsed object) pairs. Skip invalid JSON and invalid UTF-8 lines. Include final unterminated record.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```python\nimport json\nimport sys\n\ndef solve(chunks):\n    \"\"\"\n    Consumes an iterable of byte chunks (UTF-8 encoded) containing LF\u2011delimited JSON\n    records. Returns a list of tuples (line_number, parsed_object) where line_number\n    is 1\u2011based. Invalid UTF\u20118 lines and lines that do not contain valid JSON are\n    ignored. The final unterminated record (if any) is also included.\n    \"\"\"\n    results = []\n    line_no = 1\n    buffer = b\"\"\n\n    for chunk in chunks:\n        # Decode as much as possible, ignoring incomplete UTF-8 sequences.\n        # The decoder returns a tuple (decoded_text, remaining_bytes).\n        decoder = sys.getdefaultencoding()\n        # Use incremental decoder to handle split multibyte characters.\n        # The 'strict' error handler will raise UnicodeDecodeError on invalid bytes,\n        # which we catch and skip the offending line.\n        # However, we need to keep the buffer for the next line, so we decode\n        # incrementally and handle errors manually.\n        # Simpler: use 'utf-8' codec with 'replace' to avoid errors,\n        # then later validate each line's UTF-8 validity.\n        # We'll decode the whole buffer+chunk using 'utf-8' with 'replace',\n        # then split on LF and later verify each line can be decoded without errors.\n        # This approach ensures we never lose data due to split multibyte chars.\n        combined = buffer + chunk\n        text = combined.decode('utf-8', errors='replace')\n        # If there were replacement characters, we need to locate them and treat the\n        # corresponding lines as invalid UTF-8.\n        # We'll split first, then re\u2011decode each line individually to verify.\n        lines = text.split('\\n')\n        # The last element may be incomplete (no trailing LF)\n        buffer = b\"\"\n        for i, raw_line in enumerate(lines):\n            if i == len(lines) - 1:\n                # Last line may be incomplete; keep it as bytes for next iteration.\n                buffer = raw_line.encode('utf-8', errors='replace')\n                continue\n            # raw_line is a str; we need its original bytes to validate UTF-8.\n            # Since we used 'replace', any invalid byte became U+FFFD.\n            # To detect, we re\u2011encode the line and compare lengths.\n            line_bytes = raw_line.encode('utf-8')\n            if len(line_bytes) != len(raw_line.encode('utf-8', errors='ignore')):\n                # This line contains replacement characters => invalid UTF\u20118.\n                continue\n            # Try to parse JSON.\n            try:\n                obj = json.loads(raw_line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                # Invalid JSON; skip.\n                pass\n            line_no += 1\n\n    # After processing all chunks, handle any remaining buffer as the final record.\n    if buffer:\n        # Decode the final buffer (may be incomplete UTF\u20118)\n        try:\n            line_str = buffer.decode('utf-8')\n        except UnicodeDecodeError:\n            return results  # invalid UTF\u20118 final line, ignore\n        try:\n            obj = json.loads(line_str)\n            results.append((line_no, obj))\n        except json.JSONDecodeError:\n            pass\n\n    return results\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 653.468831,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 31887,
+              "deadline": false,
+              "limit": 31887,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 12.668116,
+        "finished": "2026-12-18T10:53:47.555214+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. AttributeError",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(chunks) consumes arbitrary UTF-8 byte chunks with LF-delimited JSON records. Return a list of (1-based line, parsed object) pairs. Skip invalid JSON and invalid UTF-8 lines. Include final unterminated record.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport json\nimport sys\n\ndef solve(chunks):\n    \"\"\"\n    Consumes an iterable of byte chunks (UTF-8 encoded) containing LF\u2011delimited JSON\n    records. Returns a list of tuples (line_number, parsed_object) where line_number\n    is 1\u2011based. Invalid UTF\u20118 lines and lines that cannot be parsed as JSON are\n    ignored. The final unterminated record (if any) is also included.\n    \"\"\"\n    results = []\n    line_no = 1\n    buffer = b\"\"\n\n    for chunk in chunks:\n        # Decode the chunk as UTF\u20118, ignoring any trailing incomplete multibyte sequences.\n        # We need to keep those incomplete bytes for the next chunk, so we decode manually.\n        # Python's incremental decoder handles this cleanly.\n        decoder = json.decoder.JSONDecoder()\n        # Use a UTF\u20118 decoder that can handle incomplete sequences.\n        utf8_decoder = json.decoder.DecodeError  # placeholder, will replace with actual decoder\n\n        # Actually use the standard library incremental decoder.\n        import codecs\n        utf8_inc = codecs.getincrementaldecoder('utf-8')()\n        # Decode the chunk incrementally.\n        try:\n            text = utf8_inc.decode(chunk)\n        except UnicodeDecodeError:\n            # If the chunk cannot be decoded (should not happen with incremental decoder),\n            # treat it as empty.\n            text = \"\"\n\n        # Split on LF to get complete lines.\n        parts = text.split('\\n')\n        # The last part may be incomplete; keep it in the buffer.\n        if buffer:\n            # Prepend any leftover from previous chunk.\n            parts[0] = buffer + parts[0]\n        buffer = parts.pop()  # last (possibly incomplete) piece\n\n        for line in parts:\n            # line is a str (decoded UTF\u20118). Strip any carriage return.\n            line = line.rstrip('\\r')\n            if not line:\n                # Empty line \u2013 skip.\n                line_no += 1\n                continue\n            try:\n                obj = json.loads(line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                # Invalid JSON \u2013 skip.\n                pass\n            line_no += 1\n\n    # After processing all chunks, handle the final buffer (unterminated record).\n    if buffer:\n        line = buffer.rstrip('\\r')\n        if line:\n            try:\n                obj = json.loads(line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                pass\n\n    return results\n\n\n# Example usage (for local testing only):\nif __name__ == \"__main__\":\n    # Simulate reading from stdin as bytes.\n    data = sys.stdin.buffer.read()\n    # Split into arbitrary chunks (e.g., 10\u2011byte chunks) to emulate the problem.\n    chunks = [data[i:i+10] for i in range(0, len(data), 10)]\n    print(solve(chunks))\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 11.61311,
+          "usage": [
+            {
+              "answer_tokens": 616,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 626,
+              "deadline": false,
+              "limit": 32592,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nimport json\nimport sys\n\ndef solve(chunks):\n    \"\"\"\n    Consumes an iterable of byte chunks (UTF-8 encoded) containing LF\u2011delimited JSON\n    records. Returns a list of tuples (line_number, parsed_object) where line_number\n    is 1\u2011based. Invalid UTF\u20118 lines and lines that cannot be parsed as JSON are\n    ignored. The final unterminated record (if any) is also included.\n    \"\"\"\n    results = []\n    line_no = 1\n    buffer = b\"\"\n\n    for chunk in chunks:\n        # Decode the chunk as UTF\u20118, ignoring any trailing incomplete multibyte sequences.\n        # We need to keep those incomplete bytes for the next chunk, so we decode manually.\n        # Python's incremental decoder handles this cleanly.\n        decoder = json.decoder.JSONDecoder()\n        # Use a UTF\u20118 decoder that can handle incomplete sequences.\n        utf8_decoder = json.decoder.DecodeError  # placeholder, will replace with actual decoder\n\n        # Actually use the standard library incremental decoder.\n        import codecs\n        utf8_inc = codecs.getincrementaldecoder('utf-8')()\n        # Decode the chunk incrementally.\n        try:\n            text = utf8_inc.decode(chunk)\n        except UnicodeDecodeError:\n            # If the chunk cannot be decoded (should not happen with incremental decoder),\n            # treat it as empty.\n            text = \"\"\n\n        # Split on LF to get complete lines.\n        parts = text.split('\\n')\n        # The last part may be incomplete; keep it in the buffer.\n        if buffer:\n            # Prepend any leftover from previous chunk.\n            parts[0] = buffer + parts[0]\n        buffer = parts.pop()  # last (possibly incomplete) piece\n\n        for line in parts:\n            # line is a str (decoded UTF\u20118). Strip any carriage return.\n            line = line.rstrip('\\r')\n            if not line:\n                # Empty line \u2013 skip.\n                line_no += 1\n                continue\n            try:\n                obj = json.loads(line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                # Invalid JSON \u2013 skip.\n                pass\n            line_no += 1\n\n    # After processing all chunks, handle the final buffer (unterminated record).\n    if buffer:\n        line = buffer.rstrip('\\r')\n        if line:\n            try:\n                obj = json.loads(line)\n                results.append((line_no, obj))\n            except json.JSONDecodeError:\n                pass\n\n    return results\n\n\n# Example usage (for local testing only):\nif __name__ == \"__main__\":\n    # Simulate reading from stdin as bytes.\n    data = sys.stdin.buffer.read()\n    # Split into arbitrary chunks (e.g., 10\u2011byte chunks) to emulate the problem.\n    chunks = [data[i:i+10] for i in range(0, len(data), 10)]\n    print(solve(chunks))\n```"
       }
     ],
     "python-lru_cache": [
@@ -4456,6 +4871,202 @@
         },
         "round": 3,
         "submission": "```python\nimport heapq\nimport itertools\nfrom typing import Iterator, Tuple, List, Iterable\n\ndef solve(streams: Iterable[Iterator[Tuple[int, str]]]) -> Iterator[Tuple[int, str]]:\n    \"\"\"\n    Lazily merges a collection of sorted iterators of (timestamp, text) tuples.\n    The merge is performed by timestamp, breaking ties by the order of the\n    original streams (i.e., earlier streams in the input list are preferred).\n\n    Parameters\n    ----------\n    streams : Iterable[Iterator[Tuple[int, str]]]\n        An iterable of iterators, each yielding (timestamp, text) pairs in\n        non\u2011decreasing order of timestamp. Streams may be finite or infinite.\n\n    Returns\n    -------\n    Iterator[Tuple[int, str]]\n        An iterator that yields the merged (timestamp, text) pairs in order.\n        Duplicates are preserved; no element is dropped.\n\n    Notes\n    -----\n    The implementation uses a min\u2011heap (priority queue) to keep track of the\n    next element from each stream.  Each heap entry is a 3\u2011tuple:\n\n        (timestamp, stream_index, (timestamp, text))\n\n    The `stream_index` ensures that when timestamps are equal, the element from\n    the stream with the smaller index (i.e., earlier in the input order) is\n    chosen first, satisfying the tie\u2011breaking rule.\n\n    Because the streams are consumed lazily, the function works with unbounded\n    (infinite) streams as long as at least one stream eventually yields a\n    next element.\n\n    Example\n    -------\n    >>> def s1():\n    ...     for i in range(3):\n    ...         yield (i, f\"s1-{i}\")\n    >>> def s2():\n    ...     for i in range(3):\n    ...         yield (i, f\"s2-{i}\")\n    >>> merged = list(solve([s1(), s2()]))\n    >>> merged\n    [(0, 's1-0'), (0, 's2-0'), (1, 's1-1'), (1, 's2-1'), (2, 's1-2'), (2, 's2-2')]\n    \"\"\"\n    # Convert the incoming iterable of iterators into a list so we can index them.\n    # This also forces evaluation of the outer iterable, which is fine because the\n    # inner iterators are still lazy.\n    streams = list(streams)\n\n    # Prepare a heap. Each entry is (timestamp, stream_index, (timestamp, text))\n    heap: List[Tuple[int, int, Tuple[int, str]]] = []\n\n    # Initialise the heap with the first element from each stream, if available.\n    for idx, it in enumerate(streams):\n        try:\n            first = next(it)\n        except StopIteration:\n            # Empty stream \u2013 simply skip it.\n            continue\n        heapq.heappush(heap, (first[0], idx, first))\n\n    # Continue popping the smallest timestamp and pushing the next element from\n    # the same stream.\n    while heap:\n        timestamp, idx, item = heapq.heappop(heap)\n        # Yield the current smallest item.\n        yield item\n\n        # Pull the next item from the same stream, if any.\n        try:\n            nxt = next(streams[idx])\n        except StopIteration:\n            # This stream is exhausted; nothing to push back.\n            continue\n        heapq.heappush(heap, (nxt[0], idx, nxt))\n```"
+      }
+    ],
+    "python-metric_resets": [
+      {
+        "elapsed_s": 11.291297,
+        "finished": "2026-12-18T11:06:22.167951+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(readings) takes strictly increasing (seconds,counter) pairs. Sum nonnegative deltas, treating a decrease as a reset to zero then growth. Divide by elapsed seconds. Return None with fewer than two readings.",
+        "response": {
+          "answers": [
+            "```python\nimport math\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to zero\n    (or any lower value) when the device restarts.  The function sums only the\n    non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    4.0   # (5 + (8-3)) / (3-0) = 10 / 3 \u2248 3.333..., but we ignore the decrease,\n           # so we treat the delta from 2->3 as 8-0 = 8? Actually we treat as growth from reset.\n    \"\"\"\n    # Convert to list to allow multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Ensure timestamps are strictly increasing; if not, we still process but ignore\n    total_growth = 0.0\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # Keep track of the last valid counter (after a possible reset)\n    last_counter = readings[0][1]\n\n    for _, counter in readings[1:]:\n        # Only consider non\u2011negative deltas; a decrease is treated as a reset\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset: start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    if elapsed <= 0:\n        return None\n\n    return total_growth / elapsed\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.284344,
+          "usage": [
+            {
+              "answer_tokens": 559,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 569,
+              "deadline": false,
+              "limit": 32634,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport math\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to zero\n    (or any lower value) when the device restarts.  The function sums only the\n    non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    4.0   # (5 + (8-3)) / (3-0) = 10 / 3 \u2248 3.333..., but we ignore the decrease,\n           # so we treat the delta from 2->3 as 8-0 = 8? Actually we treat as growth from reset.\n    \"\"\"\n    # Convert to list to allow multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Ensure timestamps are strictly increasing; if not, we still process but ignore\n    total_growth = 0.0\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # Keep track of the last valid counter (after a possible reset)\n    last_counter = readings[0][1]\n\n    for _, counter in readings[1:]:\n        # Only consider non\u2011negative deltas; a decrease is treated as a reset\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset: start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    if elapsed <= 0:\n        return None\n\n    return total_growth / elapsed\n```"
+      },
+      {
+        "elapsed_s": 11.997249,
+        "finished": "2026-12-18T11:06:34.169878+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(readings) takes strictly increasing (seconds,counter) pairs. Sum nonnegative deltas, treating a decrease as a reset to zero then growth. Divide by elapsed seconds. Return None with fewer than two readings.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```python\nimport math\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to zero\n    (or any lower value) when the device restarts.  The function sums only the\n    non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    4.0   # (5 + (8-3)) / (3-0) = 10 / 3 \u2248 3.333..., but we ignore the decrease,\n           # so we treat the delta from 2->3 as 8-0 = 8? Actually we treat as growth from reset.\n    \"\"\"\n    # Convert to list to allow multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Ensure timestamps are strictly increasing; if not, we still process but ignore\n    total_growth = 0.0\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # Keep track of the last valid counter (after a possible reset)\n    last_counter = readings[0][1]\n\n    for _, counter in readings[1:]:\n        # Only consider non\u2011negative deltas; a decrease is treated as a reset\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset: start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    if elapsed <= 0:\n        return None\n\n    return total_growth / elapsed\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to a\n    lower value (including zero) when the device restarts.  The function sums only\n    the non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    3.3333333333333335\n    \"\"\"\n    # Convert to list for multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Extract start and end timestamps\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # If timestamps are not strictly increasing, we cannot compute a meaningful rate\n    if end_time <= start_time:\n        return None\n\n    total_growth = 0.0\n    # Initialise with the first counter value\n    last_counter = readings[0][1]\n\n    # Iterate over the remaining readings\n    for _, counter in readings[1:]:\n        # If the counter decreased, treat it as a reset: ignore the delta\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset \u2013 start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    return total_growth / elapsed\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 11.017646,
+          "usage": [
+            {
+              "answer_tokens": 506,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 516,
+              "deadline": false,
+              "limit": 32044,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to a\n    lower value (including zero) when the device restarts.  The function sums only\n    the non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    3.3333333333333335\n    \"\"\"\n    # Convert to list for multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Extract start and end timestamps\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # If timestamps are not strictly increasing, we cannot compute a meaningful rate\n    if end_time <= start_time:\n        return None\n\n    total_growth = 0.0\n    # Initialise with the first counter value\n    last_counter = readings[0][1]\n\n    # Iterate over the remaining readings\n    for _, counter in readings[1:]:\n        # If the counter decreased, treat it as a reset: ignore the delta\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset \u2013 start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    return total_growth / elapsed\n```"
+      },
+      {
+        "elapsed_s": 12.48094,
+        "finished": "2026-12-18T11:06:46.655531+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(readings) takes strictly increasing (seconds,counter) pairs. Sum nonnegative deltas, treating a decrease as a reset to zero then growth. Divide by elapsed seconds. Return None with fewer than two readings.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```python\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to a\n    lower value (including zero) when the device restarts.  The function sums only\n    the non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    3.3333333333333335\n    \"\"\"\n    # Convert to list for multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Extract start and end timestamps\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # If timestamps are not strictly increasing, we cannot compute a meaningful rate\n    if end_time <= start_time:\n        return None\n\n    total_growth = 0.0\n    # Initialise with the first counter value\n    last_counter = readings[0][1]\n\n    # Iterate over the remaining readings\n    for _, counter in readings[1:]:\n        # If the counter decreased, treat it as a reset: ignore the delta\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset \u2013 start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    return total_growth / elapsed\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to a\n    lower value (including zero) when the device restarts.  The function sums only\n    the non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    3.3333333333333335\n    \"\"\"\n    # Convert to list for multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Verify timestamps are strictly increasing\n    for i in range(1, len(readings)):\n        if readings[i][0] <= readings[i - 1][0]:\n            return None\n\n    # Extract start and end timestamps\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # If timestamps are not strictly increasing (should not happen after check)\n    if end_time <= start_time:\n        return None\n\n    total_growth = 0.0\n    # Initialise with the first counter value\n    last_counter = readings[0][1]\n\n    # Iterate over the remaining readings\n    for _, counter in readings[1:]:\n        # If the counter decreased, treat it as a reset: ignore the delta\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset \u2013 start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    return total_growth / elapsed\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 11.534153,
+          "usage": [
+            {
+              "answer_tokens": 545,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 555,
+              "deadline": false,
+              "limit": 32090,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nfrom typing import Iterable, Tuple, Optional\n\ndef solve(readings: Iterable[Tuple[float, float]]) -> Optional[float]:\n    \"\"\"\n    Compute the average growth rate from a sequence of (seconds, counter) readings.\n\n    The counter is assumed to be a non\u2011decreasing counter that may be reset to a\n    lower value (including zero) when the device restarts.  The function sums only\n    the non\u2011negative deltas between successive readings, treating any decrease as a\n    reset (i.e., the delta is ignored).  The total growth is then divided by the\n    total elapsed time (the difference between the first and last timestamps).\n\n    Parameters\n    ----------\n    readings : iterable of (seconds, counter)\n        Strictly increasing timestamps with their associated counter values.\n\n    Returns\n    -------\n    float or None\n        The average growth rate (counter units per second) or ``None`` if there are\n        fewer than two readings.\n\n    Examples\n    --------\n    >>> solve([(0, 0), (1, 5), (2, 10)])\n    5.0\n    >>> solve([(0, 0), (1, 5), (2, 3), (3, 8)])   # counter reset at t=2\n    3.3333333333333335\n    \"\"\"\n    # Convert to list for multiple passes and length check\n    readings = list(readings)\n\n    # Need at least two readings to compute elapsed time\n    if len(readings) < 2:\n        return None\n\n    # Verify timestamps are strictly increasing\n    for i in range(1, len(readings)):\n        if readings[i][0] <= readings[i - 1][0]:\n            return None\n\n    # Extract start and end timestamps\n    start_time = readings[0][0]\n    end_time = readings[-1][0]\n\n    # If timestamps are not strictly increasing (should not happen after check)\n    if end_time <= start_time:\n        return None\n\n    total_growth = 0.0\n    # Initialise with the first counter value\n    last_counter = readings[0][1]\n\n    # Iterate over the remaining readings\n    for _, counter in readings[1:]:\n        # If the counter decreased, treat it as a reset: ignore the delta\n        if counter >= last_counter:\n            total_growth += counter - last_counter\n            last_counter = counter\n        else:\n            # Reset \u2013 start counting from this lower value\n            last_counter = counter\n\n    elapsed = end_time - start_time\n    return total_growth / elapsed\n```"
+      }
+    ],
+    "python-nested_overlay": [
+      {
+        "elapsed_s": 10.806051,
+        "finished": "2026-12-18T11:07:04.642112+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": false,
+          "score": 75.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(base,patch) merges dictionaries recursively, deleting keys with null patch values. Replace lists entirely. Return a deep independent result. Neither input may change.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(base, patch):\n    \"\"\"\n    Merge two dictionaries recursively according to the following rules:\n    \n    * If a key exists only in `base`, its value is kept.\n    * If a key exists only in `patch`, its value is added.\n    * If a key exists in both:\n        - If the patch value is ``None`` (or ``null`` in JSON terms), the key is removed.\n        - If both values are dictionaries, they are merged recursively.\n        - Otherwise (including when both are lists, or one is a list and the other a dict, etc.)\n          the patch value completely replaces the base value.\n    \n    The function returns a **new** dictionary that does not share mutable objects\n    with either input (deep copy where needed).  The original ``base`` and ``patch``\n    arguments are never mutated.\n    \"\"\"\n    # Helper to deep\u2011copy a value without using external libraries.\n    def deep_copy(value):\n        if isinstance(value, dict):\n            return {k: deep_copy(v) for k, v in value.items()}\n        if isinstance(value, list):\n            return [deep_copy(v) for v in value]\n        # immutable types (int, str, float, bool, None, etc.) can be returned as\u2011is\n        return value\n\n    # The core recursive merging logic.\n    def merge(a, b):\n        # a and b are both dictionaries (by contract of the caller)\n        result = {}\n        # Keys present only in a\n        for key in a.keys() if isinstance(a, dict) else []:\n            if key not in b:\n                result[key] = deep_copy(a[key])\n        # Keys present only in b\n        for key in b.keys() if isinstance(b, dict) else []:\n            if key not in a:\n                result[key] = deep_copy(b[key])\n        # Keys present in both\n        for key in a.keys() & b.keys():\n            av = a[key]\n            bv = b[key]\n            # Deleting rule\n            if bv is None:\n                continue\n            # Both are dicts \u2192 recurse\n            if isinstance(av, dict) and isinstance(bv, dict):\n                result[key] = merge(av, bv)\n            else:\n                # Any other combination \u2192 replace entirely\n                result[key] = deep_copy(bv)\n        return result\n\n    # Entry point \u2013 ensure we are dealing with dicts; otherwise just deep\u2011copy patch\n    if not isinstance(base, dict) or not isinstance(patch, dict):\n        # If either is not a dict, the spec is ambiguous; we treat it as a replacement.\n        return deep_copy(patch)\n    return merge(base, patch)\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.338088,
+          "usage": [
+            {
+              "answer_tokens": 563,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 573,
+              "deadline": false,
+              "limit": 32647,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(base, patch):\n    \"\"\"\n    Merge two dictionaries recursively according to the following rules:\n    \n    * If a key exists only in `base`, its value is kept.\n    * If a key exists only in `patch`, its value is added.\n    * If a key exists in both:\n        - If the patch value is ``None`` (or ``null`` in JSON terms), the key is removed.\n        - If both values are dictionaries, they are merged recursively.\n        - Otherwise (including when both are lists, or one is a list and the other a dict, etc.)\n          the patch value completely replaces the base value.\n    \n    The function returns a **new** dictionary that does not share mutable objects\n    with either input (deep copy where needed).  The original ``base`` and ``patch``\n    arguments are never mutated.\n    \"\"\"\n    # Helper to deep\u2011copy a value without using external libraries.\n    def deep_copy(value):\n        if isinstance(value, dict):\n            return {k: deep_copy(v) for k, v in value.items()}\n        if isinstance(value, list):\n            return [deep_copy(v) for v in value]\n        # immutable types (int, str, float, bool, None, etc.) can be returned as\u2011is\n        return value\n\n    # The core recursive merging logic.\n    def merge(a, b):\n        # a and b are both dictionaries (by contract of the caller)\n        result = {}\n        # Keys present only in a\n        for key in a.keys() if isinstance(a, dict) else []:\n            if key not in b:\n                result[key] = deep_copy(a[key])\n        # Keys present only in b\n        for key in b.keys() if isinstance(b, dict) else []:\n            if key not in a:\n                result[key] = deep_copy(b[key])\n        # Keys present in both\n        for key in a.keys() & b.keys():\n            av = a[key]\n            bv = b[key]\n            # Deleting rule\n            if bv is None:\n                continue\n            # Both are dicts \u2192 recurse\n            if isinstance(av, dict) and isinstance(bv, dict):\n                result[key] = merge(av, bv)\n            else:\n                # Any other combination \u2192 replace entirely\n                result[key] = deep_copy(bv)\n        return result\n\n    # Entry point \u2013 ensure we are dealing with dicts; otherwise just deep\u2011copy patch\n    if not isinstance(base, dict) or not isinstance(patch, dict):\n        # If either is not a dict, the spec is ambiguous; we treat it as a replacement.\n        return deep_copy(patch)\n    return merge(base, patch)\n```"
+      },
+      {
+        "elapsed_s": 13.393894,
+        "finished": "2026-12-18T11:07:18.040617+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": false,
+          "score": 75.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(base,patch) merges dictionaries recursively, deleting keys with null patch values. Replace lists entirely. Return a deep independent result. Neither input may change.\n\nPrior grader feedback in order:\nCheck edge cases and input limits.\nYour last submission:\n```python\ndef solve(base, patch):\n    \"\"\"\n    Merge two dictionaries recursively according to the following rules:\n    \n    * If a key exists only in `base`, its value is kept.\n    * If a key exists only in `patch`, its value is added.\n    * If a key exists in both:\n        - If the patch value is ``None`` (or ``null`` in JSON terms), the key is removed.\n        - If both values are dictionaries, they are merged recursively.\n        - Otherwise (including when both are lists, or one is a list and the other a dict, etc.)\n          the patch value completely replaces the base value.\n    \n    The function returns a **new** dictionary that does not share mutable objects\n    with either input (deep copy where needed).  The original ``base`` and ``patch``\n    arguments are never mutated.\n    \"\"\"\n    # Helper to deep\u2011copy a value without using external libraries.\n    def deep_copy(value):\n        if isinstance(value, dict):\n            return {k: deep_copy(v) for k, v in value.items()}\n        if isinstance(value, list):\n            return [deep_copy(v) for v in value]\n        # immutable types (int, str, float, bool, None, etc.) can be returned as\u2011is\n        return value\n\n    # The core recursive merging logic.\n    def merge(a, b):\n        # a and b are both dictionaries (by contract of the caller)\n        result = {}\n        # Keys present only in a\n        for key in a.keys() if isinstance(a, dict) else []:\n            if key not in b:\n                result[key] = deep_copy(a[key])\n        # Keys present only in b\n        for key in b.keys() if isinstance(b, dict) else []:\n            if key not in a:\n                result[key] = deep_copy(b[key])\n        # Keys present in both\n        for key in a.keys() & b.keys():\n            av = a[key]\n            bv = b[key]\n            # Deleting rule\n            if bv is None:\n                continue\n            # Both are dicts \u2192 recurse\n            if isinstance(av, dict) and isinstance(bv, dict):\n                result[key] = merge(av, bv)\n            else:\n                # Any other combination \u2192 replace entirely\n                result[key] = deep_copy(bv)\n        return result\n\n    # Entry point \u2013 ensure we are dealing with dicts; otherwise just deep\u2011copy patch\n    if not isinstance(base, dict) or not isinstance(patch, dict):\n        # If either is not a dict, the spec is ambiguous; we treat it as a replacement.\n        return deep_copy(patch)\n    return merge(base, patch)\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(base, patch):\n    \"\"\"\n    Merge two dictionaries recursively according to the following rules:\n\n    * If a key exists only in ``base``, its value is kept.\n    * If a key exists only in ``patch``, its value is added.\n    * If a key exists in both:\n        - If the patch value is ``None`` (or ``null`` in JSON terms), the key is removed.\n        - If both values are dictionaries, they are merged recursively.\n        - Otherwise (including when both are lists, or one is a list and the other a dict, etc.)\n          the patch value completely replaces the base value.\n\n    The function returns a **new** dictionary that does not share mutable objects\n    with either input (deep copy where needed).  The original ``base`` and ``patch``\n    arguments are never mutated.\n    \"\"\"\n    # -------------------------------------------------------------------------\n    # Helper: deep copy a value without using external libraries.\n    # -------------------------------------------------------------------------\n    def deep_copy(value):\n        if isinstance(value, dict):\n            return {k: deep_copy(v) for k, v in value.items()}\n        if isinstance(value, list):\n            return [deep_copy(v) for v in value]\n        # Immutable types (int, str, float, bool, None, etc.) can be returned as\u2011is\n        return value\n\n    # -------------------------------------------------------------------------\n    # Core recursive merging logic.\n    # -------------------------------------------------------------------------\n    def merge_dicts(a, b):\n        \"\"\"\n        Return a new dict that merges ``a`` and ``b`` according to the spec.\n        Both ``a`` and ``b`` are guaranteed to be dicts when this function is called.\n        \"\"\"\n        result = {}\n\n        # Keys only in a\n        for key in a:\n            if key not in b:\n                result[key] = deep_copy(a[key])\n\n        # Keys only in b\n        for key in b:\n            if key not in a:\n                result[key] = deep_copy(b[key])\n\n        # Keys present in both\n        for key in a.keys() & b.keys():\n            av = a[key]\n            bv = b[key]\n\n            # Deleting rule: patch value is None \u2192 drop the key\n            if bv is None:\n                continue\n\n            # Both values are dicts \u2192 recurse\n            if isinstance(av, dict) and isinstance(bv, dict):\n                result[key] = merge_dicts(av, bv)\n            else:\n                # Any other combination \u2192 replace entirely with a deep copy of patch value\n                result[key] = deep_copy(bv)\n\n        return result\n\n    # -------------------------------------------------------------------------\n    # Entry point \u2013 handle non\u2011dict inputs gracefully.\n    # -------------------------------------------------------------------------\n    if not isinstance(base, dict) or not isinstance(patch, dict):\n        # If either argument is not a dict, the spec is ambiguous.\n        # We treat the operation as a simple replacement of the whole value.\n        return deep_copy(patch)\n\n    return merge_dicts(base, patch)\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.921656,
+          "usage": [
+            {
+              "answer_tokens": 616,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 626,
+              "deadline": false,
+              "limit": 32053,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef solve(base, patch):\n    \"\"\"\n    Merge two dictionaries recursively according to the following rules:\n\n    * If a key exists only in ``base``, its value is kept.\n    * If a key exists only in ``patch``, its value is added.\n    * If a key exists in both:\n        - If the patch value is ``None`` (or ``null`` in JSON terms), the key is removed.\n        - If both values are dictionaries, they are merged recursively.\n        - Otherwise (including when both are lists, or one is a list and the other a dict, etc.)\n          the patch value completely replaces the base value.\n\n    The function returns a **new** dictionary that does not share mutable objects\n    with either input (deep copy where needed).  The original ``base`` and ``patch``\n    arguments are never mutated.\n    \"\"\"\n    # -------------------------------------------------------------------------\n    # Helper: deep copy a value without using external libraries.\n    # -------------------------------------------------------------------------\n    def deep_copy(value):\n        if isinstance(value, dict):\n            return {k: deep_copy(v) for k, v in value.items()}\n        if isinstance(value, list):\n            return [deep_copy(v) for v in value]\n        # Immutable types (int, str, float, bool, None, etc.) can be returned as\u2011is\n        return value\n\n    # -------------------------------------------------------------------------\n    # Core recursive merging logic.\n    # -------------------------------------------------------------------------\n    def merge_dicts(a, b):\n        \"\"\"\n        Return a new dict that merges ``a`` and ``b`` according to the spec.\n        Both ``a`` and ``b`` are guaranteed to be dicts when this function is called.\n        \"\"\"\n        result = {}\n\n        # Keys only in a\n        for key in a:\n            if key not in b:\n                result[key] = deep_copy(a[key])\n\n        # Keys only in b\n        for key in b:\n            if key not in a:\n                result[key] = deep_copy(b[key])\n\n        # Keys present in both\n        for key in a.keys() & b.keys():\n            av = a[key]\n            bv = b[key]\n\n            # Deleting rule: patch value is None \u2192 drop the key\n            if bv is None:\n                continue\n\n            # Both values are dicts \u2192 recurse\n            if isinstance(av, dict) and isinstance(bv, dict):\n                result[key] = merge_dicts(av, bv)\n            else:\n                # Any other combination \u2192 replace entirely with a deep copy of patch value\n                result[key] = deep_copy(bv)\n\n        return result\n\n    # -------------------------------------------------------------------------\n    # Entry point \u2013 handle non\u2011dict inputs gracefully.\n    # -------------------------------------------------------------------------\n    if not isinstance(base, dict) or not isinstance(patch, dict):\n        # If either argument is not a dict, the spec is ambiguous.\n        # We treat the operation as a simple replacement of the whole value.\n        return deep_copy(patch)\n\n    return merge_dicts(base, patch)\n```"
       }
     ],
     "python-parse_json_safely": [
@@ -4807,6 +5418,126 @@
         "submission": "```python\nimport os\nimport sqlite3\nfrom typing import List, Tuple\n\n# No global lock needed \u2013 SQLite handles file\u2011level locking correctly.\n# The implementation uses a single transaction per call, which is safe for\n# concurrent processes.\n\ndef _ensure_schema(path: str) -> None:\n    \"\"\"Create the jobs table if it does not exist.\"\"\"\n    # If the file does not exist we need to create it with the required schema.\n    # If it exists we still need to ensure the schema is present (e.g., after\n    # a fresh judge run).\n    with sqlite3.connect(path) as conn:\n        conn.execute(\n            \"\"\"\n            CREATE TABLE IF NOT EXISTS jobs (\n                id      INTEGER PRIMARY KEY,\n                due     INTEGER NOT NULL,\n                delivered INTEGER NOT NULL DEFAULT 0\n            )\n            \"\"\"\n        )\n        conn.commit()\n\n\ndef solve(path: str, now: int, jobs: List[Tuple[int, int]]) -> List[int]:\n    \"\"\"\n    Persist new jobs and atomically retrieve all due, undelivered job IDs.\n\n    Parameters\n    ----------\n    path : str\n        Path to the SQLite database file.\n    now : int\n        Current timestamp (integer). Jobs with due <= now are considered due.\n    jobs : List[Tuple[int, int]]\n        List of (id, due) integer pairs to be inserted as new jobs.\n        IDs are assumed to be unique across all calls.\n\n    Returns\n    -------\n    List[int]\n        IDs of all jobs whose due <= now, ordered by due ascending then id ascending.\n        Each ID appears at most once (i.e., jobs are marked as delivered only once).\n\n    Concurrency\n    ----------\n    The function is safe to call from multiple processes. It performs all\n    inserts and reads inside a single SQLite transaction, guaranteeing atomicity.\n    \"\"\"\n    # Ensure the DB file exists and has the correct schema.\n    _ensure_schema(path)\n\n    # Open a connection with manual transaction control.\n    # isolation_level=None disables autocommit, allowing us to start an IMMEDIATE\n    # transaction that obtains a RESERVED lock (prevents other writers).\n    with sqlite3.connect(path, isolation_level=None, timeout=30.0) as conn:\n        cur = conn.cursor()\n        # Begin an IMMEDIATE transaction \u2013 this obtains a write lock.\n        cur.execute(\"BEGIN IMMEDIATE\")\n\n        # Insert new jobs, ignoring duplicates (INSERT OR IGNORE keeps the existing row).\n        if jobs:\n            cur.executemany(\n                \"INSERT OR IGNORE INTO jobs (id, due, delivered) VALUES (?, ?, 0)\",\n                jobs,\n            )\n\n        # Retrieve due jobs that have not been delivered yet,\n        # ordered by due then id.\n        cur.execute(\n            \"\"\"\n            SELECT id\n            FROM jobs\n            WHERE due <= ? AND delivered = 0\n            ORDER BY due ASC, id ASC\n            \"\"\"\n        )\n        rows = cur.fetchall()\n        due_ids = [row[0] for row in rows]\n\n        # Mark these jobs as delivered atomically.\n        if due_ids:\n            cur.executemany(\n                \"UPDATE jobs SET delivered = 1 WHERE id = ?\",\n                [(jid,) for jid in due_ids],\n            )\n\n        # Commit the transaction so that the updates become visible to other processes.\n        conn.commit()\n\n        return due_ids\n```"
       }
     ],
+    "python-rate_limit": [
+      {
+        "elapsed_s": 6.237742,
+        "finished": "2026-12-18T11:05:48.903780+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(events,limit,window) returns booleans for time-ordered (time,user) requests. Admit when fewer than limit prior admissions for that user fall in (time-window,time]. Rejections consume no quota.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(events, limit, window):\n    \"\"\"\n    Determine admission/rejection for each request in chronological order.\n\n    Parameters\n    ----------\n    events : list of tuples (time, user)\n        Time-ordered list of admission requests.\n    limit : int\n        Maximum number of admissions allowed for a user within the sliding window.\n    window : int\n        Size of the sliding time window (inclusive of the current request time).\n\n    Returns\n    -------\n    list of bool\n        For each request, True if admitted, False if rejected.\n    \"\"\"\n    # per\u2011user queue of admission times (only times that are still inside the window)\n    from collections import deque\n    user_times = {}\n\n    results = []\n\n    for time, user in events:\n        # initialise queue for a new user\n        if user not in user_times:\n            user_times[user] = deque()\n\n        # discard admissions that are older than the left bound of the window\n        # window is (time\u2011window, time]  \u2192  left bound = time - window (exclusive)\n        while user_times[user] and user_times[user][0] <= time - window:\n            user_times[user].popleft()\n\n        # decide admission\n        if len(user_times[user]) < limit:\n            # admit: record the admission time\n            user_times[user].append(time)\n            results.append(True)\n        else:\n            # reject: do not modify the queue\n            results.append(False)\n\n    return results\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 5.842516,
+          "usage": [
+            {
+              "answer_tokens": 305,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 315,
+              "deadline": false,
+              "limit": 32634,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(events, limit, window):\n    \"\"\"\n    Determine admission/rejection for each request in chronological order.\n\n    Parameters\n    ----------\n    events : list of tuples (time, user)\n        Time-ordered list of admission requests.\n    limit : int\n        Maximum number of admissions allowed for a user within the sliding window.\n    window : int\n        Size of the sliding time window (inclusive of the current request time).\n\n    Returns\n    -------\n    list of bool\n        For each request, True if admitted, False if rejected.\n    \"\"\"\n    # per\u2011user queue of admission times (only times that are still inside the window)\n    from collections import deque\n    user_times = {}\n\n    results = []\n\n    for time, user in events:\n        # initialise queue for a new user\n        if user not in user_times:\n            user_times[user] = deque()\n\n        # discard admissions that are older than the left bound of the window\n        # window is (time\u2011window, time]  \u2192  left bound = time - window (exclusive)\n        while user_times[user] and user_times[user][0] <= time - window:\n            user_times[user].popleft()\n\n        # decide admission\n        if len(user_times[user]) < limit:\n            # admit: record the admission time\n            user_times[user].append(time)\n            results.append(True)\n        else:\n            # reject: do not modify the queue\n            results.append(False)\n\n    return results\n```"
+      }
+    ],
+    "python-retry_budget": [
+      {
+        "elapsed_s": 4.743753,
+        "finished": "2026-12-18T10:54:07.962106+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(delays,budget) returns the list of absolute attempt times starting at 0, then adding each nonnegative delay. Stop before exceeding the inclusive budget. Never consume the remaining iterator after that.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(delays, budget):\n    \"\"\"\n    Generate a list of absolute attempt times.\n\n    Parameters\n    ----------\n    delays : iterable of non\u2011negative numbers\n        The incremental delays between successive attempts.\n    budget : number\n        The inclusive upper bound for the last attempt time.\n\n    Returns\n    -------\n    list of numbers\n        Starting with 0, each subsequent element is the previous one plus the\n        next delay from *delays*.  Generation stops before a time would exceed\n        *budget* (inclusive).  The iterator over *delays* is never consumed\n        beyond the point where the budget is reached.\n    \"\"\"\n    times = [0]                     # start at time 0\n    current = 0                     # current absolute time\n\n    for d in delays:\n        # Ensure we only add non\u2011negative delays; negative values are ignored.\n        if d < 0:\n            continue\n        current += d\n        if current > budget:        # stop before exceeding the budget\n            break\n        times.append(current)\n\n    return times\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 4.382377,
+          "usage": [
+            {
+              "answer_tokens": 223,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 233,
+              "deadline": false,
+              "limit": 32638,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(delays, budget):\n    \"\"\"\n    Generate a list of absolute attempt times.\n\n    Parameters\n    ----------\n    delays : iterable of non\u2011negative numbers\n        The incremental delays between successive attempts.\n    budget : number\n        The inclusive upper bound for the last attempt time.\n\n    Returns\n    -------\n    list of numbers\n        Starting with 0, each subsequent element is the previous one plus the\n        next delay from *delays*.  Generation stops before a time would exceed\n        *budget* (inclusive).  The iterator over *delays* is never consumed\n        beyond the point where the budget is reached.\n    \"\"\"\n    times = [0]                     # start at time 0\n    current = 0                     # current absolute time\n\n    for d in delays:\n        # Ensure we only add non\u2011negative delays; negative values are ignored.\n        if d < 0:\n            continue\n        current += d\n        if current > budget:        # stop before exceeding the budget\n            break\n        times.append(current)\n\n    return times\n```"
+      }
+    ],
+    "python-rolling_percentile": [
+      {
+        "elapsed_s": 15.654663,
+        "finished": "2026-12-18T10:54:03.214075+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(nums,k) returns nearest-rank p95 for every complete sliding window of width k, preserving duplicates. k is positive.",
+        "response": {
+          "answers": [
+            "```python\nimport collections\nimport math\nfrom typing import List\n\ndef solve(nums: List[int], k: int) -> List[int]:\n    \"\"\"\n    Returns the nearest-rank 95th percentile (p95) for each complete sliding window\n    of width k over the input list `nums`. Duplicates are preserved.\n\n    Nearest\u2011rank definition (see https://en.wikipedia.org/wiki/Percentile):\n        Let N be the number of observations in the sample.\n        The rank h = ceil(p/100 * N).\n        The p\u2011th percentile is the value at the h\u2011th smallest observation\n        (1\u2011based indexing).\n\n    For each window we compute:\n        N = k\n        h = ceil(0.95 * k)\n        p95 = the h\u2011th smallest element in the window (duplicates count).\n\n    The algorithm maintains a sorted multiset of the current window using two\n    balanced structures:\n        - a list `sorted_window` that always stays sorted,\n        - a dictionary `counts` that stores the frequency of each value.\n\n    Insertion and deletion are performed via binary search (bisect) which is\n    O(log k). The overall complexity is O(n log k) where n = len(nums).\n\n    Parameters\n    ----------\n    nums : List[int]\n        Input sequence of numbers.\n    k : int\n        Size of the sliding window (must be positive and <= len(nums)).\n\n    Returns\n    -------\n    List[int]\n        List of p95 values, one per complete window.\n    \"\"\"\n    if k <= 0:\n        raise ValueError(\"k must be a positive integer\")\n    if k > len(nums):\n        return []  # no complete window can be formed\n\n    # Helper functions for binary search insertion / removal\n    def bisect_left(arr, val):\n        lo, hi = 0, len(arr)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] < val:\n                lo = mid + 1\n            else:\n                hi = mid\n        return lo\n\n    def bisect_right(arr, val):\n        lo, hi = 0, len(arr)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] <= val:\n                lo = mid + 1\n            else:\n                hi = mid\n        return lo\n\n    # Initialise the first window\n    sorted_window = []\n    counts = collections.defaultdict(int)\n\n    for i in range(k):\n        val = nums[i]\n        # insert while keeping order\n        pos = bisect_right(sorted_window, val)\n        sorted_window.insert(pos, val)\n        counts[val] += 1\n\n    # Pre\u2011compute the rank for p95 (same for every window)\n    rank = math.ceil(0.95 * k)\n\n    # Helper to get the h\u2011th smallest element (1\u2011based rank)\n    def kth_smallest(h):\n        # Walk through the sorted list while accounting for duplicates via counts\n        # Since `sorted_window` already contains duplicates, we can simply index.\n        return sorted_window[h - 1]\n\n    result = [kth_smallest(rank)]\n\n    # Slide the window across the array\n    for i in range(k, len(nums)):\n        # outgoing element\n        out_val = nums[i - k]\n        # remove one occurrence of out_val\n        # Find its position (any occurrence works because list is sorted)\n        out_pos = bisect_left(sorted_window, out_val)\n        # Ensure we remove the correct instance (the first one found)\n        sorted_window.pop(out_pos)\n        counts[out_val] -= 1\n        if counts[out_val] == 0:\n            del counts[out_val]\n\n        # incoming element\n        in_val = nums[i]\n        in_pos = bisect_right(sorted_window, in_val)\n        sorted_window.insert(in_pos, in_val)\n        counts[in_val] += 1\n\n        result.append(kth_smallest(rank))\n\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 15.210326,
+          "usage": [
+            {
+              "answer_tokens": 841,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 851,
+              "deadline": false,
+              "limit": 32652,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport collections\nimport math\nfrom typing import List\n\ndef solve(nums: List[int], k: int) -> List[int]:\n    \"\"\"\n    Returns the nearest-rank 95th percentile (p95) for each complete sliding window\n    of width k over the input list `nums`. Duplicates are preserved.\n\n    Nearest\u2011rank definition (see https://en.wikipedia.org/wiki/Percentile):\n        Let N be the number of observations in the sample.\n        The rank h = ceil(p/100 * N).\n        The p\u2011th percentile is the value at the h\u2011th smallest observation\n        (1\u2011based indexing).\n\n    For each window we compute:\n        N = k\n        h = ceil(0.95 * k)\n        p95 = the h\u2011th smallest element in the window (duplicates count).\n\n    The algorithm maintains a sorted multiset of the current window using two\n    balanced structures:\n        - a list `sorted_window` that always stays sorted,\n        - a dictionary `counts` that stores the frequency of each value.\n\n    Insertion and deletion are performed via binary search (bisect) which is\n    O(log k). The overall complexity is O(n log k) where n = len(nums).\n\n    Parameters\n    ----------\n    nums : List[int]\n        Input sequence of numbers.\n    k : int\n        Size of the sliding window (must be positive and <= len(nums)).\n\n    Returns\n    -------\n    List[int]\n        List of p95 values, one per complete window.\n    \"\"\"\n    if k <= 0:\n        raise ValueError(\"k must be a positive integer\")\n    if k > len(nums):\n        return []  # no complete window can be formed\n\n    # Helper functions for binary search insertion / removal\n    def bisect_left(arr, val):\n        lo, hi = 0, len(arr)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] < val:\n                lo = mid + 1\n            else:\n                hi = mid\n        return lo\n\n    def bisect_right(arr, val):\n        lo, hi = 0, len(arr)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] <= val:\n                lo = mid + 1\n            else:\n                hi = mid\n        return lo\n\n    # Initialise the first window\n    sorted_window = []\n    counts = collections.defaultdict(int)\n\n    for i in range(k):\n        val = nums[i]\n        # insert while keeping order\n        pos = bisect_right(sorted_window, val)\n        sorted_window.insert(pos, val)\n        counts[val] += 1\n\n    # Pre\u2011compute the rank for p95 (same for every window)\n    rank = math.ceil(0.95 * k)\n\n    # Helper to get the h\u2011th smallest element (1\u2011based rank)\n    def kth_smallest(h):\n        # Walk through the sorted list while accounting for duplicates via counts\n        # Since `sorted_window` already contains duplicates, we can simply index.\n        return sorted_window[h - 1]\n\n    result = [kth_smallest(rank)]\n\n    # Slide the window across the array\n    for i in range(k, len(nums)):\n        # outgoing element\n        out_val = nums[i - k]\n        # remove one occurrence of out_val\n        # Find its position (any occurrence works because list is sorted)\n        out_pos = bisect_left(sorted_window, out_val)\n        # Ensure we remove the correct instance (the first one found)\n        sorted_window.pop(out_pos)\n        counts[out_val] -= 1\n        if counts[out_val] == 0:\n            del counts[out_val]\n\n        # incoming element\n        in_val = nums[i]\n        in_pos = bisect_right(sorted_window, in_val)\n        sorted_window.insert(in_pos, in_val)\n        counts[in_val] += 1\n\n        result.append(kth_smallest(rank))\n\n    return result\n```"
+      }
+    ],
     "python-run_length_encode": [
       {
         "elapsed_s": 4.51363,
@@ -4845,6 +5576,47 @@
         },
         "round": 1,
         "submission": "```python\ndef run_length_encode(s):\n    \"\"\"\n    Return the run-length encoding of the input string `s` as a list of\n    (character, count) tuples.\n\n    Example:\n        >>> run_length_encode(\"aaabbc\")\n        [('a', 3), ('b', 2), ('c', 1)]\n\n    The function works for any iterable that yields hashable elements,\n    not only strings.\n    \"\"\"\n    result = []\n    if not s:\n        return result\n\n    # Initialize with the first character\n    current_char = s[0]\n    count = 1\n\n    # Iterate over the rest of the string\n    for ch in s[1:]:\n        if ch == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = ch\n            count = 1\n\n    # Append the final run\n    result.append((current_char, count))\n    return result\n```"
+      }
+    ],
+    "python-stable_chunks": [
+      {
+        "elapsed_s": 7.171751,
+        "finished": "2026-12-18T11:06:53.831393+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(rows,budget) splits a list of strings into greedy nonempty lists with total UTF-8 byte size at most budget. No separators. Raise ValueError for an oversized row.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(rows, budget):\n    \"\"\"\n    Split a list of strings into the smallest possible number of consecutive,\n    non\u2011empty groups such that the total UTF\u20118 byte size of each group does not\n    exceed `budget`.  No separator characters are added between rows.\n\n    Parameters\n    ----------\n    rows : list[str]\n        The rows to be split.\n    budget : int\n        Maximum allowed UTF\u20118 byte size for each group.\n\n    Returns\n    -------\n    list[list[str]]\n        A list of groups, each group being a list of consecutive rows.\n\n    Raises\n    ------\n    ValueError\n        If any single row exceeds the budget.\n    \"\"\"\n    # Validate budget\n    if budget <= 0:\n        raise ValueError(\"budget must be a positive integer\")\n\n    # Validate each row individually\n    for row in rows:\n        if len(row.encode('utf-8')) > budget:\n            raise ValueError(\"row exceeds budget\")\n\n    groups = []\n    current_group = []\n    current_size = 0\n\n    for row in rows:\n        row_size = len(row.encode('utf-8'))\n\n        # If adding this row would exceed the budget, start a new group\n        if current_size + row_size > budget:\n            # Ensure we never produce an empty group\n            if not current_group:\n                # This can only happen if row_size > budget, which we already checked\n                raise ValueError(\"row exceeds budget\")\n            groups.append(current_group)\n            current_group = [row]\n            current_size = row_size\n        else:\n            current_group.append(row)\n            current_size += row_size\n\n    # Append the final group if it exists\n    if current_group:\n        groups.append(current_group)\n\n    return groups\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.787247,
+          "usage": [
+            {
+              "answer_tokens": 363,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 373,
+              "deadline": false,
+              "limit": 32641,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(rows, budget):\n    \"\"\"\n    Split a list of strings into the smallest possible number of consecutive,\n    non\u2011empty groups such that the total UTF\u20118 byte size of each group does not\n    exceed `budget`.  No separator characters are added between rows.\n\n    Parameters\n    ----------\n    rows : list[str]\n        The rows to be split.\n    budget : int\n        Maximum allowed UTF\u20118 byte size for each group.\n\n    Returns\n    -------\n    list[list[str]]\n        A list of groups, each group being a list of consecutive rows.\n\n    Raises\n    ------\n    ValueError\n        If any single row exceeds the budget.\n    \"\"\"\n    # Validate budget\n    if budget <= 0:\n        raise ValueError(\"budget must be a positive integer\")\n\n    # Validate each row individually\n    for row in rows:\n        if len(row.encode('utf-8')) > budget:\n            raise ValueError(\"row exceeds budget\")\n\n    groups = []\n    current_group = []\n    current_size = 0\n\n    for row in rows:\n        row_size = len(row.encode('utf-8'))\n\n        # If adding this row would exceed the budget, start a new group\n        if current_size + row_size > budget:\n            # Ensure we never produce an empty group\n            if not current_group:\n                # This can only happen if row_size > budget, which we already checked\n                raise ValueError(\"row exceeds budget\")\n            groups.append(current_group)\n            current_group = [row]\n            current_size = row_size\n        else:\n            current_group.append(row)\n            current_size += row_size\n\n    # Append the final group if it exists\n    if current_group:\n        groups.append(current_group)\n\n    return groups\n```"
       }
     ],
     "python-top_k_words": [
@@ -4963,6 +5735,46 @@
         },
         "round": 2,
         "submission": "```python\ndef topological_sort(deps):\n    \"\"\"\n    Return a topological ordering of the graph defined by `deps`.\n    `deps` is a dict mapping each node (str) to a list of nodes it depends on.\n    If the graph contains a cycle (including self\u2011dependencies) return None.\n    Nodes that appear only as dependencies are also included in the ordering.\n    \"\"\"\n    from collections import defaultdict\n\n    # Collect all nodes, including those that appear only as dependencies\n    nodes = set(deps.keys())\n    for dlist in deps.values():\n        nodes.update(dlist)\n\n    # Build adjacency list (dependency -> nodes that depend on it) and indegree map\n    succ = defaultdict(set)          # dependency -> set of dependents\n    indeg = {n: 0 for n in nodes}   # indegree count for each node\n\n    for node, dlist in deps.items():\n        for dep in dlist:\n            succ[dep].add(node)      # edge dep -> node\n            indeg[node] += 1\n\n    # Kahn's algorithm using a simple list as a queue (order does not need to be deterministic)\n    queue = [n for n in nodes if indeg[n] == 0]\n\n    order = []\n    while queue:\n        n = queue.pop()               # take any node with indegree 0\n        order.append(n)\n        for nxt in succ[n]:\n            indeg[nxt] -= 1\n            if indeg[nxt] == 0:\n                queue.append(nxt)\n\n    # If we processed all nodes, return the ordering; otherwise a cycle exists\n    return order if len(order) == len(nodes) else None\n```"
+      }
+    ],
+    "python-weighted_route": [
+      {
+        "elapsed_s": 6.488433,
+        "finished": "2026-12-18T11:06:04.426429+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3 using only the standard library. Return code only. solve(edges,start,end) returns the minimum total cost in a directed graph of (from,to,nonnegative cost) tuples, or None if unreachable. Allow cycles and parallel edges.",
+        "response": {
+          "answers": [
+            "```python\ndef solve(edges, start, end):\n    \"\"\"\n    Compute the minimum total cost from start to end in a directed graph.\n    edges: iterable of (from, to, cost) tuples, cost is non\u2011negative.\n    start, end: node identifiers (any hashable type).\n    Returns the minimum total cost as a number, or None if end is unreachable.\n    \"\"\"\n    # Build adjacency list\n    from collections import defaultdict\n    graph = defaultdict(list)\n    for u, v, c in edges:\n        graph[u].append((v, c))\n\n    # Dijkstra's algorithm (priority queue)\n    from heapq import heappush, heappop\n\n    # distance map: node -> best known distance from start\n    dist = {}\n    heap = []\n    heappush(heap, (0, start))\n    dist[start] = 0\n\n    while heap:\n        cur_cost, u = heappop(heap)\n        # If we popped a node with a cost larger than the stored one,\n        # it is an outdated entry; skip it.\n        if cur_cost != dist.get(u, None):\n            continue\n        if u == end:\n            return cur_cost\n\n        for v, w in graph.get(u, []):\n            new_cost = cur_cost + w\n            if v not in dist or new_cost < dist[v]:\n                dist[v] = new_cost\n                heappush(heap, (new_cost, v))\n\n    # If we exit the loop without returning, end was never reached\n    return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.09545,
+          "usage": [
+            {
+              "answer_tokens": 322,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 332,
+              "deadline": false,
+              "limit": 32642,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef solve(edges, start, end):\n    \"\"\"\n    Compute the minimum total cost from start to end in a directed graph.\n    edges: iterable of (from, to, cost) tuples, cost is non\u2011negative.\n    start, end: node identifiers (any hashable type).\n    Returns the minimum total cost as a number, or None if end is unreachable.\n    \"\"\"\n    # Build adjacency list\n    from collections import defaultdict\n    graph = defaultdict(list)\n    for u, v, c in edges:\n        graph[u].append((v, c))\n\n    # Dijkstra's algorithm (priority queue)\n    from heapq import heappush, heappop\n\n    # distance map: node -> best known distance from start\n    dist = {}\n    heap = []\n    heappush(heap, (0, start))\n    dist[start] = 0\n\n    while heap:\n        cur_cost, u = heappop(heap)\n        # If we popped a node with a cost larger than the stored one,\n        # it is an outdated entry; skip it.\n        if cur_cost != dist.get(u, None):\n            continue\n        if u == end:\n            return cur_cost\n\n        for v, w in graph.get(u, []):\n            new_cost = cur_cost + w\n            if v not in dist or new_cost < dist[v]:\n                dist[v] = new_cost\n                heappush(heap, (new_cost, v))\n\n    # If we exit the loop without returning, end was never reached\n    return None\n```"
       }
     ]
   },
