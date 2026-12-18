@@ -264,6 +264,117 @@
     "timeout": 1200
   },
   "sessions": {
+    "c-arena_alloc": [
+      {
+        "elapsed_s": 21.546548,
+        "finished": "2026-12-18T02:16:43.100696+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header, 0 if free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];   /* payload */\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = (arena_block *)(arena_buf + off);\n    if (b->size == 0) {\n        size_t next = b->next;\n        if (next != 0) {\n            arena_block *nb = (arena_block *)(arena_buf + next);\n            if (nb->size == 0) {\n                b->next = nb->next;\n                b->size = 0; /* keep free */\n                /* merge: extend this block's free region */\n                /* We store free size in next field? No\u2014use size=0 and next chain.\n                   Simpler: mark free blocks with size=0 and store total free size in next? */\n            }\n        }\n    }\n}\n\n/* Simpler approach: free blocks store their total size in size field with a flag. */\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 20.773924,
+          "usage": [
+            {
+              "answer_tokens": 576,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 586,
+              "deadline": false,
+              "limit": 32467,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header, 0 if free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];   /* payload */\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = (arena_block *)(arena_buf + off);\n    if (b->size == 0) {\n        size_t next = b->next;\n        if (next != 0) {\n            arena_block *nb = (arena_block *)(arena_buf + next);\n            if (nb->size == 0) {\n                b->next = nb->next;\n                b->size = 0; /* keep free */\n                /* merge: extend this block's free region */\n                /* We store free size in next field? No\u2014use size=0 and next chain.\n                   Simpler: mark free blocks with size=0 and store total free size in next? */\n            }\n        }\n    }\n}\n\n/* Simpler approach: free blocks store their total size in size field with a flag. */\n```"
+      },
+      {
+        "elapsed_s": 29.318745,
+        "finished": "2026-12-18T02:17:12.420545+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header, 0 if free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];   /* payload */\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = (arena_block *)(arena_buf + off);\n    if (b->size == 0) {\n        size_t next = b->next;\n        if (next != 0) {\n            arena_block *nb = (arena_block *)(arena_buf + next);\n            if (nb->size == 0) {\n                b->next = nb->next;\n                b->size = 0; /* keep free */\n                /* merge: extend this block's free region */\n                /* We store free size in next field? No\u2014use size=0 and next chain.\n                   Simpler: mark free blocks with size=0 and store total free size in next? */\n            }\n        }\n    }\n}\n\n/* Simpler approach: free blocks store their total size in size field with a flag. */\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header; 0 means free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic arena_block *block_at(size_t off) {\n    return (arena_block *)(arena_buf + off);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = block_at(off);\n    if (b->size != 0) return; /* not free */\n    size_t next = b->next;\n    if (next == 0) return;\n    arena_block *nb = block_at(next);\n    if (nb->size != 0) return; /* next not free */\n    /* merge: b absorbs nb */\n    b->next = nb->next;\n    b->size = 0;\n    /* store combined free size: we keep free blocks with size==0 and\n       next chain; to know free size we need it. Instead, store free\n       size in size field with a flag bit. */\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n    size_t need = block_total_size(n);\n    size_t prev = 0;\n    size_t off = arena_head;\n    while (off != 0) {\n        arena_block *b = block_at(off);\n        if (b->size == 0) {\n            /* free block: need its total size. We store free size in\n               next field? No. Store free size in size field with flag. */\n        }\n        prev = off;\n        off = b->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    (void)p;\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    (void)p; (void)n;\n    return NULL;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 28.52335,
+          "usage": [
+            {
+              "answer_tokens": 788,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 798,
+              "deadline": false,
+              "limit": 31855,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header; 0 means free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic arena_block *block_at(size_t off) {\n    return (arena_block *)(arena_buf + off);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = block_at(off);\n    if (b->size != 0) return; /* not free */\n    size_t next = b->next;\n    if (next == 0) return;\n    arena_block *nb = block_at(next);\n    if (nb->size != 0) return; /* next not free */\n    /* merge: b absorbs nb */\n    b->next = nb->next;\n    b->size = 0;\n    /* store combined free size: we keep free blocks with size==0 and\n       next chain; to know free size we need it. Instead, store free\n       size in size field with a flag bit. */\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n    size_t need = block_total_size(n);\n    size_t prev = 0;\n    size_t off = arena_head;\n    while (off != 0) {\n        arena_block *b = block_at(off);\n        if (b->size == 0) {\n            /* free block: need its total size. We store free size in\n               next field? No. Store free size in size field with flag. */\n        }\n        prev = off;\n        off = b->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    (void)p;\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    (void)p; (void)n;\n    return NULL;\n}\n```"
+      },
+      {
+        "elapsed_s": 1126.722284,
+        "finished": "2026-12-18T02:35:59.143917+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n#include <stdalign.h>\n\n#define ARENA_ALIGN _Alignof(max_align_t)\n#define ARENA_HDR_SIZE ((sizeof(size_t) + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1))\n\ntypedef struct arena_block {\n    size_t size;      /* total size including header; 0 means free */\n    size_t next;      /* offset of next block, 0 if none */\n    uint8_t data[];\n} arena_block;\n\nstatic uint8_t *arena_buf;\nstatic size_t arena_size;\nstatic size_t arena_head; /* offset of first block, 0 if none */\n\nstatic size_t align_up(size_t n) {\n    return (n + ARENA_ALIGN - 1) & ~(size_t)(ARENA_ALIGN - 1);\n}\n\nstatic size_t block_total_size(size_t payload) {\n    return ARENA_HDR_SIZE + align_up(payload);\n}\n\nstatic arena_block *block_at(size_t off) {\n    return (arena_block *)(arena_buf + off);\n}\n\nstatic void merge_with_next(size_t off) {\n    if (off == 0) return;\n    arena_block *b = block_at(off);\n    if (b->size != 0) return; /* not free */\n    size_t next = b->next;\n    if (next == 0) return;\n    arena_block *nb = block_at(next);\n    if (nb->size != 0) return; /* next not free */\n    /* merge: b absorbs nb */\n    b->next = nb->next;\n    b->size = 0;\n    /* store combined free size: we keep free blocks with size==0 and\n       next chain; to know free size we need it. Instead, store free\n       size in size field with a flag bit. */\n}\n\nvoid arena_init(void *buf, size_t size) {\n    arena_buf = (uint8_t *)buf;\n    arena_size = size;\n    arena_head = 0;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n    size_t need = block_total_size(n);\n    size_t prev = 0;\n    size_t off = arena_head;\n    while (off != 0) {\n        arena_block *b = block_at(off);\n        if (b->size == 0) {\n            /* free block: need its total size. We store free size in\n               next field? No. Store free size in size field with flag. */\n        }\n        prev = off;\n        off = b->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    (void)p;\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    (void)p; (void)n;\n    return NULL;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1126.717629,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 31635,
+              "deadline": false,
+              "limit": 31635,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
     "c-atoi_strict": [
       {
         "elapsed_s": 9.472929,
@@ -303,6 +414,72 @@
         },
         "round": 1,
         "submission": "```c\nint atoi_strict(const char *s, int *out)\n{\n    const char *p;\n    int sign;\n    long value;\n\n    if (s == NULL || out == NULL)\n        return -1;\n\n    p = s;\n    sign = 1;\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p < '0' || *p > '9')\n        return -1;\n\n    value = 0;\n    while (*p >= '0' && *p <= '9') {\n        value = value * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0')\n        return -1;\n\n    *out = (int)(sign * value);\n    return 0;\n}\n```"
+      },
+      {
+        "elapsed_s": 1168.444355,
+        "finished": "2026-12-17T23:22:23.426511+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\nint atoi_strict(const char *s, int *out)\n{\n    const char *p;\n    int sign;\n    long value;\n\n    if (s == NULL || out == NULL)\n        return -1;\n\n    p = s;\n    sign = 1;\n    if (*p == '-') {\n        sign = -1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (*p < '0' || *p > '9')\n        return -1;\n\n    value = 0;\n    while (*p >= '0' && *p <= '9') {\n        value = value * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0')\n        return -1;\n\n    *out = (int)(sign * value);\n    return 0;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1168.441617,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32383,
+              "deadline": false,
+              "limit": 32383,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1166.179832,
+        "finished": "2026-12-17T23:41:49.607644+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1166.175192,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32615,
+              "deadline": false,
+              "limit": 32615,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
       }
     ],
     "c-binary_search": [
@@ -592,6 +769,113 @@
         "submission": ""
       }
     ],
+    "c-csv_field": [
+      {
+        "elapsed_s": 27.643308,
+        "finished": "2026-12-18T01:38:17.551532+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <string.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    size_t field = 0;\n    const char *p = line;\n    int in_quotes = 0;\n    int field_started = 0;\n    size_t out_len = 0;\n    int found = 0;\n\n    if (cap == 0) return -1;\n    out[0] = '\\0';\n\n    if (line == NULL) {\n        return -1;\n    }\n\n    /* Empty line represents one empty field */\n    if (*p == '\\0') {\n        if (idx == 0) {\n            return 0;\n        }\n        return -1;\n    }\n\n    while (*p) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                if (p[1] == '\"') {\n                    if (field == (size_t)idx) {\n                        if (out_len < cap - 1) out[out_len++] = '\"';\n                        out_len++;\n                    }\n                    p += 2;\n                    continue;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                    continue;\n                }\n            } else {\n                if (field == (size_t)idx) {\n                    if (out_len < cap - 1) out[out_len++] = *p;\n                    out_len++;\n                }\n                p++;\n                continue;\n            }\n        } else {\n            if (*p == '\"' && !field_started) {\n                in_quotes = 1;\n                field_started = 1;\n                p++;\n                continue;\n            }\n            if (*p == ',') {\n                if (field == (size_t)idx) {\n                    found = 1;\n                    break;\n                }\n                field++;\n                field_started = 0;\n                p++;\n                continue;\n            }\n            if (field == (size_t)idx) {\n                if (out_len < cap - 1) out[out_len++] = *p;\n                out_len++;\n            }\n            field_started = 1;\n            p++;\n        }\n    }\n\n    if (field == (size_t)idx) {\n        found = 1;\n    }\n\n    if (!found) {\n        out[0] = '\\0';\n        return -1;\n    }\n\n    out[out_len < cap - 1 ? out_len : cap - 1] = '\\0';\n    /* out_len tracks unescaped length; clamp for return */\n    if (out_len > (size_t)INT_MAX) out_len = (size_t)INT_MAX;\n    return (int)out_len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 26.956904,
+          "usage": [
+            {
+              "answer_tokens": 789,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 799,
+              "deadline": false,
+              "limit": 32592,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <string.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    size_t field = 0;\n    const char *p = line;\n    int in_quotes = 0;\n    int field_started = 0;\n    size_t out_len = 0;\n    int found = 0;\n\n    if (cap == 0) return -1;\n    out[0] = '\\0';\n\n    if (line == NULL) {\n        return -1;\n    }\n\n    /* Empty line represents one empty field */\n    if (*p == '\\0') {\n        if (idx == 0) {\n            return 0;\n        }\n        return -1;\n    }\n\n    while (*p) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                if (p[1] == '\"') {\n                    if (field == (size_t)idx) {\n                        if (out_len < cap - 1) out[out_len++] = '\"';\n                        out_len++;\n                    }\n                    p += 2;\n                    continue;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                    continue;\n                }\n            } else {\n                if (field == (size_t)idx) {\n                    if (out_len < cap - 1) out[out_len++] = *p;\n                    out_len++;\n                }\n                p++;\n                continue;\n            }\n        } else {\n            if (*p == '\"' && !field_started) {\n                in_quotes = 1;\n                field_started = 1;\n                p++;\n                continue;\n            }\n            if (*p == ',') {\n                if (field == (size_t)idx) {\n                    found = 1;\n                    break;\n                }\n                field++;\n                field_started = 0;\n                p++;\n                continue;\n            }\n            if (field == (size_t)idx) {\n                if (out_len < cap - 1) out[out_len++] = *p;\n                out_len++;\n            }\n            field_started = 1;\n            p++;\n        }\n    }\n\n    if (field == (size_t)idx) {\n        found = 1;\n    }\n\n    if (!found) {\n        out[0] = '\\0';\n        return -1;\n    }\n\n    out[out_len < cap - 1 ? out_len : cap - 1] = '\\0';\n    /* out_len tracks unescaped length; clamp for return */\n    if (out_len > (size_t)INT_MAX) out_len = (size_t)INT_MAX;\n    return (int)out_len;\n}\n```"
+      },
+      {
+        "elapsed_s": 1130.119815,
+        "finished": "2026-12-18T01:57:07.672454+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <string.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap)\n{\n    size_t field = 0;\n    const char *p = line;\n    int in_quotes = 0;\n    int field_started = 0;\n    size_t out_len = 0;\n    int found = 0;\n\n    if (cap == 0) return -1;\n    out[0] = '\\0';\n\n    if (line == NULL) {\n        return -1;\n    }\n\n    /* Empty line represents one empty field */\n    if (*p == '\\0') {\n        if (idx == 0) {\n            return 0;\n        }\n        return -1;\n    }\n\n    while (*p) {\n        if (in_quotes) {\n            if (*p == '\"') {\n                if (p[1] == '\"') {\n                    if (field == (size_t)idx) {\n                        if (out_len < cap - 1) out[out_len++] = '\"';\n                        out_len++;\n                    }\n                    p += 2;\n                    continue;\n                } else {\n                    in_quotes = 0;\n                    p++;\n                    continue;\n                }\n            } else {\n                if (field == (size_t)idx) {\n                    if (out_len < cap - 1) out[out_len++] = *p;\n                    out_len++;\n                }\n                p++;\n                continue;\n            }\n        } else {\n            if (*p == '\"' && !field_started) {\n                in_quotes = 1;\n                field_started = 1;\n                p++;\n                continue;\n            }\n            if (*p == ',') {\n                if (field == (size_t)idx) {\n                    found = 1;\n                    break;\n                }\n                field++;\n                field_started = 0;\n                p++;\n                continue;\n            }\n            if (field == (size_t)idx) {\n                if (out_len < cap - 1) out[out_len++] = *p;\n                out_len++;\n            }\n            field_started = 1;\n            p++;\n        }\n    }\n\n    if (field == (size_t)idx) {\n        found = 1;\n    }\n\n    if (!found) {\n        out[0] = '\\0';\n        return -1;\n    }\n\n    out[out_len < cap - 1 ? out_len : cap - 1] = '\\0';\n    /* out_len tracks unescaped length; clamp for return */\n    if (out_len > (size_t)INT_MAX) out_len = (size_t)INT_MAX;\n    return (int)out_len;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1130.115264,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 31767,
+              "deadline": false,
+              "limit": 31767,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1153.878489,
+        "finished": "2026-12-18T02:16:21.552474+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1153.873652,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32548,
+              "deadline": false,
+              "limit": 32548,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
     "c-fizzbuzz": [
       {
         "elapsed_s": 5.273291,
@@ -630,6 +914,107 @@
         },
         "round": 1,
         "submission": "```c\n#include <stdio.h>\n\nconst char *fizzbuzz(int n)\n{\n    static char buf[32];\n    if (n % 15 == 0)\n        return \"FizzBuzz\";\n    if (n % 3 == 0)\n        return \"Fizz\";\n    if (n % 5 == 0)\n        return \"Buzz\";\n    snprintf(buf, sizeof(buf), \"%d\", n);\n    return buf;\n}\n```"
+      }
+    ],
+    "c-glob_match": [
+      {
+        "elapsed_s": 1171.444442,
+        "finished": "2026-12-18T00:01:21.053500+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1171.439966,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32655,
+              "deadline": false,
+              "limit": 32655,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1162.235547,
+        "finished": "2026-12-18T00:20:43.290379+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1162.23072,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32619,
+              "deadline": false,
+              "limit": 32619,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1155.851296,
+        "finished": "2026-12-18T00:39:59.143056+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1155.84671,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32610,
+              "deadline": false,
+              "limit": 32610,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
       }
     ],
     "c-is_prime": [
@@ -1272,6 +1657,107 @@
         "submission": ""
       }
     ],
+    "c-rpn_eval": [
+      {
+        "elapsed_s": 1158.047683,
+        "finished": "2026-12-18T00:59:17.192220+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1158.043268,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32668,
+              "deadline": false,
+              "limit": 32668,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1156.511111,
+        "finished": "2026-12-18T01:18:33.704727+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1156.506506,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32632,
+              "deadline": false,
+              "limit": 32632,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1156.200617,
+        "finished": "2026-12-18T01:37:49.906807+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1156.195955,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32623,
+              "deadline": false,
+              "limit": 32623,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
     "c-stack": [
       {
         "elapsed_s": 7.096542,
@@ -1350,6 +1836,285 @@
         },
         "round": 1,
         "submission": "```c\nvoid trim(char *s)\n{\n    char *start = s;\n    char *end;\n\n    while (*start == ' ' || *start == '\\t' || *start == '\\n')\n        start++;\n\n    if (*start == '\\0') {\n        *s = '\\0';\n        return;\n    }\n\n    end = start + __builtin_strlen(start);\n    while (end > start && (end[-1] == ' ' || end[-1] == '\\t' || end[-1] == '\\n'))\n        end--;\n\n    *end = '\\0';\n\n    if (start != s) {\n        char *src = start;\n        char *dst = s;\n        while ((*dst++ = *src++) != '\\0')\n            ;\n    }\n}\n```"
+      }
+    ],
+    "c-utf8_next": [
+      {
+        "elapsed_s": 20.052144,
+        "finished": "2026-12-18T02:36:19.197787+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n#include <stddef.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp)\n{\n    if (n == 0)\n        return -1;\n\n    unsigned char c = s[0];\n\n    if (c < 0x80) {\n        *cp = c;\n        return 1;\n    }\n\n    uint32_t code;\n    int need;\n\n    if (c >= 0xC2 && c <= 0xDF) {\n        code = c & 0x1F;\n        need = 2;\n    } else if (c >= 0xE0 && c <= 0xEF) {\n        code = c & 0x0F;\n        need = 3;\n    } else if (c >= 0xF0 && c <= 0xF4) {\n        code = c & 0x0F;\n        need = 4;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)need)\n        return -1;\n\n    for (int i = 1; i < need; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80)\n            return -1;\n        code = (code << 6) | (b & 0x3F);\n    }\n\n    /* Overlong check */\n    if (need == 2 && code < 0x80)\n        return -1;\n    if (need == 3 && code < 0x800)\n        return -1;\n    if (need == 4 && code < 0x10000)\n        return -1;\n\n    /* Range / surrogate checks */\n    if (need == 3) {\n        if (code > 0xFFFF)\n            return -1;\n        if (code >= 0xD800 && code <= 0xDFFF)\n            return -1;\n    } else if (need == 4) {\n        if (code > 0x10FFFF)\n            return -1;\n    }\n\n    *cp = code;\n    return need;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 19.530593,
+          "usage": [
+            {
+              "answer_tokens": 556,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 566,
+              "deadline": false,
+              "limit": 32548,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stdint.h>\n#include <stddef.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp)\n{\n    if (n == 0)\n        return -1;\n\n    unsigned char c = s[0];\n\n    if (c < 0x80) {\n        *cp = c;\n        return 1;\n    }\n\n    uint32_t code;\n    int need;\n\n    if (c >= 0xC2 && c <= 0xDF) {\n        code = c & 0x1F;\n        need = 2;\n    } else if (c >= 0xE0 && c <= 0xEF) {\n        code = c & 0x0F;\n        need = 3;\n    } else if (c >= 0xF0 && c <= 0xF4) {\n        code = c & 0x0F;\n        need = 4;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)need)\n        return -1;\n\n    for (int i = 1; i < need; i++) {\n        unsigned char b = s[i];\n        if ((b & 0xC0) != 0x80)\n            return -1;\n        code = (code << 6) | (b & 0x3F);\n    }\n\n    /* Overlong check */\n    if (need == 2 && code < 0x80)\n        return -1;\n    if (need == 3 && code < 0x800)\n        return -1;\n    if (need == 4 && code < 0x10000)\n        return -1;\n\n    /* Range / surrogate checks */\n    if (need == 3) {\n        if (code > 0xFFFF)\n            return -1;\n        if (code >= 0xD800 && code <= 0xDFFF)\n            return -1;\n    } else if (need == 4) {\n        if (code > 0x10FFFF)\n            return -1;\n    }\n\n    *cp = code;\n    return need;\n}\n```"
+      }
+    ],
+    "python-flatten": [
+      {
+        "elapsed_s": 1158.155365,
+        "finished": "2026-12-18T02:55:37.354393+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1158.152647,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32695,
+              "deadline": false,
+              "limit": 32695,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1157.474329,
+        "finished": "2026-12-18T03:14:54.830495+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.469871,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32659,
+              "deadline": false,
+              "limit": 32659,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1157.42113,
+        "finished": "2026-12-18T03:34:12.253411+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.416625,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32650,
+              "deadline": false,
+              "limit": 32650,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
+    "python-parse_json_safely": [
+      {
+        "elapsed_s": 1158.983075,
+        "finished": "2026-12-18T03:53:31.238310+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1158.978747,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32691,
+              "deadline": false,
+              "limit": 32691,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1157.440401,
+        "finished": "2026-12-18T04:12:48.680509+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.435937,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32655,
+              "deadline": false,
+              "limit": 32655,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 1157.037009,
+        "finished": "2026-12-18T04:32:05.719407+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nAnswer incomplete. Finish the solution.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.032516,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32646,
+              "deadline": false,
+              "limit": 32646,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
+    "python-top_k_words": [
+      {
+        "elapsed_s": 1157.594334,
+        "finished": "2026-12-18T04:51:23.315629+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 1157.589972,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32664,
+              "deadline": false,
+              "limit": 32664,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": ""
       }
     ]
   },
