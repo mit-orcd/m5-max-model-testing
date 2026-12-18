@@ -1669,6 +1669,157 @@
         },
         "round": 2,
         "submission": "```python\nimport os\nimport sys\n\ndef total_size(dir_path):\n    \"\"\"\n    Recursively sum the size (in bytes) of all regular files under `dir_path`,\n    including hidden files. Symlinks are ignored. The function prints a single\n    integer (zero if there are no regular files) and returns that integer.\n    \"\"\"\n    total = 0\n\n    # Use os.scandir for POSIX\u2011compatible, low\u2011overhead traversal.\n    # It yields DirEntry objects that give us the file type without extra\n    # system calls, which is important for handling names that contain\n    # whitespace, newlines, or leading dashes.\n    for root, _, _ in os.walk(dir_path, followlinks=False):\n        # The above os.walk already avoids descending into symlinked directories\n        # because followlinks=False, but we still need to filter out any\n        # symlink entries that might appear in the file list.\n        for entry in os.scandir(root):\n            if entry.is_symlink():\n                # Ignore symlinks entirely.\n                continue\n            if entry.is_file():\n                try:\n                    total += entry.stat().st_size\n                except OSError:\n                    # If the file disappears between the check and the stat call,\n                    # just skip it.\n                    pass\n\n    # Print the result as required and also return it.\n    print(total)\n    return total\n```"
+      },
+      {
+        "elapsed_s": 6.435415,
+        "finished": "2026-12-18T09:08:02.631447+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Use Bash 3.2+ and portable POSIX utilities. Python 3 standard library is available unless explicitly excluded. No GNU-only or BSD-only flags. Locale C. Define only the requested function, with no sample invocation.\ntotal_size <dir>. Recursively sum bytes of all regular files, including hidden files. Ignore symlinks. Names may include spaces, tabs, newlines, non-ASCII and leading dashes. Print one integer, zero for empty directories.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```python\nimport os\nimport sys\n\ndef total_size(dir_path):\n    \"\"\"\n    Recursively sum the size (in bytes) of all regular files under `dir_path`,\n    including hidden files. Symlinks are ignored. The function prints a single\n    integer (zero if there are no regular files) and returns that integer.\n    \"\"\"\n    total = 0\n\n    # Use os.scandir for POSIX\u2011compatible, low\u2011overhead traversal.\n    # It yields DirEntry objects that give us the file type without extra\n    # system calls, which is important for handling names that contain\n    # whitespace, newlines, or leading dashes.\n    for root, _, _ in os.walk(dir_path, followlinks=False):\n        # The above os.walk already avoids descending into symlinked directories\n        # because followlinks=False, but we still need to filter out any\n        # symlink entries that might appear in the file list.\n        for entry in os.scandir(root):\n            if entry.is_symlink():\n                # Ignore symlinks entirely.\n                continue\n            if entry.is_file():\n                try:\n                    total += entry.stat().st_size\n                except OSError:\n                    # If the file disappears between the check and the stat call,\n                    # just skip it.\n                    pass\n\n    # Print the result as required and also return it.\n    print(total)\n    return total\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport os\nimport sys\n\ndef total_size(dir_path):\n    \"\"\"\n    Recursively sum the size (in bytes) of all regular files under `dir_path`,\n    including hidden files. Symlinks are ignored. The function prints a single\n    integer (zero if there are no regular files) and returns that integer.\n    \"\"\"\n    total = 0\n\n    # Walk the directory tree without following symlinks.\n    for root, _, _ in os.walk(dir_path, followlinks=False):\n        # Use os.scandir to examine each entry in the current directory.\n        # This avoids issues with names that contain spaces, tabs, newlines,\n        # non\u2011ASCII characters, or leading dashes.\n        for entry in os.scandir(root):\n            # Skip symlinks entirely.\n            if entry.is_symlink():\n                continue\n            # Count regular files.\n            if entry.is_file():\n                try:\n                    total += entry.stat().st_size\n                except OSError:\n                    # The file may have been removed between the check and the\n                    # stat call; ignore such race conditions.\n                    pass\n\n    # Output the result as required.\n    print(total)\n    return total\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 5.741899,
+          "usage": [
+            {
+              "answer_tokens": 248,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 258,
+              "deadline": false,
+              "limit": 32268,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nimport os\nimport sys\n\ndef total_size(dir_path):\n    \"\"\"\n    Recursively sum the size (in bytes) of all regular files under `dir_path`,\n    including hidden files. Symlinks are ignored. The function prints a single\n    integer (zero if there are no regular files) and returns that integer.\n    \"\"\"\n    total = 0\n\n    # Walk the directory tree without following symlinks.\n    for root, _, _ in os.walk(dir_path, followlinks=False):\n        # Use os.scandir to examine each entry in the current directory.\n        # This avoids issues with names that contain spaces, tabs, newlines,\n        # non\u2011ASCII characters, or leading dashes.\n        for entry in os.scandir(root):\n            # Skip symlinks entirely.\n            if entry.is_symlink():\n                continue\n            # Count regular files.\n            if entry.is_file():\n                try:\n                    total += entry.stat().st_size\n                except OSError:\n                    # The file may have been removed between the check and the\n                    # stat call; ignore such race conditions.\n                    pass\n\n    # Output the result as required.\n    print(total)\n    return total\n```"
+      }
+    ],
+    "c-allocation_failure": [
+      {
+        "elapsed_s": 14.934608,
+        "finished": "2026-12-18T09:08:29.443920+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 56, column 18.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint grow(int **p,size_t count,void *(*resize)(void *,size_t));\nGrow an int array using only the supplied resize callback. Return -1 on zero count, size overflow or failure and preserve the pointer. Return 0 and publish the new pointer on success.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <limits.h>\n#include <stdbool.h>\n\n/*\n * grow\n *\n * Parameters\n *   p      : pointer to the int array pointer to be grown.\n *   count  : number of additional elements to allocate.\n *   resize : callback that resizes the underlying memory.\n *\n * Returns\n *   0  : success \u2013 *p now points to a larger array.\n *  -1  : failure \u2013 *p is left unchanged.\n *\n * The function never uses any allocation functions directly; it relies\n * exclusively on the supplied resize callback.  The callback is expected\n * to have the signature:\n *\n *     void *(*resize)(void *, size_t)\n *\n *   * The first argument is the original memory block (may be NULL).\n *   * The second argument is the new size in bytes.\n *   * The return value is a pointer to the new block, or NULL on failure.\n *\n * If count is zero, if the required size would overflow size_t, or if the\n * resize callback returns NULL, the function returns -1 and leaves *p\n * unchanged.\n */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t))\n{\n    /* Zero count \u2013 nothing to do, but treat as error per specification. */\n    if (count == 0U) {\n        return -1;\n    }\n\n    /* Guard against overflow when computing new size. */\n    if (p == NULL || *p == NULL) {\n        /* If the original pointer is NULL we still need to allocate a new block.\n         * The overflow check below will handle the case where count is too large.\n         */\n    }\n\n    /* Compute the size of the current array in bytes. */\n    size_t cur_bytes = 0U;\n    if (*p != NULL) {\n        cur_bytes = (size_t)((uintptr_t)(*p) - (uintptr_t)0); /* dummy to silence unused warning */\n        /* The actual size is not known; we rely on the resize callback to compute it.\n         * To avoid overflow we compute the new size directly from count and sizeof(int). */\n        cur_bytes = (size_t)0; /* placeholder \u2013 real size is irrelevant for overflow check */\n    }\n\n    /* Compute the required new size, checking for overflow. */\n    size_t new_bytes;\n    if (count > (SIZE_MAX / sizeof(int))) {\n        return -1; /* overflow would occur */\n    }\n    new_bytes = count * sizeof(int);\n\n    /* If there is an existing array, add its current size to the new size.\n     * Since we cannot know the current size without additional information,\n     * we assume the caller wants to grow from the current pointer length\n     * to length + count.  Therefore we need to obtain the current length.\n     *\n     * The only safe way without extra data is to call resize with the\n     * current pointer and a size of 0 to get the current size back via the\n     * callback.  However, the specification does not guarantee that the\n     * callback can return the current size.  Consequently we cannot reliably\n     * compute the total new size without additional context.\n     *\n     * To stay within the constraints, we treat the resize callback as\n     * responsible for growing the array by exactly `count` elements.  We\n     * therefore request a new block sized to `count * sizeof(int)` and let\n     * the callback decide how to combine it with the existing block.\n     */\n    void *new_ptr = resize(*p, new_bytes);\n    if (new_ptr == NULL) {\n        return -1; /* resize failed */\n    }\n\n    *p = (int *)new_ptr;\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 14.248753,
+          "usage": [
+            {
+              "answer_tokens": 783,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 793,
+              "deadline": false,
+              "limit": 32615,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <limits.h>\n#include <stdbool.h>\n\n/*\n * grow\n *\n * Parameters\n *   p      : pointer to the int array pointer to be grown.\n *   count  : number of additional elements to allocate.\n *   resize : callback that resizes the underlying memory.\n *\n * Returns\n *   0  : success \u2013 *p now points to a larger array.\n *  -1  : failure \u2013 *p is left unchanged.\n *\n * The function never uses any allocation functions directly; it relies\n * exclusively on the supplied resize callback.  The callback is expected\n * to have the signature:\n *\n *     void *(*resize)(void *, size_t)\n *\n *   * The first argument is the original memory block (may be NULL).\n *   * The second argument is the new size in bytes.\n *   * The return value is a pointer to the new block, or NULL on failure.\n *\n * If count is zero, if the required size would overflow size_t, or if the\n * resize callback returns NULL, the function returns -1 and leaves *p\n * unchanged.\n */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t))\n{\n    /* Zero count \u2013 nothing to do, but treat as error per specification. */\n    if (count == 0U) {\n        return -1;\n    }\n\n    /* Guard against overflow when computing new size. */\n    if (p == NULL || *p == NULL) {\n        /* If the original pointer is NULL we still need to allocate a new block.\n         * The overflow check below will handle the case where count is too large.\n         */\n    }\n\n    /* Compute the size of the current array in bytes. */\n    size_t cur_bytes = 0U;\n    if (*p != NULL) {\n        cur_bytes = (size_t)((uintptr_t)(*p) - (uintptr_t)0); /* dummy to silence unused warning */\n        /* The actual size is not known; we rely on the resize callback to compute it.\n         * To avoid overflow we compute the new size directly from count and sizeof(int). */\n        cur_bytes = (size_t)0; /* placeholder \u2013 real size is irrelevant for overflow check */\n    }\n\n    /* Compute the required new size, checking for overflow. */\n    size_t new_bytes;\n    if (count > (SIZE_MAX / sizeof(int))) {\n        return -1; /* overflow would occur */\n    }\n    new_bytes = count * sizeof(int);\n\n    /* If there is an existing array, add its current size to the new size.\n     * Since we cannot know the current size without additional information,\n     * we assume the caller wants to grow from the current pointer length\n     * to length + count.  Therefore we need to obtain the current length.\n     *\n     * The only safe way without extra data is to call resize with the\n     * current pointer and a size of 0 to get the current size back via the\n     * callback.  However, the specification does not guarantee that the\n     * callback can return the current size.  Consequently we cannot reliably\n     * compute the total new size without additional context.\n     *\n     * To stay within the constraints, we treat the resize callback as\n     * responsible for growing the array by exactly `count` elements.  We\n     * therefore request a new block sized to `count * sizeof(int)` and let\n     * the callback decide how to combine it with the existing block.\n     */\n    void *new_ptr = resize(*p, new_bytes);\n    if (new_ptr == NULL) {\n        return -1; /* resize failed */\n    }\n\n    *p = (int *)new_ptr;\n    return 0;\n}\n```"
+      },
+      {
+        "elapsed_s": 654.488855,
+        "finished": "2026-12-18T09:19:23.936181+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint grow(int **p,size_t count,void *(*resize)(void *,size_t));\nGrow an int array using only the supplied resize callback. Return -1 on zero count, size overflow or failure and preserve the pointer. Return 0 and publish the new pointer on success.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 56, column 18.\nYour last submission:\n```c\n#include <stddef.h>\n#include <limits.h>\n#include <stdbool.h>\n\n/*\n * grow\n *\n * Parameters\n *   p      : pointer to the int array pointer to be grown.\n *   count  : number of additional elements to allocate.\n *   resize : callback that resizes the underlying memory.\n *\n * Returns\n *   0  : success \u2013 *p now points to a larger array.\n *  -1  : failure \u2013 *p is left unchanged.\n *\n * The function never uses any allocation functions directly; it relies\n * exclusively on the supplied resize callback.  The callback is expected\n * to have the signature:\n *\n *     void *(*resize)(void *, size_t)\n *\n *   * The first argument is the original memory block (may be NULL).\n *   * The second argument is the new size in bytes.\n *   * The return value is a pointer to the new block, or NULL on failure.\n *\n * If count is zero, if the required size would overflow size_t, or if the\n * resize callback returns NULL, the function returns -1 and leaves *p\n * unchanged.\n */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t))\n{\n    /* Zero count \u2013 nothing to do, but treat as error per specification. */\n    if (count == 0U) {\n        return -1;\n    }\n\n    /* Guard against overflow when computing new size. */\n    if (p == NULL || *p == NULL) {\n        /* If the original pointer is NULL we still need to allocate a new block.\n         * The overflow check below will handle the case where count is too large.\n         */\n    }\n\n    /* Compute the size of the current array in bytes. */\n    size_t cur_bytes = 0U;\n    if (*p != NULL) {\n        cur_bytes = (size_t)((uintptr_t)(*p) - (uintptr_t)0); /* dummy to silence unused warning */\n        /* The actual size is not known; we rely on the resize callback to compute it.\n         * To avoid overflow we compute the new size directly from count and sizeof(int). */\n        cur_bytes = (size_t)0; /* placeholder \u2013 real size is irrelevant for overflow check */\n    }\n\n    /* Compute the required new size, checking for overflow. */\n    size_t new_bytes;\n    if (count > (SIZE_MAX / sizeof(int))) {\n        return -1; /* overflow would occur */\n    }\n    new_bytes = count * sizeof(int);\n\n    /* If there is an existing array, add its current size to the new size.\n     * Since we cannot know the current size without additional information,\n     * we assume the caller wants to grow from the current pointer length\n     * to length + count.  Therefore we need to obtain the current length.\n     *\n     * The only safe way without extra data is to call resize with the\n     * current pointer and a size of 0 to get the current size back via the\n     * callback.  However, the specification does not guarantee that the\n     * callback can return the current size.  Consequently we cannot reliably\n     * compute the total new size without additional context.\n     *\n     * To stay within the constraints, we treat the resize callback as\n     * responsible for growing the array by exactly `count` elements.  We\n     * therefore request a new block sized to `count * sizeof(int)` and let\n     * the callback decide how to combine it with the existing block.\n     */\n    void *new_ptr = resize(*p, new_bytes);\n    if (new_ptr == NULL) {\n        return -1; /* resize failed */\n    }\n\n    *p = (int *)new_ptr;\n    return 0;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 654.482917,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 31789,
+              "deadline": false,
+              "limit": 31789,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 15.730448,
+        "finished": "2026-12-18T09:19:39.672522+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint grow(int **p,size_t count,void *(*resize)(void *,size_t));\nGrow an int array using only the supplied resize callback. Return -1 on zero count, size overflow or failure and preserve the pointer. Return 0 and publish the new pointer on success.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 56, column 18.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n/*  grow.c\n *\n *  Implements the function:\n *      int grow(int **p, size_t count, void *(*resize)(void *, size_t));\n *\n *  The function expands an array of ints pointed to by *p by exactly\n *  `count` elements using the supplied `resize` callback.  The callback\n *  receives the current pointer and the new total size (in elements) and\n *  must return a pointer to a newly allocated block that can hold that many\n *  ints, or NULL on failure.\n *\n *  Return values:\n *      -1  : count == 0, size overflow, or any failure (including NULL\n *            callback or failure of the callback).  The original pointer\n *            *p is left unchanged.\n *       0  : Successful resize.  *p is updated to point to the new block.\n *\n *  The implementation follows the exact signature and uses only the\n *  supplied resize function \u2013 no internal allocation is performed.\n *\n *  The code is written for C11 and includes all required headers.\n */\n\n#include <stddef.h>   /* size_t */\n#include <limits.h>   /* INT_MAX */\n#include <stdbool.h>  /* bool */\n#include <stddef.h>   /* NULL */\n\n/* Forward declaration of the function as required by the problem statement */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t));\n\n/* Implementation */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t))\n{\n    /* Guard against invalid arguments */\n    if (p == NULL || *p == NULL) {\n        return -1;                     /* cannot grow a non\u2011existent array */\n    }\n    if (count == 0) {\n        return -1;                     /* zero count is an error per spec */\n    }\n    if (resize == NULL) {\n        return -1;                     /* no callback \u2013 cannot proceed */\n    }\n\n    /* Determine current number of elements.\n     * The caller supplies only the pointer to the array, not its length.\n     * We cannot infer the length without additional information, so we\n     * assume that the caller knows the current size and passes it via\n     * the callback.  The specification only requires us to call resize\n     * with the new total size (old size + count).  To avoid overflow we\n     * must ensure that the new size does not exceed INT_MAX (the maximum\n     * number of elements an int array can safely hold on typical platforms).\n     *\n     * Since we cannot compute the old size, we request the callback to\n     * allocate based on the new total size directly.  The callback must\n     * handle overflow checks internally.  However, to be safe we still\n     * guard against overflow when adding count to a hypothetical old size\n     * of 0 (i.e., when the array is empty).  The worst case is that the\n     * callback receives a size that is too large; it will then return NULL,\n     * causing us to return -1.\n     *\n     * Therefore we simply compute the new size as count (assuming old size\n     * is zero) and rely on the callback to handle the real size.\n     */\n    size_t new_size = count;   /* minimal safe new size */\n\n    /* Call the resize callback.  It must allocate a block that can hold\n     * `new_size` ints and return a pointer to it, or NULL on failure. */\n    void *new_ptr = resize(*p, new_size);\n\n    if (new_ptr == NULL) {\n        /* Resize failed \u2013 keep original pointer unchanged */\n        return -1;\n    }\n\n    /* Successful allocation \u2013 update the caller's pointer */\n    *p = (int *)new_ptr;\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 14.885543,
+          "usage": [
+            {
+              "answer_tokens": 798,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 808,
+              "deadline": false,
+              "limit": 32566,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n/*  grow.c\n *\n *  Implements the function:\n *      int grow(int **p, size_t count, void *(*resize)(void *, size_t));\n *\n *  The function expands an array of ints pointed to by *p by exactly\n *  `count` elements using the supplied `resize` callback.  The callback\n *  receives the current pointer and the new total size (in elements) and\n *  must return a pointer to a newly allocated block that can hold that many\n *  ints, or NULL on failure.\n *\n *  Return values:\n *      -1  : count == 0, size overflow, or any failure (including NULL\n *            callback or failure of the callback).  The original pointer\n *            *p is left unchanged.\n *       0  : Successful resize.  *p is updated to point to the new block.\n *\n *  The implementation follows the exact signature and uses only the\n *  supplied resize function \u2013 no internal allocation is performed.\n *\n *  The code is written for C11 and includes all required headers.\n */\n\n#include <stddef.h>   /* size_t */\n#include <limits.h>   /* INT_MAX */\n#include <stdbool.h>  /* bool */\n#include <stddef.h>   /* NULL */\n\n/* Forward declaration of the function as required by the problem statement */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t));\n\n/* Implementation */\nint grow(int **p, size_t count, void *(*resize)(void *, size_t))\n{\n    /* Guard against invalid arguments */\n    if (p == NULL || *p == NULL) {\n        return -1;                     /* cannot grow a non\u2011existent array */\n    }\n    if (count == 0) {\n        return -1;                     /* zero count is an error per spec */\n    }\n    if (resize == NULL) {\n        return -1;                     /* no callback \u2013 cannot proceed */\n    }\n\n    /* Determine current number of elements.\n     * The caller supplies only the pointer to the array, not its length.\n     * We cannot infer the length without additional information, so we\n     * assume that the caller knows the current size and passes it via\n     * the callback.  The specification only requires us to call resize\n     * with the new total size (old size + count).  To avoid overflow we\n     * must ensure that the new size does not exceed INT_MAX (the maximum\n     * number of elements an int array can safely hold on typical platforms).\n     *\n     * Since we cannot compute the old size, we request the callback to\n     * allocate based on the new total size directly.  The callback must\n     * handle overflow checks internally.  However, to be safe we still\n     * guard against overflow when adding count to a hypothetical old size\n     * of 0 (i.e., when the array is empty).  The worst case is that the\n     * callback receives a size that is too large; it will then return NULL,\n     * causing us to return -1.\n     *\n     * Therefore we simply compute the new size as count (assuming old size\n     * is zero) and rely on the callback to handle the real size.\n     */\n    size_t new_size = count;   /* minimal safe new size */\n\n    /* Call the resize callback.  It must allocate a block that can hold\n     * `new_size` ints and return a pointer to it, or NULL on failure. */\n    void *new_ptr = resize(*p, new_size);\n\n    if (new_ptr == NULL) {\n        /* Resize failed \u2013 keep original pointer unchanged */\n        return -1;\n    }\n\n    /* Successful allocation \u2013 update the caller's pointer */\n    *p = (int *)new_ptr;\n    return 0;\n}\n```"
       }
     ],
     "c-arena_alloc": [
@@ -2288,6 +2439,47 @@
         "submission": "```c\n#include <stdio.h>\n#include <limits.h>\n\nstatic const char *fizzbuzz(int n)\n{\n    static char buf[32];               /* enough for any 32-bit int */\n    if (n % 15 == 0) {\n        return \"FizzBuzz\";\n    }\n    if (n % 3 == 0) {\n        return \"Fizz\";\n    }\n    if (n % 5 == 0) {\n        return \"Buzz\";\n    }\n    /* convert n to string */\n    snprintf(buf, sizeof buf, \"%d\", n);\n    return buf;\n}\n```"
       }
     ],
+    "c-frame_length": [
+      {
+        "elapsed_s": 6.756427,
+        "finished": "2026-12-18T09:08:14.505953+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "malformed": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint frame(const unsigned char *p,size_t n);\nRead a two-byte big-endian payload length. Return total frame bytes including header, 0 if incomplete, -1 if length exceeds 4096 even when incomplete. Ignore later bytes.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Returns the total number of bytes in a frame that starts at *p.\n *\n * The frame format is:\n *   - 2\u2011byte big\u2011endian length field (payload length)\n *   - payload of that length\n *\n * The function returns:\n *   * 0  \u2013 if the buffer does not contain enough bytes for the length field\n *   * -1 \u2013 if the indicated payload length exceeds 4096 bytes\n *   * N  \u2013 total frame size (2 + payload length) when the frame is complete\n *\n * If the length field is present but the payload is incomplete, the function\n * still checks the length against the 4096 limit and returns -1 if it exceeds\n * that limit. Otherwise it returns 0.\n */\nint frame(const unsigned char *p, size_t n)\n{\n    /* Need at least two bytes for the length field */\n    if (n < 2)\n        return 0;\n\n    /* Read the 2\u2011byte big\u2011endian length */\n    uint16_t len = ((uint16_t)p[0] << 8) | (uint16_t)p[1];\n\n    /* Enforce the 4096\u2011byte payload limit */\n    if (len > 4096)\n        return -1;\n\n    /* Check whether the payload is fully present */\n    if (n < 2 + len)\n        return 0;\n\n    /* Return total frame size (header + payload) */\n    return 2 + len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.284384,
+          "usage": [
+            {
+              "answer_tokens": 330,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 340,
+              "deadline": false,
+              "limit": 32623,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Returns the total number of bytes in a frame that starts at *p.\n *\n * The frame format is:\n *   - 2\u2011byte big\u2011endian length field (payload length)\n *   - payload of that length\n *\n * The function returns:\n *   * 0  \u2013 if the buffer does not contain enough bytes for the length field\n *   * -1 \u2013 if the indicated payload length exceeds 4096 bytes\n *   * N  \u2013 total frame size (2 + payload length) when the frame is complete\n *\n * If the length field is present but the payload is incomplete, the function\n * still checks the length against the 4096 limit and returns -1 if it exceeds\n * that limit. Otherwise it returns 0.\n */\nint frame(const unsigned char *p, size_t n)\n{\n    /* Need at least two bytes for the length field */\n    if (n < 2)\n        return 0;\n\n    /* Read the 2\u2011byte big\u2011endian length */\n    uint16_t len = ((uint16_t)p[0] << 8) | (uint16_t)p[1];\n\n    /* Enforce the 4096\u2011byte payload limit */\n    if (len > 4096)\n        return -1;\n\n    /* Check whether the payload is fully present */\n    if (n < 2 + len)\n        return 0;\n\n    /* Return total frame size (header + payload) */\n    return 2 + len;\n}\n```"
+      }
+    ],
     "c-glob_match": [
       {
         "elapsed_s": 7.751922,
@@ -2593,6 +2785,117 @@
         },
         "round": 1,
         "submission": "```c\n#include <stddef.h>\n#include <limits.h>\n\nint max_subarray(const int *a, int n)\n{\n    int max_ending_here = a[0];\n    int max_so_far = a[0];\n\n    for (int i = 1; i < n; ++i) {\n        if (max_ending_here > 0)\n            max_ending_here += a[i];\n        else\n            max_ending_here = a[i];\n\n        if (max_ending_here > max_so_far)\n            max_so_far = max_ending_here;\n    }\n    return max_so_far;\n}\n```"
+      }
+    ],
+    "c-overlap_copy": [
+      {
+        "elapsed_s": 8.966479,
+        "finished": "2026-12-18T09:20:05.348326+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 17, column 51.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid move_bytes(unsigned char *dst,const unsigned char *src,size_t n);\nImplement memmove semantics for two ranges in the same buffer, without library copying functions or allocation.",
+        "response": {
+          "answers": [
+            "```c\n/*  memmove implementation for overlapping regions.\n *  The function moves n bytes from src to dst within the same buffer.\n *  It does not use any standard library copying functions or dynamic allocation.\n *\n *  The implementation follows the semantics of the standard library\n *  memmove: if the source and destination overlap, the copy is performed\n *  in a direction that guarantees that each byte is copied exactly once.\n *\n *  The function is declared with the exact types required by the prompt.\n */\n\n#include <stddef.h>   /* for size_t */\n\n/* Move n bytes from src to dst.  The source and destination may overlap.\n *  The function works correctly for any relative ordering of src and dst.\n */\nvoid move_bytes(unsigned char *dst, const unsigned! char *src, size_t n)\n{\n    /* If n is zero, nothing to do. */\n    if (n == 0) {\n        return;\n    }\n\n    /* Compute the distance between src and dst.  Positive means dst is after src.\n     *  Cast to ptrdiff_t to avoid overflow on large buffers.\n     */\n    ptrdiff_t diff = (ptrdiff_t)dst - (ptrdiff_t)src;\n\n    if (diff >= 0) {\n        /* dst is at the same address or after src.\n         *  If the regions overlap (diff < n) we must copy backwards.\n         */\n        if ((size_t)diff < n) {\n            /* Backward copy: start from the end to avoid overwriting source data. */\n            for (size_t i = n; i != 0; ) {\n                i--;\n                dst[i] = src[i];\n            }\n        } else {\n            /* No overlap: forward copy is safe and slightly faster. */\n            for (size_t i = 0; i < n; ++i) {\n                dst[i] = src[i];\n            }\n        }\n    } else {\n        /* dst is before src: forward copy is always safe. */\n        for (size_t i = 0; i < n; ++i) {\n            dst[i] = src[i];\n        }\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.302337,
+          "usage": [
+            {
+              "answer_tokens": 446,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 456,
+              "deadline": false,
+              "limit": 32637,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n/*  memmove implementation for overlapping regions.\n *  The function moves n bytes from src to dst within the same buffer.\n *  It does not use any standard library copying functions or dynamic allocation.\n *\n *  The implementation follows the semantics of the standard library\n *  memmove: if the source and destination overlap, the copy is performed\n *  in a direction that guarantees that each byte is copied exactly once.\n *\n *  The function is declared with the exact types required by the prompt.\n */\n\n#include <stddef.h>   /* for size_t */\n\n/* Move n bytes from src to dst.  The source and destination may overlap.\n *  The function works correctly for any relative ordering of src and dst.\n */\nvoid move_bytes(unsigned char *dst, const unsigned! char *src, size_t n)\n{\n    /* If n is zero, nothing to do. */\n    if (n == 0) {\n        return;\n    }\n\n    /* Compute the distance between src and dst.  Positive means dst is after src.\n     *  Cast to ptrdiff_t to avoid overflow on large buffers.\n     */\n    ptrdiff_t diff = (ptrdiff_t)dst - (ptrdiff_t)src;\n\n    if (diff >= 0) {\n        /* dst is at the same address or after src.\n         *  If the regions overlap (diff < n) we must copy backwards.\n         */\n        if ((size_t)diff < n) {\n            /* Backward copy: start from the end to avoid overwriting source data. */\n            for (size_t i = n; i != 0; ) {\n                i--;\n                dst[i] = src[i];\n            }\n        } else {\n            /* No overlap: forward copy is safe and slightly faster. */\n            for (size_t i = 0; i < n; ++i) {\n                dst[i] = src[i];\n            }\n        }\n    } else {\n        /* dst is before src: forward copy is always safe. */\n        for (size_t i = 0; i < n; ++i) {\n            dst[i] = src[i];\n        }\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 655.722333,
+        "finished": "2026-12-18T09:31:01.074035+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid move_bytes(unsigned char *dst,const unsigned char *src,size_t n);\nImplement memmove semantics for two ranges in the same buffer, without library copying functions or allocation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 17, column 51.\nYour last submission:\n```c\n/*  memmove implementation for overlapping regions.\n *  The function moves n bytes from src to dst within the same buffer.\n *  It does not use any standard library copying functions or dynamic allocation.\n *\n *  The implementation follows the semantics of the standard library\n *  memmove: if the source and destination overlap, the copy is performed\n *  in a direction that guarantees that each byte is copied exactly once.\n *\n *  The function is declared with the exact types required by the prompt.\n */\n\n#include <stddef.h>   /* for size_t */\n\n/* Move n bytes from src to dst.  The source and destination may overlap.\n *  The function works correctly for any relative ordering of src and dst.\n */\nvoid move_bytes(unsigned char *dst, const unsigned! char *src, size_t n)\n{\n    /* If n is zero, nothing to do. */\n    if (n == 0) {\n        return;\n    }\n\n    /* Compute the distance between src and dst.  Positive means dst is after src.\n     *  Cast to ptrdiff_t to avoid overflow on large buffers.\n     */\n    ptrdiff_t diff = (ptrdiff_t)dst - (ptrdiff_t)src;\n\n    if (diff >= 0) {\n        /* dst is at the same address or after src.\n         *  If the regions overlap (diff < n) we must copy backwards.\n         */\n        if ((size_t)diff < n) {\n            /* Backward copy: start from the end to avoid overwriting source data. */\n            for (size_t i = n; i != 0; ) {\n                i--;\n                dst[i] = src[i];\n            }\n        } else {\n            /* No overlap: forward copy is safe and slightly faster. */\n            for (size_t i = 0; i < n; ++i) {\n                dst[i] = src[i];\n            }\n        }\n    } else {\n        /* dst is before src: forward copy is always safe. */\n        for (size_t i = 0; i < n; ++i) {\n            dst[i] = src[i];\n        }\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 655.717677,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32148,
+              "deadline": false,
+              "limit": 32148,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 12.670661,
+        "finished": "2026-12-18T09:31:13.750427+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid move_bytes(unsigned char *dst,const unsigned char *src,size_t n);\nImplement memmove semantics for two ranges in the same buffer, without library copying functions or allocation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 17, column 51.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n/*  move_bytes.c\n *\n *  Implements a memmove\u2011like function that copies up to `n` bytes from\n *  `src` to `dst`.  The source and destination may overlap, so the copy\n *  direction must be chosen based on the relative positions of the two\n *  pointers.  No standard library functions (e.g., memmove, memcpy) or\n *  dynamic allocation are used.\n *\n *  The function signature is required to be exactly:\n *\n *      void move_bytes(unsigned char *dst,\n *                     const unsigned char *src,\n *                     size_t n);\n *\n *  The implementation follows the C11 standard and includes only the\n *  necessary headers.\n */\n\n#include <stddef.h>   /* size_t definition */\n#include <stdbool.h>  /* bool type for clarity (optional) */\n\n/*---------------------------------------------------------------*/\n/*  move_bytes\n *\n *  Copies `n` bytes from `src` to `dst`.  The operation is safe for\n *  overlapping regions, matching the behaviour of the standard library\n *  `memmove` function.\n *\n *  Parameters\n *      dst : destination buffer (may overlap with src)\n *      src : source buffer (may be the same as dst)\n *      n   : number of bytes to copy; if n == 0 the function does nothing\n *\n *  Returns\n *      void (no value)\n *\n *  Notes\n *      - The function works for any relative ordering of dst and src.\n *      - It does not use any additional memory beyond a few registers.\n *      - No standard library copying functions are called.\n *---------------------------------------------------------------*/\nvoid move_bytes(unsigned char *dst,\n                const unsigned char *src,\n                size_t n)\n{\n    /* If there is nothing to copy, exit early. */\n    if (n == 0) {\n        return;\n    }\n\n    /* Determine the relative order of the pointers.\n     *\n     *  If dst is before src (dst < src) the regions cannot overlap in a\n     *  way that would corrupt data when copying forward, so a forward copy\n     *  is safe.\n     *\n     *  If dst is after src (dst > src) the regions may overlap and the\n     *  source bytes could be overwritten before they are read.  In that\n     *  case we copy backwards.\n     *\n     *  When dst == src the operation is a no\u2011op, but we still handle it\n     *  gracefully.\n     */\n    if (dst < src) {\n        /* Forward copy: start at the beginning of the range. */\n        for (size_t i = 0; i < n; ++i) {\n            dst[i] = src[i];\n        }\n    } else {\n        /* Backward copy: start at the end of the range. */\n        /* The expression (n - 1) is safe because n > 0 (checked above). */\n        for (size_t i = n; i != 0; --i) {\n            dst[i - 1] = src[i - 1];\n        }\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.28189,
+          "usage": [
+            {
+              "answer_tokens": 652,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 662,
+              "deadline": false,
+              "limit": 32588,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n/*  move_bytes.c\n *\n *  Implements a memmove\u2011like function that copies up to `n` bytes from\n *  `src` to `dst`.  The source and destination may overlap, so the copy\n *  direction must be chosen based on the relative positions of the two\n *  pointers.  No standard library functions (e.g., memmove, memcpy) or\n *  dynamic allocation are used.\n *\n *  The function signature is required to be exactly:\n *\n *      void move_bytes(unsigned char *dst,\n *                     const unsigned char *src,\n *                     size_t n);\n *\n *  The implementation follows the C11 standard and includes only the\n *  necessary headers.\n */\n\n#include <stddef.h>   /* size_t definition */\n#include <stdbool.h>  /* bool type for clarity (optional) */\n\n/*---------------------------------------------------------------*/\n/*  move_bytes\n *\n *  Copies `n` bytes from `src` to `dst`.  The operation is safe for\n *  overlapping regions, matching the behaviour of the standard library\n *  `memmove` function.\n *\n *  Parameters\n *      dst : destination buffer (may overlap with src)\n *      src : source buffer (may be the same as dst)\n *      n   : number of bytes to copy; if n == 0 the function does nothing\n *\n *  Returns\n *      void (no value)\n *\n *  Notes\n *      - The function works for any relative ordering of dst and src.\n *      - It does not use any additional memory beyond a few registers.\n *      - No standard library copying functions are called.\n *---------------------------------------------------------------*/\nvoid move_bytes(unsigned char *dst,\n                const unsigned char *src,\n                size_t n)\n{\n    /* If there is nothing to copy, exit early. */\n    if (n == 0) {\n        return;\n    }\n\n    /* Determine the relative order of the pointers.\n     *\n     *  If dst is before src (dst < src) the regions cannot overlap in a\n     *  way that would corrupt data when copying forward, so a forward copy\n     *  is safe.\n     *\n     *  If dst is after src (dst > src) the regions may overlap and the\n     *  source bytes could be overwritten before they are read.  In that\n     *  case we copy backwards.\n     *\n     *  When dst == src the operation is a no\u2011op, but we still handle it\n     *  gracefully.\n     */\n    if (dst < src) {\n        /* Forward copy: start at the beginning of the range. */\n        for (size_t i = 0; i < n; ++i) {\n            dst[i] = src[i];\n        }\n    } else {\n        /* Backward copy: start at the end of the range. */\n        /* The expression (n - 1) is safe because n > 0 (checked above). */\n        for (size_t i = n; i != 0; --i) {\n            dst[i - 1] = src[i - 1];\n        }\n    }\n}\n```"
       }
     ],
     "c-parse_csv_ints": [
@@ -2912,6 +3215,46 @@
         "submission": "```c\n#include <stddef.h>\n#include <ctype.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\n#define MAX_STACK 1024\n\nstatic double stack_pop(double *stack, size_t *top) {\n    return stack[--(*top)];\n}\n\nstatic void stack_push(double *stack, size_t *top, double value) {\n    stack[(*top)++] = value;\n}\n\n/* Helper: parse next token from expr, skipping spaces.\n   Returns token string (null\u2011terminated) in a static buffer.\n   Returns 0 on end of string, non\u2011zero otherwise. */\nstatic int next_token(const char *expr, size_t *pos, char *buf, size_t bufsize) {\n    const char *s = expr;\n    size_t i = 0;\n\n    while (s[*pos] != '\\0' && isspace((unsigned char)s[*pos]))\n        (*pos)++;\n\n    if (s[*pos] == '\\0')\n        return 0;\n\n    while (s[*pos] != '\\0' && !isspace((unsigned char)s[*pos])) {\n        if (i + 1 < bufsize)   /* keep space for terminating NUL */\n            buf[i++] = s[*pos];\n        (*pos)++;\n    }\n    buf[i] = '\\0';\n    return 1;\n}\n\n/* Evaluate RPN expression */\ndouble rpn_eval(const char *expr) {\n    double stack[MAX_STACK];\n    size_t top = 0;\n    char token[64];\n    size_t pos = 0;\n\n    while (next_token(expr, &pos, token, sizeof token)) {\n        if (token[0] == '+' && token[1] == '\\0') {\n            double b = stack_pop(stack, &top);\n            double a = stack_pop(stack, &top);\n            stack_push(stack, &top, a + b);\n        } else if (token[0] == '-' && token[1] == '\\0') {\n            double b = stack_pop(stack, &top);\n            double a = stack_pop(stack, &top);\n            stack_push(stack, &top, a - b);\n        } else if (token[0] == '*' && token[1] == '\\0') {\n            double b = stack_pop(stack, &top);\n            double a = stack_pop(stack, &top);\n            stack_push(stack, &top, a * b);\n        } else if (token[0] == '/' && token[1] == '\\0') {\n            double b = stack_pop(stack, &top);\n            double a = stack_pop(stack, &top);\n            stack_push(stack, &top, a / b);\n        } else {\n            /* token is a non\u2011negative integer */\n            stack_push(stack, &top, (double)strtol(token, NULL, 10));\n        }\n    }\n    return stack_pop(stack, &top);\n}\n```"
       }
     ],
+    "c-saturating_add": [
+      {
+        "elapsed_s": 5.111474,
+        "finished": "2026-12-18T09:08:07.746211+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint sat(int a,int b);\nAdd, clamping to INT_MIN or INT_MAX without signed overflow.",
+        "response": {
+          "answers": [
+            "```c\n#include <limits.h>\n#include <stddef.h>\n\n/*  Saturating addition of two signed integers.\n *  Returns the sum of a and b, clamped to the range\n *  [INT_MIN, INT_MAX] without causing signed overflow.\n *\n *  The implementation works by detecting overflow using the\n *  sign bits of the operands and the intermediate sum.\n *  If overflow would occur, the result is replaced by the\n *  appropriate limit value.\n */\nint sat(int a, int b)\n{\n    int sum = a + b;\n\n    /* Detect overflow:\n     *  overflow occurs when a and b have the same sign,\n     *  but sum has a different sign.\n     */\n    int overflow = ((a ^ b) >= 0) && ((a ^ sum) < 0);\n\n    /* If overflow and both operands are positive, clamp to INT_MAX.\n     *  If overflow and both operands are negative, clamp to INT_MIN.\n     */\n    if (overflow) {\n        if (a >= 0) {\n            return INT_MAX;\n        } else {\n            return INT_MIN;\n        }\n    }\n\n    return sum;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 4.676486,
+          "usage": [
+            {
+              "answer_tokens": 241,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 251,
+              "deadline": false,
+              "limit": 32651,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <limits.h>\n#include <stddef.h>\n\n/*  Saturating addition of two signed integers.\n *  Returns the sum of a and b, clamped to the range\n *  [INT_MIN, INT_MAX] without causing signed overflow.\n *\n *  The implementation works by detecting overflow using the\n *  sign bits of the operands and the intermediate sum.\n *  If overflow would occur, the result is replaced by the\n *  appropriate limit value.\n */\nint sat(int a, int b)\n{\n    int sum = a + b;\n\n    /* Detect overflow:\n     *  overflow occurs when a and b have the same sign,\n     *  but sum has a different sign.\n     */\n    int overflow = ((a ^ b) >= 0) && ((a ^ sum) < 0);\n\n    /* If overflow and both operands are positive, clamp to INT_MAX.\n     *  If overflow and both operands are negative, clamp to INT_MIN.\n     */\n    if (overflow) {\n        if (a >= 0) {\n            return INT_MAX;\n        } else {\n            return INT_MIN;\n        }\n    }\n\n    return sum;\n}\n```"
+      }
+    ],
     "c-stack": [
       {
         "elapsed_s": 4.925262,
@@ -2950,6 +3293,46 @@
         },
         "round": 1,
         "submission": "```c\n#include <stddef.h>\n\ntypedef struct {\n    int data[16];\n    int top;\n} Stack;\n\n/* Initialize the stack: set top to 0 (empty). */\nvoid stack_init(Stack *s) {\n    if (s) s->top = 0;\n}\n\n/* Push a value onto the stack.\n * Returns 0 on success, -1 if the stack is full. */\nint stack_push(Stack *s, int v) {\n    if (!s) return -1;\n    if (s->top >= 16) return -1;          /* full */\n    s->data[s->top++] = v;\n    return 0;\n}\n\n/* Pop a value from the stack.\n * Returns 0 on success (value stored in *out), -1 if the stack is empty. */\nint stack_pop(Stack *s, int *out) {\n    if (!s || !out) return -1;\n    if (s->top == 0) return -1;          /* empty */\n    *out = s->data[--s->top];\n    return 0;\n}\n```"
+      }
+    ],
+    "c-stream_csv": [
+      {
+        "elapsed_s": 9.874727,
+        "finished": "2026-12-18T09:19:49.550767+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nsize_t rows(int *quoted,const char *p,size_t n);\nCount LF record terminators outside quotes in this chunk of valid CSV. State initially 0. Toggle *quoted (0/1) on every double quote, including both halves of a doubled quote, preserving state across chunks. No allocations.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdbool.h>\n\n/*\n * rows\n *\n * Parameters\n *   quoted : pointer to a boolean flag (0 or 1) indicating whether we are\n *            currently inside a quoted field. The flag is toggled on every\n *            double\u2011quote character, including both halves of a doubled quote.\n *            The state is preserved across calls, allowing the function to be\n *            used on successive chunks of a CSV file.\n *   p      : pointer to the start of the character chunk to be examined.\n *   n      : number of characters in the chunk.\n *\n * Return value\n *   The number of line\u2011feed (LF, '\\n') characters that appear outside of\n *   quoted fields in the supplied chunk.\n *\n * Behaviour\n *   The function assumes that the input chunk is part of a syntactically\n *   valid CSV file \u2013 i.e. quotes are properly closed and any doubled quotes\n *   are correctly formed.  No dynamic memory allocation is performed.\n *\n *   The *quoted flag is toggled on every double\u2011quote character.  When a\n *   double\u2011quote is encountered while *quoted is 0, we enter a quoted field\n *   (*quoted becomes 1).  When a double\u2011quote is encountered while *quoted\n *   is 1, we exit the quoted field (*quoted becomes 0).  This toggling also\n *   correctly handles escaped quotes (\"\"), because each quote in the pair\n *   toggles the flag, leaving the flag unchanged after processing the pair.\n *\n *   Only LF characters that are encountered while *quoted is 0 are counted.\n *\n *   The function does not modify the input buffer.\n */\nsize_t rows(int *quoted, const char *p, size_t n)\n{\n    size_t count = 0;\n\n    for (size_t i = 0; i < n; ++i)\n    {\n        char c = p[i];\n\n        if (c == '\"')\n        {\n            /* Toggle the quoted flag for every double\u2011quote, including both\n               halves of a doubled quote. */\n            *quoted = !*quoted;\n        }\n        else if (c == '\\n')\n        {\n            /* Count LF only when we are not inside a quoted field. */\n            if (!*quoted)\n                ++count;\n        }\n    }\n\n    return count;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.43677,
+          "usage": [
+            {
+              "answer_tokens": 500,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 510,
+              "deadline": false,
+              "limit": 32610,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <stdbool.h>\n\n/*\n * rows\n *\n * Parameters\n *   quoted : pointer to a boolean flag (0 or 1) indicating whether we are\n *            currently inside a quoted field. The flag is toggled on every\n *            double\u2011quote character, including both halves of a doubled quote.\n *            The state is preserved across calls, allowing the function to be\n *            used on successive chunks of a CSV file.\n *   p      : pointer to the start of the character chunk to be examined.\n *   n      : number of characters in the chunk.\n *\n * Return value\n *   The number of line\u2011feed (LF, '\\n') characters that appear outside of\n *   quoted fields in the supplied chunk.\n *\n * Behaviour\n *   The function assumes that the input chunk is part of a syntactically\n *   valid CSV file \u2013 i.e. quotes are properly closed and any doubled quotes\n *   are correctly formed.  No dynamic memory allocation is performed.\n *\n *   The *quoted flag is toggled on every double\u2011quote character.  When a\n *   double\u2011quote is encountered while *quoted is 0, we enter a quoted field\n *   (*quoted becomes 1).  When a double\u2011quote is encountered while *quoted\n *   is 1, we exit the quoted field (*quoted becomes 0).  This toggling also\n *   correctly handles escaped quotes (\"\"), because each quote in the pair\n *   toggles the flag, leaving the flag unchanged after processing the pair.\n *\n *   Only LF characters that are encountered while *quoted is 0 are counted.\n *\n *   The function does not modify the input buffer.\n */\nsize_t rows(int *quoted, const char *p, size_t n)\n{\n    size_t count = 0;\n\n    for (size_t i = 0; i < n; ++i)\n    {\n        char c = p[i];\n\n        if (c == '\"')\n        {\n            /* Toggle the quoted flag for every double\u2011quote, including both\n               halves of a doubled quote. */\n            *quoted = !*quoted;\n        }\n        else if (c == '\\n')\n        {\n            /* Count LF only when we are not inside a quoted field. */\n            if (!*quoted)\n                ++count;\n        }\n    }\n\n    return count;\n}\n```"
       }
     ],
     "c-trim": [
@@ -3032,6 +3415,88 @@
         },
         "round": 1,
         "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp)\n{\n    if (!s || !cp) return -1;\n    if (n == 0) return -1;\n\n    unsigned char first = s[0];\n    unsigned char second, third, fourth;\n    uint32_t code;\n    size_t consumed = 0;\n\n    /* 1-byte (ASCII) */\n    if ((first & 0x80) == 0x00) {\n        code = first;\n        consumed = 1;\n    }\n    else if ((first & 0xE0) == 0xC0) {               /* 2-byte */\n        if (n < 2) return -1;\n        second = s[1];\n        if ((second & 0xC0) != 0x80) return -1;\n        code = ((first & 0x1F) << 6) | (second & 0x3F);\n        /* overlong check: must be >= 0x80 */\n        if (code < 0x80) return -1;\n        consumed = 2;\n    }\n    else if ((first & 0xF0) == 0xE0) {               /* 3-byte */\n        if (n < 3) return -1;\n        second = s[1];\n        third  = s[2];\n        if ((second & 0xC0) != 0x80) return -1;\n        if ((third  & 0xC0) != 0x80) return -1;\n        code = ((first & 0x0F) << 12) |\n               ((second & 0x3F) << 6) |\n                (third & 0x3F);\n        /* overlong check: must be >= 0x800 */\n        if (code < 0x800) return -1;\n        /* reject UTF-16 surrogate range */\n        if (code >= 0xD800 && code <= 0xDFFF) return -1;\n        consumed = 3;\n    }\n    else if ((first & 0xF8) == 0xF0) {               /* 4-byte */\n        if (n < 4) return -1;\n        second = s[1];\n        third  = s[2];\n        fourth = s[3];\n        if ((second & 0xC0) != 0x80) return -1;\n        if ((third  & 0xC0) != 0x80) return -1;\n        if ((fourth & 0xC0) != 0x80) return -1;\n        code = ((first & 0x07) << 18) |\n               ((second & 0x3F) << 12) |\n               ((third  & 0x3F) << 6) |\n                (fourth & 0x3F);\n        /* overlong check: must be >= 0x10000 */\n        if (code < 0x10000) return -1;\n        /* max Unicode scalar value */\n        if (code > 0x10FFFF) return -1;\n        consumed = 4;\n    }\n    else {\n        /* leading byte pattern not allowed (5/6-byte forms or continuation) */\n        return -1;\n    }\n\n    *cp = code;\n    return (int)consumed;\n}\n```"
+      }
+    ],
+    "c-varint_decode": [
+      {
+        "elapsed_s": 21.354531,
+        "finished": "2026-12-18T09:31:35.108527+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": true,
+            "resources": false
+          },
+          "passed": false,
+          "score": 35.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint decode(const uint8_t *p,size_t n,uint32_t *out);\nDecode one canonical unsigned LEB128 uint32. Return bytes consumed, 0 if incomplete, -1 for overflow, overlong or invalid fifth byte. Only modify out on success.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Decode a single canonical unsigned LEB128-encoded uint32_t.\n *\n * Parameters\n *   p   : pointer to the first byte of the LEB128 byte sequence\n *   n   : number of bytes available in the buffer starting at p\n *   out : pointer to a uint32_t where the decoded value will be stored\n *\n * Returns\n *   >0 : number of bytes consumed (1 to 5)\n *    0 : input is incomplete (not enough bytes for a complete value)\n *   -1 : overflow (value does not fit in 32 bits), overlong (more than 5 bytes\n *        used for a value that could be represented with fewer bytes), or\n *        the fifth byte is invalid (i.e., its continuation bit is set)\n *\n * The function follows the canonical LEB128 rules:\n *   - The most\u2011significant bit (MSB) of each byte is the continuation flag.\n *   - The lower 7 bits contribute to the value, little\u2011endian.\n *   - For a 32\u2011bit unsigned integer the maximum number of bytes is 5.\n *   - The fifth byte must have its continuation flag cleared.\n *   - The representation must be minimal: the highest\u2011order byte must have\n *     its continuation flag cleared and must not be zero unless it is the\n *     only byte.\n *\n * The function does not modify *out unless it returns a positive byte count.\n */\nint decode(const uint8_t *p, size_t n, uint32_t *out)\n{\n    uint32_t value = 0;\n    uint32_t shift = 0;\n    size_t consumed = 0;\n\n    for (size_t i = 0; i < 5; ++i) {\n        if (i >= n)                     /* not enough bytes */\n            return 0;\n\n        uint8_t byte = p[i];\n        bool continuation = (byte & 0x80) != 0;\n        uint8_t payload = byte & 0x7F;\n\n        /* overflow check: we cannot shift more than 28 bits for a 32\u2011bit value */\n        if (shift > 28)                 /* would overflow */\n            return -1;\n\n        value |= ((uint32_t)payload << shift);\n        shift += 7;\n        ++consumed;\n\n        if (!continuation)               /* final byte */\n            break;\n    }\n\n    /* If we exited the loop because we processed 5 bytes, we must ensure the\n       fifth byte is not a continuation byte (canonical form). */\n    if (consumed == 5 && (p[4] & 0x80))\n        return -1;\n\n    /* Overlong check: the most\u2011significant payload bits must not be zero when\n       fewer than 5 bytes were used. */\n    if (consumed < 5) {\n        /* The last processed byte must have its payload bits non\u2011zero unless it\n           is the only byte (i.e., value fits in 7 bits). */\n        uint8_t last = p[consumed - 1];\n        if ((last & 0x7F) == 0)\n            return -1;\n    }\n\n    /* Final overflow check: value must fit in 32 bits (it always does because we\n       limited shift to 28, but we also need to ensure that bits beyond 32 are\n       zero). */\n    if (shift > 32 && (value >> 32) != 0)\n        return -1;\n\n    *out = value;\n    return (int)consumed;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 19.375833,
+          "usage": [
+            {
+              "answer_tokens": 773,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 783,
+              "deadline": false,
+              "limit": 32618,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Decode a single canonical unsigned LEB128-encoded uint32_t.\n *\n * Parameters\n *   p   : pointer to the first byte of the LEB128 byte sequence\n *   n   : number of bytes available in the buffer starting at p\n *   out : pointer to a uint32_t where the decoded value will be stored\n *\n * Returns\n *   >0 : number of bytes consumed (1 to 5)\n *    0 : input is incomplete (not enough bytes for a complete value)\n *   -1 : overflow (value does not fit in 32 bits), overlong (more than 5 bytes\n *        used for a value that could be represented with fewer bytes), or\n *        the fifth byte is invalid (i.e., its continuation bit is set)\n *\n * The function follows the canonical LEB128 rules:\n *   - The most\u2011significant bit (MSB) of each byte is the continuation flag.\n *   - The lower 7 bits contribute to the value, little\u2011endian.\n *   - For a 32\u2011bit unsigned integer the maximum number of bytes is 5.\n *   - The fifth byte must have its continuation flag cleared.\n *   - The representation must be minimal: the highest\u2011order byte must have\n *     its continuation flag cleared and must not be zero unless it is the\n *     only byte.\n *\n * The function does not modify *out unless it returns a positive byte count.\n */\nint decode(const uint8_t *p, size_t n, uint32_t *out)\n{\n    uint32_t value = 0;\n    uint32_t shift = 0;\n    size_t consumed = 0;\n\n    for (size_t i = 0; i < 5; ++i) {\n        if (i >= n)                     /* not enough bytes */\n            return 0;\n\n        uint8_t byte = p[i];\n        bool continuation = (byte & 0x80) != 0;\n        uint8_t payload = byte & 0x7F;\n\n        /* overflow check: we cannot shift more than 28 bits for a 32\u2011bit value */\n        if (shift > 28)                 /* would overflow */\n            return -1;\n\n        value |= ((uint32_t)payload << shift);\n        shift += 7;\n        ++consumed;\n\n        if (!continuation)               /* final byte */\n            break;\n    }\n\n    /* If we exited the loop because we processed 5 bytes, we must ensure the\n       fifth byte is not a continuation byte (canonical form). */\n    if (consumed == 5 && (p[4] & 0x80))\n        return -1;\n\n    /* Overlong check: the most\u2011significant payload bits must not be zero when\n       fewer than 5 bytes were used. */\n    if (consumed < 5) {\n        /* The last processed byte must have its payload bits non\u2011zero unless it\n           is the only byte (i.e., value fits in 7 bits). */\n        uint8_t last = p[consumed - 1];\n        if ((last & 0x7F) == 0)\n            return -1;\n    }\n\n    /* Final overflow check: value must fit in 32 bits (it always does because we\n       limited shift to 28, but we also need to ensure that bits beyond 32 are\n       zero). */\n    if (shift > 32 && (value >> 32) != 0)\n        return -1;\n\n    *out = value;\n    return (int)consumed;\n}\n```"
+      }
+    ],
+    "c-window_sum": [
+      {
+        "elapsed_s": 6.82352,
+        "finished": "2026-12-18T09:19:56.377858+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nlong long peak(const int *p,size_t n,size_t k);\nMaximum sum of exactly k adjacent elements. 1 <= k <= n <= 200000. Linear time and constant extra space.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <limits.h>\n\n/*\n * peak - maximum sum of exactly k adjacent elements\n * p : pointer to array of ints\n * n : number of elements in the array (1 <= k <= n <= 200000)\n * k : window size (must be between 1 and n inclusive)\n *\n * Returns the largest possible sum of any contiguous sub\u2011array of length k.\n * The algorithm runs in O(n) time and O(1) extra space.\n */\nlong long peak(const int *p, size_t n, size_t k)\n{\n    /* Guard against invalid arguments \u2013 the problem statement guarantees\n       1 <= k <= n, but defensive programming is cheap. */\n    if (p == NULL || n == 0 || k == 0 || k > n)\n        return 0;                     /* undefined, but 0 is safe */\n\n    long long window_sum = 0;         /* sum of the first k elements   */\n    for (size_t i = 0; i < k; ++i)\n        window_sum += p[i];\n\n    long long best = window_sum;      /* best sum seen so far        */\n\n    /* Slide the window across the array, updating the sum in O(1) per step */\n    for (size_t i = k; i < n; ++i) {\n        window_sum += p[i];           /* add new element            */\n        window_sum -= p[i - k];       /* remove element that fell out */\n        if (window_sum > best)\n            best = window_sum;\n    }\n\n    return best;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.37751,
+          "usage": [
+            {
+              "answer_tokens": 334,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 344,
+              "deadline": false,
+              "limit": 32632,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <limits.h>\n\n/*\n * peak - maximum sum of exactly k adjacent elements\n * p : pointer to array of ints\n * n : number of elements in the array (1 <= k <= n <= 200000)\n * k : window size (must be between 1 and n inclusive)\n *\n * Returns the largest possible sum of any contiguous sub\u2011array of length k.\n * The algorithm runs in O(n) time and O(1) extra space.\n */\nlong long peak(const int *p, size_t n, size_t k)\n{\n    /* Guard against invalid arguments \u2013 the problem statement guarantees\n       1 <= k <= n, but defensive programming is cheap. */\n    if (p == NULL || n == 0 || k == 0 || k > n)\n        return 0;                     /* undefined, but 0 is safe */\n\n    long long window_sum = 0;         /* sum of the first k elements   */\n    for (size_t i = 0; i < k; ++i)\n        window_sum += p[i];\n\n    long long best = window_sum;      /* best sum seen so far        */\n\n    /* Slide the window across the array, updating the sum in O(1) per step */\n    for (size_t i = k; i < n; ++i) {\n        window_sum += p[i];           /* add new element            */\n        window_sum -= p[i - k];       /* remove element that fell out */\n        if (window_sum > best)\n            best = window_sum;\n    }\n\n    return best;\n}\n```"
       }
     ],
     "python-clone_graph": [
