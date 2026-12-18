@@ -264,6 +264,163 @@
     "timeout": 1200
   },
   "sessions": {
+    "c-arena_alloc": [
+      {
+        "elapsed_s": 148.954967,
+        "finished": "2026-12-18T14:54:24.516368+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        if ((void *)(b + 1) <= p && p < (void *)((uint8_t *)b + b->size)) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    Block *prev = NULL;\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        prev = cur;\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t old_payload = b->size - align_up(sizeof(Block), ALIGNMENT);\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    size_t needed = total - b->size;\n    if (b->next && b->next->free && b->next->size >= needed) {\n        size_t take = needed;\n        size_t rem = b->next->size - take;\n        if (rem >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *nb = b->next;\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = rem;\n            newb->free = 1;\n            newb->next = nb->next;\n            b->size = total;\n            b->next = newb;\n        } else {\n            b->size += b->next->size;\n            b->next = b->next->next;\n        }\n        return p;\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    memcpy(q, p, old_payload < n ? old_payload : n);\n    arena_free(p);\n    return q;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 148.229454,
+          "usage": [
+            {
+              "answer_tokens": 1073,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1074,
+              "deadline": false,
+              "limit": 32505,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        if ((void *)(b + 1) <= p && p < (void *)((uint8_t *)b + b->size)) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    Block *prev = NULL;\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        prev = cur;\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t old_payload = b->size - align_up(sizeof(Block), ALIGNMENT);\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    size_t needed = total - b->size;\n    if (b->next && b->next->free && b->next->size >= needed) {\n        size_t take = needed;\n        size_t rem = b->next->size - take;\n        if (rem >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *nb = b->next;\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = rem;\n            newb->free = 1;\n            newb->next = nb->next;\n            b->size = total;\n            b->next = newb;\n        } else {\n            b->size += b->next->size;\n            b->next = b->next->next;\n        }\n        return p;\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    memcpy(q, p, old_payload < n ? old_payload : n);\n    arena_free(p);\n    return q;\n}\n```"
+      },
+      {
+        "elapsed_s": 245.759888,
+        "finished": "2026-12-18T14:58:30.277236+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        if ((void *)(b + 1) <= p && p < (void *)((uint8_t *)b + b->size)) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    Block *prev = NULL;\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        prev = cur;\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t old_payload = b->size - align_up(sizeof(Block), ALIGNMENT);\n    size_t total = align_up(sizeof(Block), ALIGNMENT) + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    size_t needed = total - b->size;\n    if (b->next && b->next->free && b->next->size >= needed) {\n        size_t take = needed;\n        size_t rem = b->next->size - take;\n        if (rem >= align_up(sizeof(Block), ALIGNMENT) + ALIGNMENT) {\n            Block *nb = b->next;\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = rem;\n            newb->free = 1;\n            newb->next = nb->next;\n            b->size = total;\n            b->next = newb;\n        } else {\n            b->size += b->next->size;\n            b->next = b->next->next;\n        }\n        return p;\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    memcpy(q, p, old_payload < n ? old_payload : n);\n    arena_free(p);\n    return q;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nstatic size_t header_size(void) {\n    return align_up(sizeof(Block), ALIGNMENT);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        void *payload = (void *)(b + 1);\n        void *end = (void *)((uint8_t *)b + b->size);\n        if (payload <= p && p < end) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t hdr = header_size();\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= hdr + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t hdr = header_size();\n    size_t old_payload = b->size - hdr;\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= hdr + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    if (b->next && b->next->free) {\n        size_t needed = total - b->size;\n        if (b->next->size >= needed) {\n            size_t rem = b->next->size - needed;\n            if (rem >= hdr + ALIGNMENT) {\n                Block *nb = b->next;\n                Block *newb = (Block *)((uint8_t *)b + total);\n                newb->size = rem;\n                newb->free = 1;\n                newb->next = nb->next;\n                b->size = total;\n                b->next = newb;\n            } else {\n                b->size += b->next->size;\n                b->next = b->next->next;\n            }\n            return p;\n        }\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    size_t copy = old_payload < n ? old_payload : n;\n    memcpy(q, p, copy);\n    arena_free(p);\n    return q;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 244.946612,
+          "usage": [
+            {
+              "answer_tokens": 1073,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1074,
+              "deadline": false,
+              "limit": 31401,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nstatic size_t header_size(void) {\n    return align_up(sizeof(Block), ALIGNMENT);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        void *payload = (void *)(b + 1);\n        void *end = (void *)((uint8_t *)b + b->size);\n        if (payload <= p && p < end) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t hdr = header_size();\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= hdr + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t hdr = header_size();\n    size_t old_payload = b->size - hdr;\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= hdr + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    if (b->next && b->next->free) {\n        size_t needed = total - b->size;\n        if (b->next->size >= needed) {\n            size_t rem = b->next->size - needed;\n            if (rem >= hdr + ALIGNMENT) {\n                Block *nb = b->next;\n                Block *newb = (Block *)((uint8_t *)b + total);\n                newb->size = rem;\n                newb->free = 1;\n                newb->next = nb->next;\n                b->size = total;\n                b->next = newb;\n            } else {\n                b->size += b->next->size;\n                b->next = b->next->next;\n            }\n            return p;\n        }\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    size_t copy = old_payload < n ? old_payload : n;\n    memcpy(q, p, copy);\n    arena_free(p);\n    return q;\n}\n```"
+      },
+      {
+        "elapsed_s": 188.401941,
+        "finished": "2026-12-18T15:01:38.680391+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `void *arena_alloc(size_t n)`. Write a complete fixed-buffer allocator, four functions in one code block:\nvoid arena_init(void *buf, size_t size); void *arena_alloc(size_t n); void arena_free(void *p); void *arena_realloc(void *p, size_t n);\narena_init hands the allocator a buffer and resets all state. All bookkeeping must live inside that buffer; do not call malloc. arena_alloc returns memory suitably aligned for any type (_Alignof(max_align_t)), or NULL if the request cannot be satisfied; arena_alloc(0) returns NULL. arena_free(NULL) is a no-op. Freed blocks must be reusable, and a freed block must merge with a free neighbour on either side so that later large requests can use the combined space. arena_realloc behaves like realloc, and when the block immediately after p is free and large enough it must grow into that neighbour and return p unchanged rather than moving the data. Contents up to the smaller of the old and new sizes are preserved.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nstatic size_t header_size(void) {\n    return align_up(sizeof(Block), ALIGNMENT);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        void *payload = (void *)(b + 1);\n        void *end = (void *)((uint8_t *)b + b->size);\n        if (payload <= p && p < end) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t hdr = header_size();\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= hdr + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t hdr = header_size();\n    size_t old_payload = b->size - hdr;\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= hdr + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    if (b->next && b->next->free) {\n        size_t needed = total - b->size;\n        if (b->next->size >= needed) {\n            size_t rem = b->next->size - needed;\n            if (rem >= hdr + ALIGNMENT) {\n                Block *nb = b->next;\n                Block *newb = (Block *)((uint8_t *)b + total);\n                newb->size = rem;\n                newb->free = 1;\n                newb->next = nb->next;\n                b->size = total;\n                b->next = newb;\n            } else {\n                b->size += b->next->size;\n                b->next = b->next->next;\n            }\n            return p;\n        }\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    size_t copy = old_payload < n ? old_payload : n;\n    memcpy(q, p, copy);\n    arena_free(p);\n    return q;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nstatic size_t header_size(void) {\n    return align_up(sizeof(Block), ALIGNMENT);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        void *payload = (void *)(b + 1);\n        void *end = (void *)((uint8_t *)b + b->size);\n        if (payload <= p && p < end) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t hdr = header_size();\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= hdr + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n        b = prev;\n    }\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t hdr = header_size();\n    size_t old_payload = b->size - hdr;\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= hdr + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    if (b->next && b->next->free) {\n        size_t needed = total - b->size;\n        if (b->next->size >= needed) {\n            size_t rem = b->next->size - needed;\n            if (rem >= hdr + ALIGNMENT) {\n                Block *nb = b->next;\n                Block *newb = (Block *)((uint8_t *)b + total);\n                newb->size = rem;\n                newb->free = 1;\n                newb->next = nb->next;\n                b->size = total;\n                b->next = newb;\n            } else {\n                b->size += b->next->size;\n                b->next = b->next->next;\n            }\n            return p;\n        }\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    size_t copy = old_payload < n ? old_payload : n;\n    memcpy(q, p, copy);\n    arena_free(p);\n    return q;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 187.722803,
+          "usage": [
+            {
+              "answer_tokens": 1078,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1079,
+              "deadline": false,
+              "limit": 31394,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <string.h>\n\n#define ALIGNMENT _Alignof(max_align_t)\n\ntypedef struct Block {\n    size_t size;      /* total bytes occupied by this block, including header */\n    int free;\n    struct Block *next;\n} Block;\n\nstatic Block *head = NULL;\nstatic uint8_t *base = NULL;\nstatic size_t total_size = 0;\n\nstatic size_t align_up(size_t v, size_t a) {\n    return (v + a - 1) & ~(a - 1);\n}\n\nstatic size_t header_size(void) {\n    return align_up(sizeof(Block), ALIGNMENT);\n}\n\nvoid arena_init(void *buf, size_t size) {\n    base = (uint8_t *)buf;\n    total_size = size;\n    head = (Block *)base;\n    head->size = size;\n    head->free = 1;\n    head->next = NULL;\n}\n\nstatic Block *find_block(void *p) {\n    Block *b = head;\n    while (b) {\n        void *payload = (void *)(b + 1);\n        void *end = (void *)((uint8_t *)b + b->size);\n        if (payload <= p && p < end) {\n            return b;\n        }\n        b = b->next;\n    }\n    return NULL;\n}\n\nvoid *arena_alloc(size_t n) {\n    if (n == 0) return NULL;\n\n    size_t hdr = header_size();\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    Block *cur = head;\n    while (cur) {\n        if (cur->free && cur->size >= total) {\n            size_t remainder = cur->size - total;\n            if (remainder >= hdr + ALIGNMENT) {\n                Block *newb = (Block *)((uint8_t *)cur + total);\n                newb->size = remainder;\n                newb->free = 1;\n                newb->next = cur->next;\n                cur->size = total;\n                cur->free = 0;\n                cur->next = newb;\n            } else {\n                cur->free = 0;\n            }\n            return (void *)(cur + 1);\n        }\n        cur = cur->next;\n    }\n    return NULL;\n}\n\nvoid arena_free(void *p) {\n    if (p == NULL) return;\n    Block *b = find_block(p);\n    if (!b || b->free) return;\n    b->free = 1;\n\n    /* merge with previous */\n    Block *prev = head;\n    while (prev && prev->next != b) prev = prev->next;\n    if (prev && prev->free) {\n        prev->size += b->size;\n        prev->next = b->next;\n        b = prev;\n    }\n\n    /* merge with next */\n    if (b->next && b->next->free) {\n        b->size += b->next->size;\n        b->next = b->next->next;\n    }\n}\n\nvoid *arena_realloc(void *p, size_t n) {\n    if (p == NULL) return arena_alloc(n);\n    if (n == 0) {\n        arena_free(p);\n        return NULL;\n    }\n\n    Block *b = find_block(p);\n    if (!b) return NULL;\n\n    size_t hdr = header_size();\n    size_t old_payload = b->size - hdr;\n    size_t total = hdr + align_up(n, ALIGNMENT);\n\n    if (b->size >= total) {\n        size_t remainder = b->size - total;\n        if (remainder >= hdr + ALIGNMENT) {\n            Block *newb = (Block *)((uint8_t *)b + total);\n            newb->size = remainder;\n            newb->free = 1;\n            newb->next = b->next;\n            b->size = total;\n            b->next = newb;\n        }\n        return p;\n    }\n\n    if (b->next && b->next->free) {\n        size_t needed = total - b->size;\n        if (b->next->size >= needed) {\n            size_t rem = b->next->size - needed;\n            if (rem >= hdr + ALIGNMENT) {\n                Block *nb = b->next;\n                Block *newb = (Block *)((uint8_t *)b + total);\n                newb->size = rem;\n                newb->free = 1;\n                newb->next = nb->next;\n                b->size = total;\n                b->next = newb;\n            } else {\n                b->size += b->next->size;\n                b->next = b->next->next;\n            }\n            return p;\n        }\n    }\n\n    void *q = arena_alloc(n);\n    if (!q) return NULL;\n    size_t copy = old_payload < n ? old_payload : n;\n    memcpy(q, p, copy);\n    arena_free(p);\n    return q;\n}\n```"
+      }
+    ],
+    "c-atoi_strict": [
+      {
+        "elapsed_s": 24.94611,
+        "finished": "2026-12-18T14:46:27.044164+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "malformed": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `int atoi_strict(const char *s, int *out)`. Parses an optionally negative decimal integer from s into out. Returns 0 on success, -1 if s is not exactly one valid integer (empty, junk, trailing chars). No overflow tests.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <ctype.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (!s || !out) return -1;\n\n    const char *p = s;\n    int neg = 0;\n\n    if (*p == '-') {\n        neg = 1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (!isdigit((unsigned char)*p)) return -1;\n\n    int val = 0;\n    while (isdigit((unsigned char)*p)) {\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0') return -1;\n\n    *out = neg ? -val : val;\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 24.536106,
+          "usage": [
+            {
+              "answer_tokens": 165,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 166,
+              "deadline": false,
+              "limit": 32665,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <ctype.h>\n\nint atoi_strict(const char *s, int *out) {\n    if (!s || !out) return -1;\n\n    const char *p = s;\n    int neg = 0;\n\n    if (*p == '-') {\n        neg = 1;\n        p++;\n    } else if (*p == '+') {\n        p++;\n    }\n\n    if (!isdigit((unsigned char)*p)) return -1;\n\n    int val = 0;\n    while (isdigit((unsigned char)*p)) {\n        val = val * 10 + (*p - '0');\n        p++;\n    }\n\n    if (*p != '\\0') return -1;\n\n    *out = neg ? -val : val;\n    return 0;\n}\n```"
+      }
+    ],
     "c-binary_search": [
       {
         "elapsed_s": 20.328365,
@@ -462,6 +619,125 @@
         "submission": "```c\n#include <stdbool.h>\n\nint count_words(const char *s) {\n    int count = 0;\n    bool in_word = false;\n\n    while (*s) {\n        if (*s == ' ') {\n            in_word = false;\n        } else if (!in_word) {\n            in_word = true;\n            count++;\n        }\n        s++;\n    }\n\n    return count;\n}\n```"
       }
     ],
+    "c-csv_field": [
+      {
+        "elapsed_s": 71.353094,
+        "finished": "2026-12-18T14:49:32.230790+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n    size_t out_len = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int field_started = 0;\n        int match = (current_idx == idx);\n        const char *field_start = p;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                        continue;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                        continue;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            } else {\n                if (c == '\"') {\n                    if (!field_started) {\n                        in_quotes = 1;\n                        field_started = 1;\n                        p++;\n                        continue;\n                    } else {\n                        // Quote inside unquoted field: treat as literal\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = c;\n                            out_len++;\n                        }\n                        p++;\n                        continue;\n                    }\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 70.572024,
+          "usage": [
+            {
+              "answer_tokens": 508,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 509,
+              "deadline": false,
+              "limit": 32602,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n    size_t out_len = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int field_started = 0;\n        int match = (current_idx == idx);\n        const char *field_start = p;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                        continue;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                        continue;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            } else {\n                if (c == '\"') {\n                    if (!field_started) {\n                        in_quotes = 1;\n                        field_started = 1;\n                        p++;\n                        continue;\n                    } else {\n                        // Quote inside unquoted field: treat as literal\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = c;\n                            out_len++;\n                        }\n                        p++;\n                        continue;\n                    }\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 72.594625,
+        "finished": "2026-12-18T14:50:44.826190+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n    size_t out_len = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int field_started = 0;\n        int match = (current_idx == idx);\n        const char *field_start = p;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                        continue;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                        continue;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            } else {\n                if (c == '\"') {\n                    if (!field_started) {\n                        in_quotes = 1;\n                        field_started = 1;\n                        p++;\n                        continue;\n                    } else {\n                        // Quote inside unquoted field: treat as literal\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = c;\n                            out_len++;\n                        }\n                        p++;\n                        continue;\n                    }\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                    continue;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int match = (current_idx == idx);\n        size_t out_len = 0;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            } else {\n                if (c == '\"') {\n                    in_quotes = 1;\n                    p++;\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 71.801406,
+          "usage": [
+            {
+              "answer_tokens": 403,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 404,
+              "deadline": false,
+              "limit": 32063,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int match = (current_idx == idx);\n        size_t out_len = 0;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            } else {\n                if (c == '\"') {\n                    in_quotes = 1;\n                    p++;\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 70.733323,
+        "finished": "2026-12-18T14:51:55.560329+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int csv_field(const char *line, int idx, char *out, size_t cap)`. Extracts field idx (0-based) from one RFC-4180 CSV line into out (NUL-terminated, truncated to cap-1 chars). Quoted fields may contain commas and doubled quotes '\"\"' which unescape to a single quote. Returns the field's unescaped length, or -1 if idx is out of range. cap is at least one. Write an empty string on out-of-range indexes. An empty line represents one empty field.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int match = (current_idx == idx);\n        size_t out_len = 0;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            } else {\n                if (c == '\"') {\n                    in_quotes = 1;\n                    p++;\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int match = (current_idx == idx);\n        size_t out_len = 0;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            } else {\n                if (c == '\"') {\n                    in_quotes = 1;\n                    p++;\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 69.979015,
+          "usage": [
+            {
+              "answer_tokens": 403,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 404,
+              "deadline": false,
+              "limit": 32161,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n#include <stddef.h>\n\nint csv_field(const char *line, int idx, char *out, size_t cap) {\n    if (idx < 0) {\n        if (cap > 0) out[0] = '\\0';\n        return -1;\n    }\n\n    const char *p = line;\n    int current_idx = 0;\n\n    while (1) {\n        int in_quotes = 0;\n        int match = (current_idx == idx);\n        size_t out_len = 0;\n\n        while (*p) {\n            char c = *p;\n\n            if (in_quotes) {\n                if (c == '\"') {\n                    if (*(p + 1) == '\"') {\n                        if (match) {\n                            if (out_len < cap - 1) out[out_len] = '\"';\n                            out_len++;\n                        }\n                        p += 2;\n                    } else {\n                        in_quotes = 0;\n                        p++;\n                    }\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            } else {\n                if (c == '\"') {\n                    in_quotes = 1;\n                    p++;\n                } else if (c == ',') {\n                    p++;\n                    break;\n                } else {\n                    if (match) {\n                        if (out_len < cap - 1) out[out_len] = c;\n                        out_len++;\n                    }\n                    p++;\n                }\n            }\n        }\n\n        if (match) {\n            if (cap > 0) out[out_len] = '\\0';\n            return (int)out_len;\n        }\n\n        if (*p == '\\0') {\n            if (cap > 0) out[0] = '\\0';\n            return -1;\n        }\n\n        current_idx++;\n    }\n}\n```"
+      }
+    ],
     "c-fizzbuzz": [
       {
         "elapsed_s": 18.09044,
@@ -500,6 +776,122 @@
         },
         "round": 1,
         "submission": "```c\n#include <stdio.h>\n\nconst char *fizzbuzz(int n) {\n    static char buf[32];\n    if (n % 15 == 0) return \"FizzBuzz\";\n    if (n % 3 == 0) return \"Fizz\";\n    if (n % 5 == 0) return \"Buzz\";\n    snprintf(buf, sizeof(buf), \"%d\", n);\n    return buf;\n}\n```"
+      }
+    ],
+    "c-glob_match": [
+      {
+        "elapsed_s": 26.207528,
+        "finished": "2026-12-18T14:46:53.252410+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdbool.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0' && *str == '\\0';\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 25.595085,
+          "usage": [
+            {
+              "answer_tokens": 168,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 169,
+              "deadline": false,
+              "limit": 32661,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stdbool.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0' && *str == '\\0';\n}\n```"
+      },
+      {
+        "elapsed_s": 28.506069,
+        "finished": "2026-12-18T14:47:21.759318+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stdbool.h>\n\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0' && *str == '\\0';\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0';\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 27.958946,
+          "usage": [
+            {
+              "answer_tokens": 155,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 156,
+              "deadline": false,
+              "limit": 32462,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0';\n}\n```"
+      },
+      {
+        "elapsed_s": 28.219194,
+        "finished": "2026-12-18T14:47:49.979190+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int glob_match(const char *pat, const char *str)`. Returns 1 if str matches the shell-style pattern pat, else 0. '*' matches any sequence (including empty), '?' matches exactly one character. All other characters match literally. The whole string must match.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0';\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0';\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 27.61768,
+          "usage": [
+            {
+              "answer_tokens": 155,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 156,
+              "deadline": false,
+              "limit": 32468,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\nint glob_match(const char *pat, const char *str) {\n    const char *star_pat = NULL;\n    const char *star_str = NULL;\n\n    while (*str) {\n        if (*pat == '?' || *pat == *str) {\n            pat++;\n            str++;\n        } else if (*pat == '*') {\n            star_pat = pat;\n            star_str = str;\n            pat++;\n        } else if (star_pat) {\n            pat = star_pat + 1;\n            star_str++;\n            str = star_str;\n        } else {\n            return 0;\n        }\n    }\n\n    while (*pat == '*') {\n        pat++;\n    }\n\n    return *pat == '\\0';\n}\n```"
       }
     ],
     "c-is_prime": [
@@ -857,6 +1249,46 @@
         "submission": "```c\n#include <string.h>\n\nvoid reverse_string(char *s) {\n    size_t len = strlen(s);\n    for (size_t i = 0; i < len / 2; i++) {\n        char tmp = s[i];\n        s[i] = s[len - 1 - i];\n        s[len - 1 - i] = tmp;\n    }\n}\n```"
       }
     ],
+    "c-ring": [
+      {
+        "elapsed_s": 28.391253,
+        "finished": "2026-12-18T14:46:02.097337+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `void ring_init(Ring *r); int ring_push(Ring *r, int v); int ring_pop(Ring *r, int *out)`. Circular buffer, capacity 8, FIFO. Include this exact definition in your code: typedef struct { int data[8]; int head; int count; } Ring; push returns 0 on success, -1 when full; pop returns 0 on success, -1 when empty. Pushes after pops must reuse freed slots (wraparound).\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n\ntypedef struct { int data[8]; int head; int count; } Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) return -1;\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) return -1;\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 28.027,
+          "usage": [
+            {
+              "answer_tokens": 183,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 184,
+              "deadline": false,
+              "limit": 32614,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n\ntypedef struct { int data[8]; int head; int count; } Ring;\n\nvoid ring_init(Ring *r) {\n    r->head = 0;\n    r->count = 0;\n}\n\nint ring_push(Ring *r, int v) {\n    if (r->count == 8) return -1;\n    int tail = (r->head + r->count) % 8;\n    r->data[tail] = v;\n    r->count++;\n    return 0;\n}\n\nint ring_pop(Ring *r, int *out) {\n    if (r->count == 0) return -1;\n    *out = r->data[r->head];\n    r->head = (r->head + 1) % 8;\n    r->count--;\n    return 0;\n}\n```"
+      }
+    ],
     "c-rot13": [
       {
         "elapsed_s": 16.091163,
@@ -895,6 +1327,46 @@
         },
         "round": 1,
         "submission": "```c\n#include <ctype.h>\n\nvoid rot13(char *s) {\n    for (char *p = s; *p; ++p) {\n        if (isalpha((unsigned char)*p)) {\n            char base = islower((unsigned char)*p) ? 'a' : 'A';\n            *p = (char)((*p - base + 13) % 26 + base);\n        }\n    }\n}\n```"
+      }
+    ],
+    "c-rpn_eval": [
+      {
+        "elapsed_s": 30.896756,
+        "finished": "2026-12-18T14:48:20.876904+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in C11: `double rpn_eval(const char *expr)`. Evaluates a space-separated Reverse Polish Notation expression of non-negative integers and operators + - * /. Returns the result as a double. Input is always valid and non-empty.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr) {\n    double stack[1024];\n    int top = 0;\n    char *copy = strdup(expr);\n    char *token = strtok(copy, \" \");\n\n    while (token != NULL) {\n        if (isdigit((unsigned char)token[0])) {\n            stack[top++] = atof(token);\n        } else {\n            double b = stack[--top];\n            double a = stack[--top];\n            switch (token[0]) {\n                case '+': stack[top++] = a + b; break;\n                case '-': stack[top++] = a - b; break;\n                case '*': stack[top++] = a * b; break;\n                case '/': stack[top++] = a / b; break;\n            }\n        }\n        token = strtok(NULL, \" \");\n    }\n\n    free(copy);\n    return stack[0];\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 30.485416,
+          "usage": [
+            {
+              "answer_tokens": 216,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 217,
+              "deadline": false,
+              "limit": 32673,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stdlib.h>\n#include <string.h>\n#include <ctype.h>\n\ndouble rpn_eval(const char *expr) {\n    double stack[1024];\n    int top = 0;\n    char *copy = strdup(expr);\n    char *token = strtok(copy, \" \");\n\n    while (token != NULL) {\n        if (isdigit((unsigned char)token[0])) {\n            stack[top++] = atof(token);\n        } else {\n            double b = stack[--top];\n            double a = stack[--top];\n            switch (token[0]) {\n                case '+': stack[top++] = a + b; break;\n                case '-': stack[top++] = a - b; break;\n                case '*': stack[top++] = a * b; break;\n                case '/': stack[top++] = a / b; break;\n            }\n        }\n        token = strtok(NULL, \" \");\n    }\n\n    free(copy);\n    return stack[0];\n}\n```"
       }
     ],
     "c-stack": [
@@ -1051,6 +1523,806 @@
         },
         "round": 3,
         "submission": "```c\n#include <ctype.h>\n\nvoid trim(char *s) {\n    if (s == NULL) return;\n\n    char *start = s;\n    while (*start == ' ' || *start == '\\t' || *start == '\\n') {\n        start++;\n    }\n\n    if (*start == '\\0') {\n        *s = '\\0';\n        return;\n    }\n\n    char *end = start;\n    while (*end) {\n        end++;\n    }\n    end--;\n\n    while (end > start && (*end == ' ' || *end == '\\t' || *end == '\\n')) {\n        end--;\n    }\n\n    char *dst = s;\n    while (start <= end) {\n        *dst++ = *start++;\n    }\n    *dst = '\\0';\n}\n```"
+      }
+    ],
+    "c-utf8_next": [
+      {
+        "elapsed_s": 65.235174,
+        "finished": "2026-12-18T15:02:43.916652+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 64.677036,
+          "usage": [
+            {
+              "answer_tokens": 417,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 418,
+              "deadline": false,
+              "limit": 32561,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+      },
+      {
+        "elapsed_s": 80.03636,
+        "finished": "2026-12-18T15:04:03.954173+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nYour last submission:\n```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 79.478603,
+          "usage": [
+            {
+              "answer_tokens": 417,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 418,
+              "deadline": false,
+              "limit": 32100,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+      },
+      {
+        "elapsed_s": 77.319004,
+        "finished": "2026-12-18T15:05:21.274402+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 3, column 39.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11: `int utf8_next(const unsigned char *s, size_t n, uint32_t *cp)`. Decodes the first UTF-8 character in the n bytes at s. On success writes the code point to *cp and returns how many bytes it consumed (1-4). Returns -1 if the input is not strictly valid UTF-8, leaving *cp untouched. Strict means rejecting: overlong encodings (any code point not using its shortest form), UTF-16 surrogates U+D800-U+DFFF, anything above U+10FFFF, the obsolete 5- and 6-byte forms, a continuation byte in the leading position, bad continuation bytes, and sequences truncated by n. Needs <stdint.h>.\nReply with only a C code block. No main function, no tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nBasic execution or expected output failed. C compilation failed at line 3, column 39.\nYour last submission:\n```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 76.770531,
+          "usage": [
+            {
+              "answer_tokens": 417,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 418,
+              "deadline": false,
+              "limit": 32080,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```c\n#include <stdint.h>\n\nint utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {\n    if (n == 0) return -1;\n\n    unsigned char lead = s[0];\n    int len;\n    uint32_t val;\n\n    if (lead < 0x80) {\n        len = 1;\n        val = lead;\n    } else if ((lead & 0xE0) == 0xC0) {\n        len = 2;\n        val = lead & 0x1F;\n    } else if ((lead & 0xF0) == 0xE0) {\n        len = 3;\n        val = lead & 0x0F;\n    } else if ((lead & 0xF8) == 0xF0) {\n        len = 4;\n        val = lead & 0x07;\n    } else {\n        return -1;\n    }\n\n    if (n < (size_t)len) return -1;\n\n    for (int i = 1; i < len; i++) {\n        if ((s[i] & 0xC0) != 0x80) return -1;\n        val = (val << 6) | (s[i] & 0x3F);\n    }\n\n    if (val > 0x10FFFF) return -1;\n    if (val >= 0xD800 && val <= 0xDFFF) return -1;\n\n    switch (len) {\n        case 2: if (val < 0x80) return -1; break;\n        case 3: if (val < 0x800) return -1; break;\n        case 4: if (val < 0x10000) return -1; break;\n    }\n\n    *cp = val;\n    return len;\n}\n```"
+      }
+    ],
+    "python-csv_column_sum": [
+      {
+        "elapsed_s": 14.726118,
+        "finished": "2026-12-18T15:08:20.421725+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def csv_column_sum(path, col):` Reads the CSV file at path (first row is a header). Returns the sum of the numeric values in column col as a float.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.reader(f)\n        header = next(reader)\n        if isinstance(col, str):\n            idx = header.index(col)\n        else:\n            idx = col\n        for row in reader:\n            total += float(row[idx])\n    return total\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 14.223036,
+          "usage": [
+            {
+              "answer_tokens": 87,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 88,
+              "deadline": false,
+              "limit": 32685,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport csv\n\ndef csv_column_sum(path, col):\n    total = 0.0\n    with open(path, newline='') as f:\n        reader = csv.reader(f)\n        header = next(reader)\n        if isinstance(col, str):\n            idx = header.index(col)\n        else:\n            idx = col\n        for row in reader:\n            total += float(row[idx])\n    return total\n```"
+      }
+    ],
+    "python-deep_get": [
+      {
+        "elapsed_s": 11.213634,
+        "finished": "2026-12-18T15:08:05.694538+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def deep_get(d, path, default=None):` Follows a dotted path through nested dicts (deep_get({'a': {'b': 1}}, 'a.b') == 1). Returns default if any key is missing or a non-dict is encountered mid-path.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef deep_get(d, path, default=None):\n    current = d\n    for key in path.split('.'):\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.880188,
+          "usage": [
+            {
+              "answer_tokens": 56,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 57,
+              "deadline": false,
+              "limit": 32665,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef deep_get(d, path, default=None):\n    current = d\n    for key in path.split('.'):\n        if not isinstance(current, dict) or key not in current:\n            return default\n        current = current[key]\n    return current\n```"
+      }
+    ],
+    "python-flatten": [
+      {
+        "elapsed_s": 7.302208,
+        "finished": "2026-12-18T15:05:28.577811+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def flatten(lst):` Flattens a list of lists one level deep. Elements of the inner lists keep their order and type.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.983165,
+          "usage": [
+            {
+              "answer_tokens": 24,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 25,
+              "deadline": false,
+              "limit": 32694,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef flatten(lst):\n    return [item for sublist in lst for item in sublist]\n```"
+      }
+    ],
+    "python-is_valid_ipv4": [
+      {
+        "elapsed_s": 17.807275,
+        "finished": "2026-12-18T15:06:33.111499+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.397608,
+          "usage": [
+            {
+              "answer_tokens": 94,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 95,
+              "deadline": false,
+              "limit": 32674,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+      },
+      {
+        "elapsed_s": 24.845824,
+        "finished": "2026-12-18T15:06:57.958288+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef is_valid_ipv4(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part or not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 24.41529,
+          "usage": [
+            {
+              "answer_tokens": 109,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 110,
+              "deadline": false,
+              "limit": 32542,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part or not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+      },
+      {
+        "elapsed_s": 21.558683,
+        "finished": "2026-12-18T15:07:19.518284+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def is_valid_ipv4(s):` Returns True if s is a dotted-quad IPv4 address: four decimal octets 0-255, no leading zeros unless the octet is exactly '0'. Otherwise False.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\ndef is_valid_ipv4(s):\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part or not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef is_valid_ipv4(s):\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part or not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 21.146195,
+          "usage": [
+            {
+              "answer_tokens": 109,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 110,
+              "deadline": false,
+              "limit": 32513,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ndef is_valid_ipv4(s):\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part or not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if not (0 <= int(part) <= 255):\n            return False\n    return True\n```"
+      }
+    ],
+    "python-json_diff": [
+      {
+        "elapsed_s": 23.583914,
+        "finished": "2026-12-18T15:09:38.313320+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def json_diff(a, b):` Compares two JSON-like structures (dicts, lists, scalars). Returns a sorted list of dotted key paths where they differ: changed scalar/list values, keys present in only one side. Dicts are recursed into; lists and scalars are compared as whole values. Empty list means identical.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef json_diff(a, b):\n    diffs = []\n\n    def _diff(x, y, path):\n        if isinstance(x, dict) and isinstance(y, dict):\n            keys = set(x.keys()) | set(y.keys())\n            for key in keys:\n                new_path = f\"{path}.{key}\" if path else key\n                if key not in x:\n                    diffs.append(new_path)\n                elif key not in y:\n                    diffs.append(new_path)\n                else:\n                    _diff(x[key], y[key], new_path)\n        else:\n            if x != y:\n                diffs.append(path)\n\n    _diff(a, b, \"\")\n    return sorted(diffs)\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 23.230381,
+          "usage": [
+            {
+              "answer_tokens": 145,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 146,
+              "deadline": false,
+              "limit": 32653,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef json_diff(a, b):\n    diffs = []\n\n    def _diff(x, y, path):\n        if isinstance(x, dict) and isinstance(y, dict):\n            keys = set(x.keys()) | set(y.keys())\n            for key in keys:\n                new_path = f\"{path}.{key}\" if path else key\n                if key not in x:\n                    diffs.append(new_path)\n                elif key not in y:\n                    diffs.append(new_path)\n                else:\n                    _diff(x[key], y[key], new_path)\n        else:\n            if x != y:\n                diffs.append(path)\n\n    _diff(a, b, \"\")\n    return sorted(diffs)\n```"
+      }
+    ],
+    "python-lru_cache": [
+      {
+        "elapsed_s": 23.432026,
+        "finished": "2026-12-18T15:09:14.727894+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `class LRUCache:` A fixed-capacity LRU cache. __init__(self, capacity) with capacity >= 1; get(self, key, default=None) returns the value (marking it most-recently-used) or default; put(self, key, value) inserts/updates (marking most-recently-used) and evicts the least-recently-used item when over capacity.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key, default=None):\n        if key not in self.cache:\n            return default\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 23.080763,
+          "usage": [
+            {
+              "answer_tokens": 147,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 148,
+              "deadline": false,
+              "limit": 32637,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key, default=None):\n        if key not in self.cache:\n            return default\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```"
+      }
+    ],
+    "python-merge_intervals": [
+      {
+        "elapsed_s": 19.191894,
+        "finished": "2026-12-18T15:07:38.711250+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def merge_intervals(intervals):` intervals is a list of [start, end] pairs (start <= end, any order). Returns the merged list of non-overlapping intervals sorted by start. Touching intervals merge ([1,4] and [4,5] -> [1,5]).\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [list(sorted_intervals[0])]\n    for current in sorted_intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            last[1] = max(last[1], current[1])\n        else:\n            merged.append(list(current))\n    return merged\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 18.866435,
+          "usage": [
+            {
+              "answer_tokens": 108,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 109,
+              "deadline": false,
+              "limit": 32658,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [list(sorted_intervals[0])]\n    for current in sorted_intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            last[1] = max(last[1], current[1])\n        else:\n            merged.append(list(current))\n    return merged\n```"
+      }
+    ],
+    "python-parse_json_safely": [
+      {
+        "elapsed_s": 9.540744,
+        "finished": "2026-12-18T15:05:38.119530+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.078504,
+          "usage": [
+            {
+              "answer_tokens": 39,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 40,
+              "deadline": false,
+              "limit": 32693,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```"
+      },
+      {
+        "elapsed_s": 10.947314,
+        "finished": "2026-12-18T15:05:49.067914+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError):\n        return None\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.482549,
+          "usage": [
+            {
+              "answer_tokens": 42,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 43,
+              "deadline": false,
+              "limit": 32616,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+      },
+      {
+        "elapsed_s": 11.756885,
+        "finished": "2026-12-18T15:06:00.825795+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 52.94
+        },
+        "prompt": "Implement in Python 3: `def parse_json_safely(s):` Parses s as JSON and returns the resulting object. Returns None if s is not valid JSON.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 11.278295,
+          "usage": [
+            {
+              "answer_tokens": 42,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 43,
+              "deadline": false,
+              "limit": 32599,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\nimport json\n\ndef parse_json_safely(s):\n    try:\n        return json.loads(s)\n    except (json.JSONDecodeError, TypeError, ValueError):\n        return None\n```"
+      }
+    ],
+    "python-path_glob": [
+      {
+        "elapsed_s": 187.586134,
+        "finished": "2026-12-18T15:12:45.900710+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 30.77
+        },
+        "prompt": "Implement in Python 3: `def match(pattern, path):` Returns True if a glob pattern matches a whole path. Paths are separated by '/'. '?' matches exactly one character but never '/'. '*' matches zero or more characters but never '/'. A path segment that is exactly '**' matches zero or more whole segments, so 'a/**/b' matches 'a/b' as well as 'a/x/y/b'. Square brackets are a character class matching one character: '[abc]', ranges like '[a-z]', and '[!...]' for negation; a class never matches '/'. A backslash escapes the next character so it is treated literally. The whole path must match, not a prefix. Do not use fnmatch, glob or pathlib.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef match(pattern, path):\n    def parse_class(pat, i):\n        # pat[i] == '['\n        j = i + 1\n        neg = False\n        if j < len(pat) and pat[j] == '!':\n            neg = True\n            j += 1\n        chars = set()\n        while j < len(pat) and pat[j] != ']':\n            c = pat[j]\n            j += 1\n            if j < len(pat) and pat[j] == '-' and j + 1 < len(pat) and pat[j + 1] != ']':\n                start = c\n                end = pat[j + 1]\n                j += 2\n                for code in range(ord(start), ord(end) + 1):\n                    chars.add(chr(code))\n            else:\n                chars.add(c)\n        if j >= len(pat):\n            return None  # malformed\n        return j + 1, neg, chars\n\n    def compile_pattern(pat):\n        # returns list of segments; each segment is list of tokens\n        # token: ('lit', ch), ('q',), ('star',), ('class', neg, chars)\n        segments = []\n        cur = []\n        i = 0\n        n = len(pat)\n        while i < n:\n            c = pat[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    return None\n                cur.append(('lit', pat[i + 1]))\n                i += 2\n            elif c == '[':\n                res = parse_class(pat, i)\n                if res is None:\n                    return None\n                i, neg, chars = res\n                cur.append(('class', neg, chars))\n            elif c == '?':\n                cur.append(('q',))\n                i += 1\n            elif c == '*':\n                cur.append(('star',))\n                i += 1\n            elif c == '/':\n                segments.append(cur)\n                cur = []\n                i += 1\n            else:\n                cur.append(('lit', c))\n                i += 1\n        segments.append(cur)\n        return segments\n\n    def match_segment(seg_tokens, s):\n        # DP over tokens and string s (s has no '/')\n        m = len(seg_tokens)\n        n = len(s)\n        # dp[j] = match after processing some tokens, having consumed j chars\n        dp = [False] * (n + 1)\n        dp[0] = True\n        for tok in seg_tokens:\n            new = [False] * (n + 1)\n            kind = tok[0]\n            if kind == 'lit':\n                ch = tok[1]\n                for j in range(n):\n                    if dp[j] and s[j] == ch:\n                        new[j + 1] = True\n            elif kind == 'q':\n                for j in range(n):\n                    if dp[j]:\n                        new[j + 1] = True\n            elif kind == 'star':\n                # zero or more chars, none can be '/' (s has none)\n                reachable = False\n                for j in range(n + 1):\n                    if dp[j]:\n                        reachable = True\n                    if reachable:\n                        new[j] = True\n            elif kind == 'class':\n                neg, chars = tok[1], tok[2]\n                for j in range(n):\n                    if dp[j]:\n                        c = s[j]\n                        inside = c in chars\n                        if (not neg and inside) or (neg and not inside):\n                            new[j + 1] = True\n            dp = new\n        return dp[n]\n\n    segs = compile_pattern(pattern)\n    if segs is None:\n        return False\n\n    parts = path.split('/')\n    # Count '**' segments (exactly the token sequence [('star',)])\n    dstar_indices = [idx for idx, seg in enumerate(segs) if len(seg) == 1 and seg[0][0] == 'star']\n\n    if not dstar_indices:\n        if len(segs) != len(parts):\n            return False\n        return all(match_segment(seg, part) for seg, part in zip(segs, parts))\n\n    first = dstar_indices[0]\n    last = dstar_indices[-1]\n    num_dstar = len(dstar_indices)\n\n    # prefix before first '**'\n    prefix = segs[:first]\n    # suffix after last '**'\n    suffix = segs[last + 1:]\n    fixed_middle = segs[first + 1:last]  # segments between first and last '**'\n\n    if len(parts) < len(prefix) + len(suffix):\n        return False\n\n    # match prefix\n    for i, seg in enumerate(prefix):\n        if not match_segment(seg, parts[i]):\n            return False\n\n    # match suffix\n    for k, seg in enumerate(suffix):\n        idx = len(parts) - len(suffix) + k\n        if not match_segment(seg, parts[idx]):\n            return False\n\n    middle_parts = parts[len(prefix): len(parts) - len(suffix)]\n\n    if not fixed_middle:\n        # only '**' segments between prefix and suffix; they can cover any middle parts\n        return True\n\n    # match fixed_middle as a contiguous subsequence of middle_parts\n    fm_len = len(fixed_middle)\n    mp_len = len(middle_parts)\n    if mp_len < fm_len:\n        return False\n    for start in range(mp_len - fm_len + 1):\n        ok = True\n        for j, seg in enumerate(fixed_middle):\n            if not match_segment(seg, middle_parts[start + j]):\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 186.85393,
+          "usage": [
+            {
+              "answer_tokens": 1243,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1244,
+              "deadline": false,
+              "limit": 32574,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef match(pattern, path):\n    def parse_class(pat, i):\n        # pat[i] == '['\n        j = i + 1\n        neg = False\n        if j < len(pat) and pat[j] == '!':\n            neg = True\n            j += 1\n        chars = set()\n        while j < len(pat) and pat[j] != ']':\n            c = pat[j]\n            j += 1\n            if j < len(pat) and pat[j] == '-' and j + 1 < len(pat) and pat[j + 1] != ']':\n                start = c\n                end = pat[j + 1]\n                j += 2\n                for code in range(ord(start), ord(end) + 1):\n                    chars.add(chr(code))\n            else:\n                chars.add(c)\n        if j >= len(pat):\n            return None  # malformed\n        return j + 1, neg, chars\n\n    def compile_pattern(pat):\n        # returns list of segments; each segment is list of tokens\n        # token: ('lit', ch), ('q',), ('star',), ('class', neg, chars)\n        segments = []\n        cur = []\n        i = 0\n        n = len(pat)\n        while i < n:\n            c = pat[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    return None\n                cur.append(('lit', pat[i + 1]))\n                i += 2\n            elif c == '[':\n                res = parse_class(pat, i)\n                if res is None:\n                    return None\n                i, neg, chars = res\n                cur.append(('class', neg, chars))\n            elif c == '?':\n                cur.append(('q',))\n                i += 1\n            elif c == '*':\n                cur.append(('star',))\n                i += 1\n            elif c == '/':\n                segments.append(cur)\n                cur = []\n                i += 1\n            else:\n                cur.append(('lit', c))\n                i += 1\n        segments.append(cur)\n        return segments\n\n    def match_segment(seg_tokens, s):\n        # DP over tokens and string s (s has no '/')\n        m = len(seg_tokens)\n        n = len(s)\n        # dp[j] = match after processing some tokens, having consumed j chars\n        dp = [False] * (n + 1)\n        dp[0] = True\n        for tok in seg_tokens:\n            new = [False] * (n + 1)\n            kind = tok[0]\n            if kind == 'lit':\n                ch = tok[1]\n                for j in range(n):\n                    if dp[j] and s[j] == ch:\n                        new[j + 1] = True\n            elif kind == 'q':\n                for j in range(n):\n                    if dp[j]:\n                        new[j + 1] = True\n            elif kind == 'star':\n                # zero or more chars, none can be '/' (s has none)\n                reachable = False\n                for j in range(n + 1):\n                    if dp[j]:\n                        reachable = True\n                    if reachable:\n                        new[j] = True\n            elif kind == 'class':\n                neg, chars = tok[1], tok[2]\n                for j in range(n):\n                    if dp[j]:\n                        c = s[j]\n                        inside = c in chars\n                        if (not neg and inside) or (neg and not inside):\n                            new[j + 1] = True\n            dp = new\n        return dp[n]\n\n    segs = compile_pattern(pattern)\n    if segs is None:\n        return False\n\n    parts = path.split('/')\n    # Count '**' segments (exactly the token sequence [('star',)])\n    dstar_indices = [idx for idx, seg in enumerate(segs) if len(seg) == 1 and seg[0][0] == 'star']\n\n    if not dstar_indices:\n        if len(segs) != len(parts):\n            return False\n        return all(match_segment(seg, part) for seg, part in zip(segs, parts))\n\n    first = dstar_indices[0]\n    last = dstar_indices[-1]\n    num_dstar = len(dstar_indices)\n\n    # prefix before first '**'\n    prefix = segs[:first]\n    # suffix after last '**'\n    suffix = segs[last + 1:]\n    fixed_middle = segs[first + 1:last]  # segments between first and last '**'\n\n    if len(parts) < len(prefix) + len(suffix):\n        return False\n\n    # match prefix\n    for i, seg in enumerate(prefix):\n        if not match_segment(seg, parts[i]):\n            return False\n\n    # match suffix\n    for k, seg in enumerate(suffix):\n        idx = len(parts) - len(suffix) + k\n        if not match_segment(seg, parts[idx]):\n            return False\n\n    middle_parts = parts[len(prefix): len(parts) - len(suffix)]\n\n    if not fixed_middle:\n        # only '**' segments between prefix and suffix; they can cover any middle parts\n        return True\n\n    # match fixed_middle as a contiguous subsequence of middle_parts\n    fm_len = len(fixed_middle)\n    mp_len = len(middle_parts)\n    if mp_len < fm_len:\n        return False\n    for start in range(mp_len - fm_len + 1):\n        ok = True\n        for j, seg in enumerate(fixed_middle):\n            if not match_segment(seg, middle_parts[start + j]):\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n```"
+      },
+      {
+        "elapsed_s": 210.872035,
+        "finished": "2026-12-18T15:16:16.774382+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 30.77
+        },
+        "prompt": "Implement in Python 3: `def match(pattern, path):` Returns True if a glob pattern matches a whole path. Paths are separated by '/'. '?' matches exactly one character but never '/'. '*' matches zero or more characters but never '/'. A path segment that is exactly '**' matches zero or more whole segments, so 'a/**/b' matches 'a/b' as well as 'a/x/y/b'. Square brackets are a character class matching one character: '[abc]', ranges like '[a-z]', and '[!...]' for negation; a class never matches '/'. A backslash escapes the next character so it is treated literally. The whole path must match, not a prefix. Do not use fnmatch, glob or pathlib.\nReply with only a Python code block. No tests, no explanation.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```python\ndef match(pattern, path):\n    def parse_class(pat, i):\n        # pat[i] == '['\n        j = i + 1\n        neg = False\n        if j < len(pat) and pat[j] == '!':\n            neg = True\n            j += 1\n        chars = set()\n        while j < len(pat) and pat[j] != ']':\n            c = pat[j]\n            j += 1\n            if j < len(pat) and pat[j] == '-' and j + 1 < len(pat) and pat[j + 1] != ']':\n                start = c\n                end = pat[j + 1]\n                j += 2\n                for code in range(ord(start), ord(end) + 1):\n                    chars.add(chr(code))\n            else:\n                chars.add(c)\n        if j >= len(pat):\n            return None  # malformed\n        return j + 1, neg, chars\n\n    def compile_pattern(pat):\n        # returns list of segments; each segment is list of tokens\n        # token: ('lit', ch), ('q',), ('star',), ('class', neg, chars)\n        segments = []\n        cur = []\n        i = 0\n        n = len(pat)\n        while i < n:\n            c = pat[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    return None\n                cur.append(('lit', pat[i + 1]))\n                i += 2\n            elif c == '[':\n                res = parse_class(pat, i)\n                if res is None:\n                    return None\n                i, neg, chars = res\n                cur.append(('class', neg, chars))\n            elif c == '?':\n                cur.append(('q',))\n                i += 1\n            elif c == '*':\n                cur.append(('star',))\n                i += 1\n            elif c == '/':\n                segments.append(cur)\n                cur = []\n                i += 1\n            else:\n                cur.append(('lit', c))\n                i += 1\n        segments.append(cur)\n        return segments\n\n    def match_segment(seg_tokens, s):\n        # DP over tokens and string s (s has no '/')\n        m = len(seg_tokens)\n        n = len(s)\n        # dp[j] = match after processing some tokens, having consumed j chars\n        dp = [False] * (n + 1)\n        dp[0] = True\n        for tok in seg_tokens:\n            new = [False] * (n + 1)\n            kind = tok[0]\n            if kind == 'lit':\n                ch = tok[1]\n                for j in range(n):\n                    if dp[j] and s[j] == ch:\n                        new[j + 1] = True\n            elif kind == 'q':\n                for j in range(n):\n                    if dp[j]:\n                        new[j + 1] = True\n            elif kind == 'star':\n                # zero or more chars, none can be '/' (s has none)\n                reachable = False\n                for j in range(n + 1):\n                    if dp[j]:\n                        reachable = True\n                    if reachable:\n                        new[j] = True\n            elif kind == 'class':\n                neg, chars = tok[1], tok[2]\n                for j in range(n):\n                    if dp[j]:\n                        c = s[j]\n                        inside = c in chars\n                        if (not neg and inside) or (neg and not inside):\n                            new[j + 1] = True\n            dp = new\n        return dp[n]\n\n    segs = compile_pattern(pattern)\n    if segs is None:\n        return False\n\n    parts = path.split('/')\n    # Count '**' segments (exactly the token sequence [('star',)])\n    dstar_indices = [idx for idx, seg in enumerate(segs) if len(seg) == 1 and seg[0][0] == 'star']\n\n    if not dstar_indices:\n        if len(segs) != len(parts):\n            return False\n        return all(match_segment(seg, part) for seg, part in zip(segs, parts))\n\n    first = dstar_indices[0]\n    last = dstar_indices[-1]\n    num_dstar = len(dstar_indices)\n\n    # prefix before first '**'\n    prefix = segs[:first]\n    # suffix after last '**'\n    suffix = segs[last + 1:]\n    fixed_middle = segs[first + 1:last]  # segments between first and last '**'\n\n    if len(parts) < len(prefix) + len(suffix):\n        return False\n\n    # match prefix\n    for i, seg in enumerate(prefix):\n        if not match_segment(seg, parts[i]):\n            return False\n\n    # match suffix\n    for k, seg in enumerate(suffix):\n        idx = len(parts) - len(suffix) + k\n        if not match_segment(seg, parts[idx]):\n            return False\n\n    middle_parts = parts[len(prefix): len(parts) - len(suffix)]\n\n    if not fixed_middle:\n        # only '**' segments between prefix and suffix; they can cover any middle parts\n        return True\n\n    # match fixed_middle as a contiguous subsequence of middle_parts\n    fm_len = len(fixed_middle)\n    mp_len = len(middle_parts)\n    if mp_len < fm_len:\n        return False\n    for start in range(mp_len - fm_len + 1):\n        ok = True\n        for j, seg in enumerate(fixed_middle):\n            if not match_segment(seg, middle_parts[start + j]):\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef match(pattern, path):\n    def parse_class(pat, i):\n        # pat[i] == '['\n        j = i + 1\n        neg = False\n        if j < len(pat) and pat[j] == '!':\n            neg = True\n            j += 1\n        chars = set()\n        while j < len(pat) and pat[j] != ']':\n            c = pat[j]\n            j += 1\n            if j < len(pat) and pat[j] == '-' and j + 1 < len(pat) and pat[j + 1] != ']':\n                start = c\n                end = pat[j + 1]\n                j += 2\n                for code in range(ord(start), ord(end) + 1):\n                    chars.add(chr(code))\n            else:\n                chars.add(c)\n        if j >= len(pat):\n            return None  # malformed\n        return j + 1, neg, chars\n\n    def compile_pattern(pat):\n        # returns list of segments; each segment is list of tokens\n        # token: ('lit', ch), ('q',), ('star',), ('class', neg, chars)\n        segments = []\n        cur = []\n        i = 0\n        n = len(pat)\n        while i < n:\n            c = pat[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    return None\n                cur.append(('lit', pat[i + 1]))\n                i += 2\n            elif c == '[':\n                res = parse_class(pat, i)\n                if res is None:\n                    return None\n                i, neg, chars = res\n                cur.append(('class', neg, chars))\n            elif c == '?':\n                cur.append(('q',))\n                i += 1\n            elif c == '*':\n                cur.append(('star',))\n                i += 1\n            elif c == '/':\n                segments.append(cur)\n                cur = []\n                i += 1\n            else:\n                cur.append(('lit', c))\n                i += 1\n        segments.append(cur)\n        return segments\n\n    def match_segment(seg_tokens, s):\n        # DP over tokens and string s (s has no '/')\n        m = len(seg_tokens)\n        n = len(s)\n        # dp[j] = match after processing some tokens, having consumed j chars\n        dp = [False] * (n + 1)\n        dp[0] = True\n        for tok in seg_tokens:\n            new = [False] * (n + 1)\n            kind = tok[0]\n            if kind == 'lit':\n                ch = tok[1]\n                for j in range(n):\n                    if dp[j] and s[j] == ch:\n                        new[j + 1] = True\n            elif kind == 'q':\n                for j in range(n):\n                    if dp[j]:\n                        new[j + 1] = True\n            elif kind == 'star':\n                # zero or more chars, none can be '/' (s has none)\n                reachable = False\n                for j in range(n + 1):\n                    if dp[j]:\n                        reachable = True\n                    if reachable:\n                        new[j] = True\n            elif kind == 'class':\n                neg, chars = tok[1], tok[2]\n                for j in range(n):\n                    if dp[j]:\n                        c = s[j]\n                        inside = c in chars\n                        if (not neg and inside) or (neg and not inside):\n                            new[j + 1] = True\n            dp = new\n        return dp[n]\n\n    segs = compile_pattern(pattern)\n    if segs is None:\n        return False\n\n    parts = path.split('/')\n    # Count '**' segments (exactly the token sequence [('star',)])\n    dstar_indices = [idx for idx, seg in enumerate(segs) if len(seg) == 1 and seg[0][0] == 'star']\n\n    if not dstar_indices:\n        if len(segs) != len(parts):\n            return False\n        return all(match_segment(seg, part) for seg, part in zip(segs, parts))\n\n    first = dstar_indices[0]\n    last = dstar_indices[-1]\n    num_dstar = len(dstar_indices)\n\n    # prefix before first '**'\n    prefix = segs[:first]\n    # suffix after last '**'\n    suffix = segs[last + 1:]\n    fixed_middle = segs[first + 1:last]  # segments between first and last '**'\n\n    if len(parts) < len(prefix) + len(suffix):\n        return False\n\n    # match prefix\n    for i, seg in enumerate(prefix):\n        if not match_segment(seg, parts[i]):\n            return False\n\n    # match suffix\n    for k, seg in enumerate(suffix):\n        idx = len(parts) - len(suffix) + k\n        if not match_segment(seg, parts[idx]):\n            return False\n\n    middle_parts = parts[len(prefix): len(parts) - len(suffix)]\n\n    if not fixed_middle:\n        # only '**' segments between prefix and suffix; they can cover any middle parts\n        return True\n\n    # match fixed_middle as a contiguous subsequence of middle_parts\n    fm_len = len(fixed_middle)\n    mp_len = len(middle_parts)\n    if mp_len < fm_len:\n        return False\n    for start in range(mp_len - fm_len + 1):\n        ok = True\n        for j, seg in enumerate(fixed_middle):\n            if not match_segment(seg, middle_parts[start + j]):\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 210.119531,
+          "usage": [
+            {
+              "answer_tokens": 1243,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 1244,
+              "deadline": false,
+              "limit": 31300,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ndef match(pattern, path):\n    def parse_class(pat, i):\n        # pat[i] == '['\n        j = i + 1\n        neg = False\n        if j < len(pat) and pat[j] == '!':\n            neg = True\n            j += 1\n        chars = set()\n        while j < len(pat) and pat[j] != ']':\n            c = pat[j]\n            j += 1\n            if j < len(pat) and pat[j] == '-' and j + 1 < len(pat) and pat[j + 1] != ']':\n                start = c\n                end = pat[j + 1]\n                j += 2\n                for code in range(ord(start), ord(end) + 1):\n                    chars.add(chr(code))\n            else:\n                chars.add(c)\n        if j >= len(pat):\n            return None  # malformed\n        return j + 1, neg, chars\n\n    def compile_pattern(pat):\n        # returns list of segments; each segment is list of tokens\n        # token: ('lit', ch), ('q',), ('star',), ('class', neg, chars)\n        segments = []\n        cur = []\n        i = 0\n        n = len(pat)\n        while i < n:\n            c = pat[i]\n            if c == '\\\\':\n                if i + 1 >= n:\n                    return None\n                cur.append(('lit', pat[i + 1]))\n                i += 2\n            elif c == '[':\n                res = parse_class(pat, i)\n                if res is None:\n                    return None\n                i, neg, chars = res\n                cur.append(('class', neg, chars))\n            elif c == '?':\n                cur.append(('q',))\n                i += 1\n            elif c == '*':\n                cur.append(('star',))\n                i += 1\n            elif c == '/':\n                segments.append(cur)\n                cur = []\n                i += 1\n            else:\n                cur.append(('lit', c))\n                i += 1\n        segments.append(cur)\n        return segments\n\n    def match_segment(seg_tokens, s):\n        # DP over tokens and string s (s has no '/')\n        m = len(seg_tokens)\n        n = len(s)\n        # dp[j] = match after processing some tokens, having consumed j chars\n        dp = [False] * (n + 1)\n        dp[0] = True\n        for tok in seg_tokens:\n            new = [False] * (n + 1)\n            kind = tok[0]\n            if kind == 'lit':\n                ch = tok[1]\n                for j in range(n):\n                    if dp[j] and s[j] == ch:\n                        new[j + 1] = True\n            elif kind == 'q':\n                for j in range(n):\n                    if dp[j]:\n                        new[j + 1] = True\n            elif kind == 'star':\n                # zero or more chars, none can be '/' (s has none)\n                reachable = False\n                for j in range(n + 1):\n                    if dp[j]:\n                        reachable = True\n                    if reachable:\n                        new[j] = True\n            elif kind == 'class':\n                neg, chars = tok[1], tok[2]\n                for j in range(n):\n                    if dp[j]:\n                        c = s[j]\n                        inside = c in chars\n                        if (not neg and inside) or (neg and not inside):\n                            new[j + 1] = True\n            dp = new\n        return dp[n]\n\n    segs = compile_pattern(pattern)\n    if segs is None:\n        return False\n\n    parts = path.split('/')\n    # Count '**' segments (exactly the token sequence [('star',)])\n    dstar_indices = [idx for idx, seg in enumerate(segs) if len(seg) == 1 and seg[0][0] == 'star']\n\n    if not dstar_indices:\n        if len(segs) != len(parts):\n            return False\n        return all(match_segment(seg, part) for seg, part in zip(segs, parts))\n\n    first = dstar_indices[0]\n    last = dstar_indices[-1]\n    num_dstar = len(dstar_indices)\n\n    # prefix before first '**'\n    prefix = segs[:first]\n    # suffix after last '**'\n    suffix = segs[last + 1:]\n    fixed_middle = segs[first + 1:last]  # segments between first and last '**'\n\n    if len(parts) < len(prefix) + len(suffix):\n        return False\n\n    # match prefix\n    for i, seg in enumerate(prefix):\n        if not match_segment(seg, parts[i]):\n            return False\n\n    # match suffix\n    for k, seg in enumerate(suffix):\n        idx = len(parts) - len(suffix) + k\n        if not match_segment(seg, parts[idx]):\n            return False\n\n    middle_parts = parts[len(prefix): len(parts) - len(suffix)]\n\n    if not fixed_middle:\n        # only '**' segments between prefix and suffix; they can cover any middle parts\n        return True\n\n    # match fixed_middle as a contiguous subsequence of middle_parts\n    fm_len = len(fixed_middle)\n    mp_len = len(middle_parts)\n    if mp_len < fm_len:\n        return False\n    for start in range(mp_len - fm_len + 1):\n        ok = True\n        for j, seg in enumerate(fixed_middle):\n            if not match_segment(seg, middle_parts[start + j]):\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n```"
+      }
+    ],
+    "python-run_length_encode": [
+      {
+        "elapsed_s": 15.767222,
+        "finished": "2026-12-18T15:07:54.479530+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def run_length_encode(s):` Returns run-length encoding of s as a list of (char, count) tuples.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    result.append((current_char, count))\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 15.45122,
+          "usage": [
+            {
+              "answer_tokens": 95,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 96,
+              "deadline": false,
+              "limit": 32698,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\ndef run_length_encode(s):\n    if not s:\n        return []\n    result = []\n    current_char = s[0]\n    count = 1\n    for char in s[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    result.append((current_char, count))\n    return result\n```"
+      }
+    ],
+    "python-top_k_words": [
+      {
+        "elapsed_s": 14.476385,
+        "finished": "2026-12-18T15:06:15.303223+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def top_k_words(text, k):` Words are maximal runs of ASCII letters, case-insensitive. Returns a list of (word, count) tuples for the k most frequent words, most frequent first, ties broken alphabetically, words lowercased.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text)\n    counts = Counter(word.lower() for word in words)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:k]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 14.117885,
+          "usage": [
+            {
+              "answer_tokens": 71,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 72,
+              "deadline": false,
+              "limit": 32670,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nimport re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    words = re.findall(r'[a-zA-Z]+', text)\n    counts = Counter(word.lower() for word in words)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:k]\n```"
+      }
+    ],
+    "python-topological_sort": [
+      {
+        "elapsed_s": 30.871909,
+        "finished": "2026-12-18T15:08:51.294657+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Implement in Python 3: `def topological_sort(deps):` deps maps each node (str) to a list of nodes it depends on. Returns a list of all nodes in an order where every node comes after its dependencies. Returns None if the graph has a cycle (including self-dependencies). Nodes mentioned only as dependencies are included.\nReply with only a Python code block. No tests, no explanation.",
+        "response": {
+          "answers": [
+            "```python\nfrom collections import deque\n\ndef topological_sort(deps):\n    nodes = set(deps.keys())\n    for deps_list in deps.values():\n        nodes.update(deps_list)\n    \n    adj = {node: [] for node in nodes}\n    in_degree = {node: 0 for node in nodes}\n    \n    for node, deps_list in deps.items():\n        for dep in deps_list:\n            adj[dep].append(node)\n            in_degree[node] += 1\n            \n    queue = deque([node for node in nodes if in_degree[node] == 0])\n    result = []\n    \n    while queue:\n        current = queue.popleft()\n        result.append(current)\n        for neighbor in adj[current]:\n            in_degree[neighbor] -= 1\n            if in_degree[neighbor] == 0:\n                queue.append(neighbor)\n                \n    if len(result) != len(nodes):\n        return None\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 30.505247,
+          "usage": [
+            {
+              "answer_tokens": 214,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 215,
+              "deadline": false,
+              "limit": 32658,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```python\nfrom collections import deque\n\ndef topological_sort(deps):\n    nodes = set(deps.keys())\n    for deps_list in deps.values():\n        nodes.update(deps_list)\n    \n    adj = {node: [] for node in nodes}\n    in_degree = {node: 0 for node in nodes}\n    \n    for node, deps_list in deps.items():\n        for dep in deps_list:\n            adj[dep].append(node)\n            in_degree[node] += 1\n            \n    queue = deque([node for node in nodes if in_degree[node] == 0])\n    result = []\n    \n    while queue:\n        current = queue.popleft()\n        result.append(current)\n        for neighbor in adj[current]:\n            in_degree[neighbor] -= 1\n            if in_degree[neighbor] == 0:\n                queue.append(neighbor)\n                \n    if len(result) != len(nodes):\n        return None\n    return result\n```"
       }
     ]
   },
