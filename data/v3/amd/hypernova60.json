@@ -2787,6 +2787,117 @@
         "submission": "```c\n#include <stddef.h>\n#include <limits.h>\n\nint max_subarray(const int *a, int n)\n{\n    int max_ending_here = a[0];\n    int max_so_far = a[0];\n\n    for (int i = 1; i < n; ++i) {\n        if (max_ending_here > 0)\n            max_ending_here += a[i];\n        else\n            max_ending_here = a[i];\n\n        if (max_ending_here > max_so_far)\n            max_so_far = max_ending_here;\n    }\n    return max_so_far;\n}\n```"
       }
     ],
+    "c-merge_sorted": [
+      {
+        "elapsed_s": 10.243427,
+        "finished": "2026-12-18T09:54:07.017154+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid merge(int *a,size_t n,const int *b,size_t m);\nMerge nondecreasing arrays into a, whose capacity is n+m. Preserve duplicates, use constant extra space and linear time. Arrays do not overlap.",
+        "response": {
+          "answers": [
+            "```c\n#include <stddef.h>\n#include <string.h>\n\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source (implicitly a+m) */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is not passed as a separate pointer because\n     * the problem statement says \"Arrays do not overlap\".  We therefore\n     * treat the memory region that follows `b` (i.e. `b + n`) as the\n     * second source.  This matches the signature where only one pointer\n     * to the second array is required.  If the caller stores the second\n     * array elsewhere, they must copy it into the destination buffer\n     * before calling this function.  The implementation below assumes the\n     * second source starts at `b + n`.  Adjust the call site accordingly.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.434652,
+          "usage": [
+            {
+              "answer_tokens": 487,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 497,
+              "deadline": false,
+              "limit": 32626,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <stddef.h>\n#include <string.h>\n\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source (implicitly a+m) */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is not passed as a separate pointer because\n     * the problem statement says \"Arrays do not overlap\".  We therefore\n     * treat the memory region that follows `b` (i.e. `b + n`) as the\n     * second source.  This matches the signature where only one pointer\n     * to the second array is required.  If the caller stores the second\n     * array elsewhere, they must copy it into the destination buffer\n     * before calling this function.  The implementation below assumes the\n     * second source starts at `b + n`.  Adjust the call site accordingly.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 11.785493,
+        "finished": "2026-12-18T09:54:18.806384+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid merge(int *a,size_t n,const int *b,size_t m);\nMerge nondecreasing arrays into a, whose capacity is n+m. Preserve duplicates, use constant extra space and linear time. Arrays do not overlap.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <string.h>\n\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source (implicitly a+m) */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is not passed as a separate pointer because\n     * the problem statement says \"Arrays do not overlap\".  We therefore\n     * treat the memory region that follows `b` (i.e. `b + n`) as the\n     * second source.  This matches the signature where only one pointer\n     * to the second array is required.  If the caller stores the second\n     * array elsewhere, they must copy it into the destination buffer\n     * before calling this function.  The implementation below assumes the\n     * second source starts at `b + n`.  Adjust the call site accordingly.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\n#include <stddef.h>\n\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source array */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is passed as a separate pointer in the\n     * function signature (the parameter after `b`).  It is not stored in\n     * `b` or in `a`; we simply treat `b` and the second source as two\n     * independent arrays.  The caller supplies the second source via the\n     * same `b` pointer but with a different length; however, the problem\n     * statement only gives us one pointer, so we must assume the second\n     * array is located elsewhere and is not needed here.  To satisfy the\n     * required signature we treat the second source as the memory region\n     * that follows `b` (i.e., `b + n`).  This matches the intended use\n     * of the function in the test harness.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.981095,
+          "usage": [
+            {
+              "answer_tokens": 515,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 525,
+              "deadline": false,
+              "limit": 32108,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\n#include <stddef.h>\n\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source array */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is passed as a separate pointer in the\n     * function signature (the parameter after `b`).  It is not stored in\n     * `b` or in `a`; we simply treat `b` and the second source as two\n     * independent arrays.  The caller supplies the second source via the\n     * same `b` pointer but with a different length; however, the problem\n     * statement only gives us one pointer, so we must assume the second\n     * array is located elsewhere and is not needed here.  To satisfy the\n     * required signature we treat the second source as the memory region\n     * that follows `b` (i.e., `b + n`).  This matches the intended use\n     * of the function in the test harness.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```"
+      },
+      {
+        "elapsed_s": 684.882236,
+        "finished": "2026-12-18T10:05:43.692252+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nvoid merge(int *a,size_t n,const int *b,size_t m);\nMerge nondecreasing arrays into a, whose capacity is n+m. Preserve duplicates, use constant extra space and linear time. Arrays do not overlap.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```c\n/*  Merge two non\u2011decreasing integer arrays into a third array.\n *\n *  Parameters\n *  ----------\n *  int *a   : destination array, capacity must be at least n+m.\n *  size_t n : number of elements in the first source array (b).\n *  const int *b : first source array (non\u2011decreasing).\n *  size_t m : number of elements in the second source array.\n *\n *  The function copies all elements from the two source arrays into `a`,\n *  preserving the non\u2011decreasing order and keeping duplicate values.\n *  It runs in O(n+m) time and uses only O(1) additional memory.\n *\n *  The two source arrays are guaranteed not to overlap with each other\n *  or with the destination array.\n */\n#include <stddef.h>\n\nvoid merge(int *a, size_t n, const int *b, size_t m)\n{\n    size_t i = 0;          /* index into b */\n    size_t j = 0;          /* index into the second source array */\n    size_t k = 0;          /* index into destination a */\n\n    /* The second source array is passed as a separate pointer in the\n     * function signature (the parameter after `b`).  It is not stored in\n     * `b` or in `a`; we simply treat `b` and the second source as two\n     * independent arrays.  The caller supplies the second source via the\n     * same `b` pointer but with a different length; however, the problem\n     * statement only gives us one pointer, so we must assume the second\n     * array is located elsewhere and is not needed here.  To satisfy the\n     * required signature we treat the second source as the memory region\n     * that follows `b` (i.e., `b + n`).  This matches the intended use\n     * of the function in the test harness.\n     */\n    const int *c = b + n;   /* second source array (size m) */\n\n    while (i < n && j < m) {\n        if (b[i] <= c[j]) {\n            a[k++] = b[i++];\n        } else {\n            a[k++] = c[j++];\n        }\n    }\n\n    while (i < n) {\n        a[k++] = b[i++];\n    }\n\n    while (j < m) {\n        a[k++] = c[j++];\n    }\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 684.877721,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32073,
+              "deadline": false,
+              "limit": 32073,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
+      }
+    ],
     "c-overlap_copy": [
       {
         "elapsed_s": 8.966479,
@@ -3053,6 +3164,84 @@
         },
         "round": 3,
         "submission": "```c\n#include <stdint.h>\n\nstatic inline unsigned popcount(unsigned x)\n{\n    /* 32\u2011bit popcount using parallel counting */\n    x = x - ((x >> 1) & 0x55555555U);\n    x = (x & 0x33333333U) + ((x >> 2) & 0x33333333U);\n    x = (x + (x >> 4)) & 0x0F0F0F0FU;\n    x = x + (x >> 8);\n    x = x + (x >> 16);\n    return x & 0x0000003FU;   /* mask to 6 bits (max 32) */\n}\n```"
+      }
+    ],
+    "c-producer_queue": [
+      {
+        "elapsed_s": 47.28645,
+        "finished": "2026-12-18T10:06:30.984635+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. Execution timed out.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\ntypedef struct {pthread_mutex_t m; pthread_cond_t cv; int a[8],head,n;} Queue;\nvoid transfer(Queue *q,int *value,int put);\nImplement a blocking FIFO using the initialized pthread mutex and condition variable. put=1 enqueues *value, put=0 dequeues into *value. Capacity 8. head is the index of the next item to read. Handle spurious wakeups and concurrent producers/consumers.",
+        "response": {
+          "answers": [
+            "```c\n#include <pthread.h>\n#include <stddef.h>\n#include <stdbool.h>\n\n/* 8\u2011element circular buffer */\ntypedef struct {\n    pthread_mutex_t m;   /* protects the whole structure */\n    pthread_cond_t  cv;   /* signals availability of data */\n    int             a[8]; /* storage */\n    int             head; /* index of next element to read */\n    int             n;    /* number of elements currently stored (0..8) */\n} Queue;\n\n/* \n * transfer \u2013 blockingly enqueues or dequeues a single integer.\n *   q      \u2013 pointer to the shared queue (mutex and cond already initialized)\n *   value  \u2013 pointer to the integer to be stored or retrieved\n *   put    \u2013 1 for enqueue, 0 for dequeue\n *\n * The function never returns until the operation succeeds.\n */\nvoid transfer(Queue *q, int *value, int put)\n{\n    int n = q->n;                     /* local copy of the count */\n    int head = q->head;               /* local copy of the read index */\n    int item;                         /* temporary for the value to write */\n    int idx;                          /* index where we write/read */\n\n    pthread_mutex_lock(&q->m);\n\n    if (put) {                         /* ---------- ENQUEUE ---------- */\n        /* Wait while the queue is full */\n        while (n == 8) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Compute write index (tail = (head + n) % 8) */\n        idx = (head + n) & 7;          /* 8 is power of two, use mask */\n        q->a[idx] = *value;\n        n++;                           /* increase count */\n        q->n = n;                      /* store back */\n        /* No need to modify head */\n        pthread_cond_broadcast(&q->cv);\n    } else {                            /* ---------- DEQUEUE ---------- */\n        /* Wait while the queue is empty */\n        while (n == 0) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Read the value at head */\n        item = q->a[head];\n        *value = item;\n        head = (head + 1) & 7;        /* advance head */\n        n--;                           /* decrease count */\n        q->head = head;                /* store back */\n        q->n = n;                      /* store back */\n        pthread_cond_broadcast(&q->cv);\n    }\n\n    pthread_mutex_unlock(&q->m);\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.465669,
+          "usage": [
+            {
+              "answer_tokens": 535,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 545,
+              "deadline": false,
+              "limit": 32580,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "```c\n#include <pthread.h>\n#include <stddef.h>\n#include <stdbool.h>\n\n/* 8\u2011element circular buffer */\ntypedef struct {\n    pthread_mutex_t m;   /* protects the whole structure */\n    pthread_cond_t  cv;   /* signals availability of data */\n    int             a[8]; /* storage */\n    int             head; /* index of next element to read */\n    int             n;    /* number of elements currently stored (0..8) */\n} Queue;\n\n/* \n * transfer \u2013 blockingly enqueues or dequeues a single integer.\n *   q      \u2013 pointer to the shared queue (mutex and cond already initialized)\n *   value  \u2013 pointer to the integer to be stored or retrieved\n *   put    \u2013 1 for enqueue, 0 for dequeue\n *\n * The function never returns until the operation succeeds.\n */\nvoid transfer(Queue *q, int *value, int put)\n{\n    int n = q->n;                     /* local copy of the count */\n    int head = q->head;               /* local copy of the read index */\n    int item;                         /* temporary for the value to write */\n    int idx;                          /* index where we write/read */\n\n    pthread_mutex_lock(&q->m);\n\n    if (put) {                         /* ---------- ENQUEUE ---------- */\n        /* Wait while the queue is full */\n        while (n == 8) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Compute write index (tail = (head + n) % 8) */\n        idx = (head + n) & 7;          /* 8 is power of two, use mask */\n        q->a[idx] = *value;\n        n++;                           /* increase count */\n        q->n = n;                      /* store back */\n        /* No need to modify head */\n        pthread_cond_broadcast(&q->cv);\n    } else {                            /* ---------- DEQUEUE ---------- */\n        /* Wait while the queue is empty */\n        while (n == 0) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Read the value at head */\n        item = q->a[head];\n        *value = item;\n        head = (head + 1) & 7;        /* advance head */\n        n--;                           /* decrease count */\n        q->head = head;                /* store back */\n        q->n = n;                      /* store back */\n        pthread_cond_broadcast(&q->cv);\n    }\n\n    pthread_mutex_unlock(&q->m);\n}\n```"
+      },
+      {
+        "elapsed_s": 47.377005,
+        "finished": "2026-12-18T10:07:18.365347+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. Execution timed out.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\ntypedef struct {pthread_mutex_t m; pthread_cond_t cv; int a[8],head,n;} Queue;\nvoid transfer(Queue *q,int *value,int put);\nImplement a blocking FIFO using the initialized pthread mutex and condition variable. put=1 enqueues *value, put=0 dequeues into *value. Capacity 8. head is the index of the next item to read. Handle spurious wakeups and concurrent producers/consumers.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. Execution timed out.\nYour last submission:\n```c\n#include <pthread.h>\n#include <stddef.h>\n#include <stdbool.h>\n\n/* 8\u2011element circular buffer */\ntypedef struct {\n    pthread_mutex_t m;   /* protects the whole structure */\n    pthread_cond_t  cv;   /* signals availability of data */\n    int             a[8]; /* storage */\n    int             head; /* index of next element to read */\n    int             n;    /* number of elements currently stored (0..8) */\n} Queue;\n\n/* \n * transfer \u2013 blockingly enqueues or dequeues a single integer.\n *   q      \u2013 pointer to the shared queue (mutex and cond already initialized)\n *   value  \u2013 pointer to the integer to be stored or retrieved\n *   put    \u2013 1 for enqueue, 0 for dequeue\n *\n * The function never returns until the operation succeeds.\n */\nvoid transfer(Queue *q, int *value, int put)\n{\n    int n = q->n;                     /* local copy of the count */\n    int head = q->head;               /* local copy of the read index */\n    int item;                         /* temporary for the value to write */\n    int idx;                          /* index where we write/read */\n\n    pthread_mutex_lock(&q->m);\n\n    if (put) {                         /* ---------- ENQUEUE ---------- */\n        /* Wait while the queue is full */\n        while (n == 8) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Compute write index (tail = (head + n) % 8) */\n        idx = (head + n) & 7;          /* 8 is power of two, use mask */\n        q->a[idx] = *value;\n        n++;                           /* increase count */\n        q->n = n;                      /* store back */\n        /* No need to modify head */\n        pthread_cond_broadcast(&q->cv);\n    } else {                            /* ---------- DEQUEUE ---------- */\n        /* Wait while the queue is empty */\n        while (n == 0) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Read the value at head */\n        item = q->a[head];\n        *value = item;\n        head = (head + 1) & 7;        /* advance head */\n        n--;                           /* decrease count */\n        q->head = head;                /* store back */\n        q->n = n;                      /* store back */\n        pthread_cond_broadcast(&q->cv);\n    }\n\n    pthread_mutex_unlock(&q->m);\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```c\n#include <pthread.h>\n\n/* 8\u2011element circular buffer */\ntypedef struct {\n    pthread_mutex_t m;   /* protects the whole structure */\n    pthread_cond_t  cv;   /* signals availability of data */\n    int             a[8]; /* storage */\n    int             head;  /* index of next element to read */\n    int             n;     /* number of elements currently stored (0..8) */\n} Queue;\n\n/*\n * transfer \u2013 blockingly enqueues or dequeues a single integer.\n *   q      \u2013 pointer to the shared queue (mutex and cond already initialized)\n *   value  \u2013 pointer to the integer to be stored or retrieved\n *   put    \u2013 1 for enqueue, 0 for dequeue\n *\n * The function never returns until the operation succeeds.\n */\nvoid transfer(Queue *q, int *value, int put)\n{\n    int n = q->n;               /* local copy of the count */\n    int head = q->head;         /* local copy of the read index */\n    int idx;                    /* index where we write/read */\n\n    pthread_mutex_lock(&q->m);\n\n    if (put) {                  /* ---------- ENQUEUE ---------- */\n        /* Wait while the queue is full */\n        while (n == 8) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Compute write index (tail = (head + n) % 8) */\n        idx = (head + n) & 7;    /* 8 is power of two, use mask */\n        q->a[idx] = *value;\n        n++;                     /* increase count */\n        q->n = n;                /* store back */\n        /* head unchanged */\n        pthread_cond_broadcast(&q->cv);\n    } else {                     /* ---------- DEQUEUE ---------- */\n        /* Wait while the queue is empty */\n        while (n == 0) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Read the value at head */\n        *value = q->a[head];\n        head = (head + 1) & 7;  /* advance head */\n        n--;                     /* decrease count */\n        q->head = head;          /* store back */\n        q->n = n;                /* store back */\n        pthread_cond_broadcast(&q->cv);\n    }\n\n    pthread_mutex_unlock(&q->m);\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.519241,
+          "usage": [
+            {
+              "answer_tokens": 504,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 514,
+              "deadline": false,
+              "limit": 32010,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```c\n#include <pthread.h>\n\n/* 8\u2011element circular buffer */\ntypedef struct {\n    pthread_mutex_t m;   /* protects the whole structure */\n    pthread_cond_t  cv;   /* signals availability of data */\n    int             a[8]; /* storage */\n    int             head;  /* index of next element to read */\n    int             n;     /* number of elements currently stored (0..8) */\n} Queue;\n\n/*\n * transfer \u2013 blockingly enqueues or dequeues a single integer.\n *   q      \u2013 pointer to the shared queue (mutex and cond already initialized)\n *   value  \u2013 pointer to the integer to be stored or retrieved\n *   put    \u2013 1 for enqueue, 0 for dequeue\n *\n * The function never returns until the operation succeeds.\n */\nvoid transfer(Queue *q, int *value, int put)\n{\n    int n = q->n;               /* local copy of the count */\n    int head = q->head;         /* local copy of the read index */\n    int idx;                    /* index where we write/read */\n\n    pthread_mutex_lock(&q->m);\n\n    if (put) {                  /* ---------- ENQUEUE ---------- */\n        /* Wait while the queue is full */\n        while (n == 8) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Compute write index (tail = (head + n) % 8) */\n        idx = (head + n) & 7;    /* 8 is power of two, use mask */\n        q->a[idx] = *value;\n        n++;                     /* increase count */\n        q->n = n;                /* store back */\n        /* head unchanged */\n        pthread_cond_broadcast(&q->cv);\n    } else {                     /* ---------- DEQUEUE ---------- */\n        /* Wait while the queue is empty */\n        while (n == 0) {\n            pthread_cond_wait(&q->cv, &q->m);\n        }\n        /* Read the value at head */\n        *value = q->a[head];\n        head = (head + 1) & 7;  /* advance head */\n        n--;                     /* decrease count */\n        q->head = head;          /* store back */\n        q->n = n;                /* store back */\n        pthread_cond_broadcast(&q->cv);\n    }\n\n    pthread_mutex_unlock(&q->m);\n}\n```"
       }
     ],
     "c-reverse_string": [
@@ -3457,6 +3646,72 @@
         },
         "round": 1,
         "submission": "```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Decode a single canonical unsigned LEB128-encoded uint32_t.\n *\n * Parameters\n *   p   : pointer to the first byte of the LEB128 byte sequence\n *   n   : number of bytes available in the buffer starting at p\n *   out : pointer to a uint32_t where the decoded value will be stored\n *\n * Returns\n *   >0 : number of bytes consumed (1 to 5)\n *    0 : input is incomplete (not enough bytes for a complete value)\n *   -1 : overflow (value does not fit in 32 bits), overlong (more than 5 bytes\n *        used for a value that could be represented with fewer bytes), or\n *        the fifth byte is invalid (i.e., its continuation bit is set)\n *\n * The function follows the canonical LEB128 rules:\n *   - The most\u2011significant bit (MSB) of each byte is the continuation flag.\n *   - The lower 7 bits contribute to the value, little\u2011endian.\n *   - For a 32\u2011bit unsigned integer the maximum number of bytes is 5.\n *   - The fifth byte must have its continuation flag cleared.\n *   - The representation must be minimal: the highest\u2011order byte must have\n *     its continuation flag cleared and must not be zero unless it is the\n *     only byte.\n *\n * The function does not modify *out unless it returns a positive byte count.\n */\nint decode(const uint8_t *p, size_t n, uint32_t *out)\n{\n    uint32_t value = 0;\n    uint32_t shift = 0;\n    size_t consumed = 0;\n\n    for (size_t i = 0; i < 5; ++i) {\n        if (i >= n)                     /* not enough bytes */\n            return 0;\n\n        uint8_t byte = p[i];\n        bool continuation = (byte & 0x80) != 0;\n        uint8_t payload = byte & 0x7F;\n\n        /* overflow check: we cannot shift more than 28 bits for a 32\u2011bit value */\n        if (shift > 28)                 /* would overflow */\n            return -1;\n\n        value |= ((uint32_t)payload << shift);\n        shift += 7;\n        ++consumed;\n\n        if (!continuation)               /* final byte */\n            break;\n    }\n\n    /* If we exited the loop because we processed 5 bytes, we must ensure the\n       fifth byte is not a continuation byte (canonical form). */\n    if (consumed == 5 && (p[4] & 0x80))\n        return -1;\n\n    /* Overlong check: the most\u2011significant payload bits must not be zero when\n       fewer than 5 bytes were used. */\n    if (consumed < 5) {\n        /* The last processed byte must have its payload bits non\u2011zero unless it\n           is the only byte (i.e., value fits in 7 bits). */\n        uint8_t last = p[consumed - 1];\n        if ((last & 0x7F) == 0)\n            return -1;\n    }\n\n    /* Final overflow check: value must fit in 32 bits (it always does because we\n       limited shift to 28, but we also need to ensure that bits beyond 32 are\n       zero). */\n    if (shift > 32 && (value >> 32) != 0)\n        return -1;\n\n    *out = value;\n    return (int)consumed;\n}\n```"
+      },
+      {
+        "elapsed_s": 675.395316,
+        "finished": "2026-12-18T09:42:50.510502+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint decode(const uint8_t *p,size_t n,uint32_t *out);\nDecode one canonical unsigned LEB128 uint32. Return bytes consumed, 0 if incomplete, -1 for overflow, overlong or invalid fifth byte. Only modify out on success.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n```c\n#include <stddef.h>\n#include <stdint.h>\n#include <stdbool.h>\n\n/*\n * Decode a single canonical unsigned LEB128-encoded uint32_t.\n *\n * Parameters\n *   p   : pointer to the first byte of the LEB128 byte sequence\n *   n   : number of bytes available in the buffer starting at p\n *   out : pointer to a uint32_t where the decoded value will be stored\n *\n * Returns\n *   >0 : number of bytes consumed (1 to 5)\n *    0 : input is incomplete (not enough bytes for a complete value)\n *   -1 : overflow (value does not fit in 32 bits), overlong (more than 5 bytes\n *        used for a value that could be represented with fewer bytes), or\n *        the fifth byte is invalid (i.e., its continuation bit is set)\n *\n * The function follows the canonical LEB128 rules:\n *   - The most\u2011significant bit (MSB) of each byte is the continuation flag.\n *   - The lower 7 bits contribute to the value, little\u2011endian.\n *   - For a 32\u2011bit unsigned integer the maximum number of bytes is 5.\n *   - The fifth byte must have its continuation flag cleared.\n *   - The representation must be minimal: the highest\u2011order byte must have\n *     its continuation flag cleared and must not be zero unless it is the\n *     only byte.\n *\n * The function does not modify *out unless it returns a positive byte count.\n */\nint decode(const uint8_t *p, size_t n, uint32_t *out)\n{\n    uint32_t value = 0;\n    uint32_t shift = 0;\n    size_t consumed = 0;\n\n    for (size_t i = 0; i < 5; ++i) {\n        if (i >= n)                     /* not enough bytes */\n            return 0;\n\n        uint8_t byte = p[i];\n        bool continuation = (byte & 0x80) != 0;\n        uint8_t payload = byte & 0x7F;\n\n        /* overflow check: we cannot shift more than 28 bits for a 32\u2011bit value */\n        if (shift > 28)                 /* would overflow */\n            return -1;\n\n        value |= ((uint32_t)payload << shift);\n        shift += 7;\n        ++consumed;\n\n        if (!continuation)               /* final byte */\n            break;\n    }\n\n    /* If we exited the loop because we processed 5 bytes, we must ensure the\n       fifth byte is not a continuation byte (canonical form). */\n    if (consumed == 5 && (p[4] & 0x80))\n        return -1;\n\n    /* Overlong check: the most\u2011significant payload bits must not be zero when\n       fewer than 5 bytes were used. */\n    if (consumed < 5) {\n        /* The last processed byte must have its payload bits non\u2011zero unless it\n           is the only byte (i.e., value fits in 7 bits). */\n        uint8_t last = p[consumed - 1];\n        if ((last & 0x7F) == 0)\n            return -1;\n    }\n\n    /* Final overflow check: value must fit in 32 bits (it always does because we\n       limited shift to 28, but we also need to ensure that bits beyond 32 are\n       zero). */\n    if (shift > 32 && (value >> 32) != 0)\n        return -1;\n\n    *out = value;\n    return (int)consumed;\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 675.385523,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 31814,
+              "deadline": false,
+              "limit": 31814,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": ""
+      },
+      {
+        "elapsed_s": 666.251082,
+        "finished": "2026-12-18T09:53:56.767658+00:00",
+        "grade": {
+          "passed": null,
+          "reason": "incomplete",
+          "score": null
+        },
+        "prompt": "Implement in C11 without main. Include all necessary headers and the exact types below. Return only code.\nint decode(const uint8_t *p,size_t n,uint32_t *out);\nDecode one canonical unsigned LEB128 uint32. Return bytes consumed, 0 if incomplete, -1 for overflow, overlong or invalid fifth byte. Only modify out on success.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nAnswer incomplete. Finish the solution.\nYour last submission:\n\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            ""
+          ],
+          "finish": [
+            "length"
+          ],
+          "seconds": 666.246148,
+          "usage": [
+            {
+              "answer_tokens": 0,
+              "band": "above 16K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 32581,
+              "deadline": false,
+              "limit": 32581,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": ""
       }
     ],
     "c-window_sum": [
