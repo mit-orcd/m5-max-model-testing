@@ -3858,6 +3858,128 @@
         "submission": "```c\n#include <stddef.h>\n\nlong long peak(const int *p, size_t n, size_t k) {\n    long long current_sum = 0;\n    \n    for (size_t i = 0; i < k; ++i) {\n        current_sum += p[i];\n    }\n    \n    long long max_sum = current_sum;\n    \n    for (size_t i = k; i < n; ++i) {\n        current_sum = current_sum - p[i - k] + p[i];\n        if (current_sum > max_sum) {\n            max_sum = current_sum;\n        }\n    }\n    \n    return max_sum;\n}\n```"
       }
     ],
+    "maintenance-batches": [
+      {
+        "elapsed_s": 13.881083,
+        "finished": "2026-12-18T07:09:02.725320+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum the number of full or partial pages for independent [row count, positive capacity] batches.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[0]//x[1]\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        val = convert(row)\\n        if val is not None:\\n            total_pages += math.ceil(val[0] / val[1])\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    if not x or len(x) < 2:\\n        return None\\n    return (x[0], x[1])\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.379411,
+          "usage": [
+            {
+              "answer_tokens": 129,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 130,
+              "deadline": false,
+              "limit": 32568,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        val = convert(row)\\n        if val is not None:\\n            total_pages += math.ceil(val[0] / val[1])\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    if not x or len(x) < 2:\\n        return None\\n    return (x[0], x[1])\"\n}"
+      },
+      {
+        "elapsed_s": 17.6728,
+        "finished": "2026-12-18T07:09:20.401138+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum the number of full or partial pages for independent [row count, positive capacity] batches.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[0]//x[1]\"}\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        val = convert(row)\\n        if val is not None:\\n            total_pages += math.ceil(val[0] / val[1])\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    if not x or len(x) < 2:\\n        return None\\n    return (x[0], x[1])\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        data = convert(row)\\n        if data is not None:\\n            count, capacity = data\\n            if capacity > 0:\\n                total_pages += math.ceil(count / capacity)\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    try:\\n        if x is not None and len(x) >= 2:\\n            return (float(x[0]), float(x[1]))\\n    except (ValueError, TypeError):\\n        pass\\n    return None\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.148713,
+          "usage": [
+            {
+              "answer_tokens": 161,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 162,
+              "deadline": false,
+              "limit": 32397,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        data = convert(row)\\n        if data is not None:\\n            count, capacity = data\\n            if capacity > 0:\\n                total_pages += math.ceil(count / capacity)\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    try:\\n        if x is not None and len(x) >= 2:\\n            return (float(x[0]), float(x[1]))\\n    except (ValueError, TypeError):\\n        pass\\n    return None\"\n}"
+      },
+      {
+        "elapsed_s": 18.000068,
+        "finished": "2026-12-18T07:09:38.404106+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum the number of full or partial pages for independent [row count, positive capacity] batches.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[0]//x[1]\"}\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        data = convert(row)\\n        if data is not None:\\n            count, capacity = data\\n            if capacity > 0:\\n                total_pages += math.ceil(count / capacity)\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    try:\\n        if x is not None and len(x) >= 2:\\n            return (float(x[0]), float(x[1]))\\n    except (ValueError, TypeError):\\n        pass\\n    return None\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        data = convert(row)\\n        if data is not None:\\n            count, capacity = data\\n            if capacity > 0:\\n                total_pages += math.ceil(count / capacity)\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    try:\\n        if x is not None and len(x) >= 2:\\n            return (float(x[0]), float(x[1]))\\n    except (ValueError, TypeError, IndexError):\\n        pass\\n    return None\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.420824,
+          "usage": [
+            {
+              "answer_tokens": 163,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 164,
+              "deadline": false,
+              "limit": 32350,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nimport math\\n\\ndef report(rows):\\n    total_pages = 0\\n    for row in rows:\\n        data = convert(row)\\n        if data is not None:\\n            count, capacity = data\\n            if capacity > 0:\\n                total_pages += math.ceil(count / capacity)\\n    return total_pages\",\n\"transform.py\": \"def convert(x):\\n    try:\\n        if x is not None and len(x) >= 2:\\n            return (float(x[0]), float(x[1]))\\n    except (ValueError, TypeError, IndexError):\\n        pass\\n    return None\"\n}"
+      }
+    ],
     "maintenance-currency": [
       {
         "elapsed_s": 10.561454,
@@ -3898,6 +4020,128 @@
         },
         "round": 1,
         "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\n\\ndef convert(x):\\n    return int(Decimal(x).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) * 100)\"\n}"
+      }
+    ],
+    "maintenance-deletion": [
+      {
+        "elapsed_s": 10.621189,
+        "finished": "2026-12-18T07:12:32.249729+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. ValueError",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": false,
+            "malformed": true,
+            "resources": false
+          },
+          "passed": false,
+          "score": 20.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn dict of last key/value pairs excluding keys whose final value is None. Do not resurrect deleted keys.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x)\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        for k, v in convert(row):\\n            res[k] = v\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    return x\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.550648,
+          "usage": [
+            {
+              "answer_tokens": 93,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 94,
+              "deadline": false,
+              "limit": 32571,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        for k, v in convert(row):\\n            res[k] = v\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    return x\"\n}"
+      },
+      {
+        "elapsed_s": 20.065661,
+        "finished": "2026-12-18T07:12:52.318590+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn dict of last key/value pairs excluding keys whose final value is None. Do not resurrect deleted keys.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x)\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed. ValueError\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        for k, v in convert(row):\\n            res[k] = v\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    return x\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        converted = convert(row)\\n        if isinstance(converted, dict):\\n            res.update(converted)\\n        elif isinstance(converted, (list, tuple)):\\n            for item in converted:\\n                if isinstance(item, (list, tuple)) and len(item) == 2:\\n                    res[item[0]] = item[1]\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    if isinstance(x, dict):\\n        return x\\n    if isinstance(x, (list, tuple)):\\n        return x\\n    return {str(x): x}\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 19.006237,
+          "usage": [
+            {
+              "answer_tokens": 189,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 190,
+              "deadline": false,
+              "limit": 32442,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        converted = convert(row)\\n        if isinstance(converted, dict):\\n            res.update(converted)\\n        elif isinstance(converted, (list, tuple)):\\n            for item in converted:\\n                if isinstance(item, (list, tuple)) and len(item) == 2:\\n                    res[item[0]] = item[1]\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    if isinstance(x, dict):\\n        return x\\n    if isinstance(x, (list, tuple)):\\n        return x\\n    return {str(x): x}\"\n}"
+      },
+      {
+        "elapsed_s": 20.268222,
+        "finished": "2026-12-18T07:13:12.590147+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn dict of last key/value pairs excluding keys whose final value is None. Do not resurrect deleted keys.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x)\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed. ValueError\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        converted = convert(row)\\n        if isinstance(converted, dict):\\n            res.update(converted)\\n        elif isinstance(converted, (list, tuple)):\\n            for item in converted:\\n                if isinstance(item, (list, tuple)) and len(item) == 2:\\n                    res[item[0]] = item[1]\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    if isinstance(x, dict):\\n        return x\\n    if isinstance(x, (list, tuple)):\\n        return x\\n    return {str(x): x}\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        val = convert(row)\\n        if isinstance(val, dict):\\n            res.update(val)\\n        elif isinstance(val, (list, tuple)):\\n            for item in val:\\n                if isinstance(item, (list, tuple)) and len(item) == 2:\\n                    res[item[0]] = item[1]\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    if isinstance(x, dict):\\n        return x\\n    if isinstance(x, (list, tuple)):\\n        return x\\n    return {str(x): x}\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 19.24688,
+          "usage": [
+            {
+              "answer_tokens": 189,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 190,
+              "deadline": false,
+              "limit": 32338,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    res = {}\\n    for row in rows:\\n        val = convert(row)\\n        if isinstance(val, dict):\\n            res.update(val)\\n        elif isinstance(val, (list, tuple)):\\n            for item in val:\\n                if isinstance(item, (list, tuple)) and len(item) == 2:\\n                    res[item[0]] = item[1]\\n    return {k: v for k, v in res.items() if v is not None}\",\n\"transform.py\": \"def convert(x):\\n    if isinstance(x, dict):\\n        return x\\n    if isinstance(x, (list, tuple)):\\n        return x\\n    return {str(x): x}\"\n}"
       }
     ],
     "maintenance-durations": [
@@ -3942,6 +4186,130 @@
         "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"def convert(x):\\n    if x.endswith('ms'):\\n        return int(x[:-2])\\n    if x.endswith('s'):\\n        return int(x[:-1]) * 1000\\n    return int(x)\"\n}"
       }
     ],
+    "maintenance-endpoint": [
+      {
+        "elapsed_s": 10.849472,
+        "finished": "2026-12-18T07:13:34.274079+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn counts of request paths without query strings or fragments, default / for an empty path. Inputs may be absolute URLs.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(Counter(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split('?')[0]\"}",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"from urllib.parse import urlsplit\\n\\ndef convert(x):\\n    if not x:\\n        return '/'\\n    parsed = urlsplit(x)\\n    path = parsed.path\\n    return path if path else '/'\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.2654,
+          "usage": [
+            {
+              "answer_tokens": 99,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 100,
+              "deadline": false,
+              "limit": 32563,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"from urllib.parse import urlsplit\\n\\ndef convert(x):\\n    if not x:\\n        return '/'\\n    parsed = urlsplit(x)\\n    path = parsed.path\\n    return path if path else '/'\"}"
+      }
+    ],
+    "maintenance-escape": [
+      {
+        "elapsed_s": 10.82713,
+        "finished": "2026-12-18T07:13:23.420790+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nEncode individual text path segments using URL percent encoding, including slash and spaces. Preserve order.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return quote(x)\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return quote(str(x), safe='')\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.237053,
+          "usage": [
+            {
+              "answer_tokens": 102,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 103,
+              "deadline": false,
+              "limit": 32578,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return quote(str(x), safe='')\"\n}"
+      }
+    ],
+    "maintenance-floor_minute": [
+      {
+        "elapsed_s": 7.327782,
+        "finished": "2026-12-18T07:11:43.477849+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn counts by floor minute for signed epoch seconds. Use integer keys.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(Counter(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return int(x/60)\"}",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    return int(x // 60)\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.822522,
+          "usage": [
+            {
+              "answer_tokens": 64,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 65,
+              "deadline": false,
+              "limit": 32574,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    return int(x // 60)\"}"
+      }
+    ],
     "maintenance-headers": [
       {
         "elapsed_s": 11.552586,
@@ -3982,6 +4350,1613 @@
         },
         "round": 1,
         "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if not x:\\n        return ()\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}"
+      },
+      {
+        "elapsed_s": 12.67812,
+        "finished": "2026-12-18T07:05:20.755177+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn a dict of lowercase trimmed header names to stripped values, splitting only at the first colon. Last value wins.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(reversed(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x.split(':'))\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nYour last submission:\n{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if not x:\\n        return ()\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.177091,
+          "usage": [
+            {
+              "answer_tokens": 110,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 111,
+              "deadline": false,
+              "limit": 32422,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}"
+      },
+      {
+        "elapsed_s": 12.769913,
+        "finished": "2026-12-18T07:05:33.528603+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn a dict of lowercase trimmed header names to stripped values, splitting only at the first colon. Last value wins.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(reversed(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x.split(':'))\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nCheck handling of malformed input.\nYour last submission:\n{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.31375,
+          "usage": [
+            {
+              "answer_tokens": 111,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 112,
+              "deadline": false,
+              "limit": 32412,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return dict(convert(x) for x in rows)\", \"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split(':', 1)\\n    key = parts[0].strip().lower()\\n    val = parts[1].strip() if len(parts) > 1 else ''\\n    return (key, val)\"}"
+      }
+    ],
+    "maintenance-labels": [
+      {
+        "elapsed_s": 7.742124,
+        "finished": "2026-12-18T07:05:41.274181+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn unique stripped case-folded labels, sorted ascending, preserving empty label.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.lower()\"}",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted({convert(x) for x in rows}, key=str.casefold)\", \"transform.py\": \"def convert(x):\\n    return x.strip().casefold() if x is not None else \\\"\\\"\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 7.335454,
+          "usage": [
+            {
+              "answer_tokens": 69,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 70,
+              "deadline": false,
+              "limit": 32576,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted({convert(x) for x in rows}, key=str.casefold)\", \"transform.py\": \"def convert(x):\\n    return x.strip().casefold() if x is not None else \\\"\\\"\"}"
+      }
+    ],
+    "maintenance-latency": [
+      {
+        "elapsed_s": 10.972311,
+        "finished": "2026-12-18T07:06:22.966620+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the maximum integer ms from [end,start] pairs, clamping negative differences to zero. Empty result is zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return max(v,default=0)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[1]-x[0]\"}",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = (convert(x) for x in rows)\\n    return max(v, default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        diff = x[1] - x[0]\\n        return max(0, diff)\\n    except (IndexError, TypeError):\\n        return 0\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.054288,
+          "usage": [
+            {
+              "answer_tokens": 95,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 96,
+              "deadline": false,
+              "limit": 32561,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = (convert(x) for x in rows)\\n    return max(v, default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        diff = x[1] - x[0]\\n        return max(0, diff)\\n    except (IndexError, TypeError):\\n        return 0\"}"
+      },
+      {
+        "elapsed_s": 10.222635,
+        "finished": "2026-12-18T07:06:33.192040+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the maximum integer ms from [end,start] pairs, clamping negative differences to zero. Empty result is zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return max(v,default=0)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[1]-x[0]\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = (convert(x) for x in rows)\\n    return max(v, default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        diff = x[1] - x[0]\\n        return max(0, diff)\\n    except (IndexError, TypeError):\\n        return 0\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return max((convert(x) for x in rows), default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        return max(0, x[1] - x[0])\\n    except (IndexError, TypeError):\\n        return 0\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.302661,
+          "usage": [
+            {
+              "answer_tokens": 83,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 84,
+              "deadline": false,
+              "limit": 32431,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return max((convert(x) for x in rows), default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        return max(0, x[1] - x[0])\\n    except (IndexError, TypeError):\\n        return 0\"}"
+      },
+      {
+        "elapsed_s": 10.193041,
+        "finished": "2026-12-18T07:06:43.388659+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the maximum integer ms from [end,start] pairs, clamping negative differences to zero. Empty result is zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return max(v,default=0)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x[1]-x[0]\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return max((convert(x) for x in rows), default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        return max(0, x[1] - x[0])\\n    except (IndexError, TypeError):\\n        return 0\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return max((convert(x) for x in rows), default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        diff = x[1] - x[0]\\n        return diff if diff > 0 else 0\\n    except (IndexError, TypeError):\\n        return 0\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.359182,
+          "usage": [
+            {
+              "answer_tokens": 92,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 93,
+              "deadline": false,
+              "limit": 32435,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return max((convert(x) for x in rows), default=0)\", \"transform.py\": \"def convert(x):\\n    try:\\n        diff = x[1] - x[0]\\n        return diff if diff > 0 else 0\\n    except (IndexError, TypeError):\\n        return 0\"}"
+      }
+    ],
+    "maintenance-nested_defaults": [
+      {
+        "elapsed_s": 10.455668,
+        "finished": "2026-12-18T07:11:53.937236+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn nested setting cfg.limit for each row, defaulting to 7 only when absent or cfg is null. Preserve zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.get('cfg',{}).get('limit') or 7\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    cfg = x.get('cfg')\\n    if cfg is None:\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.893309,
+          "usage": [
+            {
+              "answer_tokens": 95,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 96,
+              "deadline": false,
+              "limit": 32560,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    cfg = x.get('cfg')\\n    if cfg is None:\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+      },
+      {
+        "elapsed_s": 14.050592,
+        "finished": "2026-12-18T07:12:07.991917+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn nested setting cfg.limit for each row, defaulting to 7 only when absent or cfg is null. Preserve zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.get('cfg',{}).get('limit') or 7\"}\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    cfg = x.get('cfg')\\n    if cfg is None:\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    if not isinstance(x, dict):\\n        return 7\\n    cfg = x.get('cfg')\\n    if not isinstance(cfg, dict):\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.483385,
+          "usage": [
+            {
+              "answer_tokens": 126,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 127,
+              "deadline": false,
+              "limit": 32423,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    if not isinstance(x, dict):\\n        return 7\\n    cfg = x.get('cfg')\\n    if not isinstance(cfg, dict):\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+      },
+      {
+        "elapsed_s": 13.6289,
+        "finished": "2026-12-18T07:12:21.624574+00:00",
+        "grade": {
+          "feedback": "Check edge cases and input limits. Check handling of malformed input.",
+          "flags": {
+            "boundary": false,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 60.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn nested setting cfg.limit for each row, defaulting to 7 only when absent or cfg is null. Preserve zero.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.get('cfg',{}).get('limit') or 7\"}\n\nPrior grader feedback in order:\nCheck edge cases and input limits. Check handling of malformed input.\nCheck edge cases and input limits. Check handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    if not isinstance(x, dict):\\n        return 7\\n    cfg = x.get('cfg')\\n    if not isinstance(cfg, dict):\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    if not isinstance(x, dict):\\n        return 7\\n    cfg = x.get('cfg')\\n    if not isinstance(cfg, dict):\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.058558,
+          "usage": [
+            {
+              "answer_tokens": 126,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 127,
+              "deadline": false,
+              "limit": 32377,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"def convert(x):\\n    if not isinstance(x, dict):\\n        return 7\\n    cfg = x.get('cfg')\\n    if not isinstance(cfg, dict):\\n        return 7\\n    limit = cfg.get('limit')\\n    return limit if limit is not None else 7\"\n}"
+      }
+    ],
+    "maintenance-null_filter": [
+      {
+        "elapsed_s": 10.156891,
+        "finished": "2026-12-18T07:08:11.714197+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nRemove only None. Preserve order, duplicates and falsy values.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return [x for x in v if x is not None]\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x or None\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\ndef report(rows):\\n    return [convert(x) for x in rows if convert(x) is not None]\",\n\"transform.py\": \"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.561804,
+          "usage": [
+            {
+              "answer_tokens": 94,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 95,
+              "deadline": false,
+              "limit": 32573,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\ndef report(rows):\\n    return [convert(x) for x in rows if convert(x) is not None]\",\n\"transform.py\": \"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x\"\n}"
+      }
+    ],
+    "maintenance-overrides": [
+      {
+        "elapsed_s": 11.6592,
+        "finished": "2026-12-18T07:10:17.035531+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn final key=value bindings. Split once and preserve empty values. Last assignment wins.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(reversed(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x.split('='))\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    return (parts[0], parts[1] if len(parts) > 1 else '')\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.613111,
+          "usage": [
+            {
+              "answer_tokens": 106,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 107,
+              "deadline": false,
+              "limit": 32569,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    return (parts[0], parts[1] if len(parts) > 1 else '')\"\n}"
+      },
+      {
+        "elapsed_s": 13.855637,
+        "finished": "2026-12-18T07:10:30.894949+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn final key=value bindings. Split once and preserve empty values. Last assignment wins.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(reversed(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x.split('='))\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if not x:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    return (parts[0], parts[1] if len(parts) > 1 else '')\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    key = parts[0]\\n    val = parts[1] if len(parts) > 1 else ''\\n    return (key, val)\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.78748,
+          "usage": [
+            {
+              "answer_tokens": 119,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 120,
+              "deadline": false,
+              "limit": 32428,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    key = parts[0]\\n    val = parts[1] if len(parts) > 1 else ''\\n    return (key, val)\"\n}"
+      },
+      {
+        "elapsed_s": 14.14067,
+        "finished": "2026-12-18T07:10:45.039380+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn final key=value bindings. Split once and preserve empty values. Last assignment wins.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(reversed(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return tuple(x.split('='))\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    key = parts[0]\\n    val = parts[1] if len(parts) > 1 else ''\\n    return (key, val)\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = list(convert(x) for x in rows)\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    key = parts[0]\\n    val = parts[1] if len(parts) > 1 else ''\\n    return (key, val)\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.088618,
+          "usage": [
+            {
+              "answer_tokens": 120,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 121,
+              "deadline": false,
+              "limit": 32407,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = list(convert(x) for x in rows)\\n    return dict(reversed(v))\",\n\"transform.py\": \"def convert(x):\\n    if x is None:\\n        return ('', '')\\n    parts = x.split('=', 1)\\n    key = parts[0]\\n    val = parts[1] if len(parts) > 1 else ''\\n    return (key, val)\"\n}"
+      }
+    ],
+    "maintenance-paths": [
+      {
+        "elapsed_s": 8.508566,
+        "finished": "2026-12-18T07:08:20.226485+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn sorted unique POSIX paths after lexical normalization. Never access the filesystem.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.rstrip('/')\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted({convert(x) for x in rows})\",\n\"transform.py\": \"import posixpath\\n\\ndef convert(x):\\n    if not x:\\n        return x\\n    return posixpath.normpath(x)\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.163725,
+          "usage": [
+            {
+              "answer_tokens": 79,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 80,
+              "deadline": false,
+              "limit": 32576,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted({convert(x) for x in rows})\",\n\"transform.py\": \"import posixpath\\n\\ndef convert(x):\\n    if not x:\\n        return x\\n    return posixpath.normpath(x)\"\n}"
+      }
+    ],
+    "maintenance-quote_csv": [
+      {
+        "elapsed_s": 11.71129,
+        "finished": "2026-12-18T07:06:55.102935+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the second column of each single-line CSV record. Handle quoted commas and doubled quotes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split(',')[1]\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except StopIteration:\\n        return None\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 11.188966,
+          "usage": [
+            {
+              "answer_tokens": 111,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 112,
+              "deadline": false,
+              "limit": 32574,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except StopIteration:\\n        return None\"\n}"
+      },
+      {
+        "elapsed_s": 14.105485,
+        "finished": "2026-12-18T07:07:09.211317+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the second column of each single-line CSV record. Handle quoted commas and doubled quotes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split(',')[1]\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except StopIteration:\\n        return None\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    if x is None:\\n        return None\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except (StopIteration, IndexError):\\n        return None\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.567224,
+          "usage": [
+            {
+              "answer_tokens": 126,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 127,
+              "deadline": false,
+              "limit": 32428,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    if x is None:\\n        return None\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except (StopIteration, IndexError):\\n        return None\"\n}"
+      },
+      {
+        "elapsed_s": 15.796392,
+        "finished": "2026-12-18T07:07:25.010513+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the second column of each single-line CSV record. Handle quoted commas and doubled quotes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return v\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split(',')[1]\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nCheck handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    if x is None:\\n        return None\\n    reader = csv.reader(io.StringIO(x))\\n    try:\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except (StopIteration, IndexError):\\n        return None\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    if x is None:\\n        return None\\n    try:\\n        reader = csv.reader(io.StringIO(x))\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except (StopIteration, csv.Error, TypeError):\\n        return None\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 15.229652,
+          "usage": [
+            {
+              "answer_tokens": 142,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 143,
+              "deadline": false,
+              "limit": 32405,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return []\\n    return [convert(x) for x in rows]\",\n\"transform.py\": \"import csv\\nimport io\\n\\ndef convert(x):\\n    if x is None:\\n        return None\\n    try:\\n        reader = csv.reader(io.StringIO(x))\\n        row = next(reader)\\n        return row[1] if len(row) > 1 else None\\n    except (StopIteration, csv.Error, TypeError):\\n        return None\"\n}"
+      }
+    ],
+    "maintenance-retries": [
+      {
+        "elapsed_s": 13.476131,
+        "finished": "2026-12-18T07:09:51.883982+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": true,
+            "functional": false,
+            "integrity": true,
+            "resources": false
+          },
+          "passed": false,
+          "score": 43.75
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the count of retries per ID. Keep IDs with zero retries. Each row is an ID.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return {k:n-1 for k,n in Counter(v).items()}\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.lower()\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    counts = Counter(convert(x) for x in rows)\\n    return {k: n - 1 for k, n in counts.items()}\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote, urlsplit\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return x.lower()\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.451183,
+          "usage": [
+            {
+              "answer_tokens": 122,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 123,
+              "deadline": false,
+              "limit": 32558,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    counts = Counter(convert(x) for x in rows)\\n    return {k: n - 1 for k, n in counts.items()}\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote, urlsplit\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return x.lower()\"\n}"
+      },
+      {
+        "elapsed_s": 13.484707,
+        "finished": "2026-12-18T07:10:05.372480+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn the count of retries per ID. Keep IDs with zero retries. Each row is an ID.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return {k:n-1 for k,n in Counter(v).items()}\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.lower()\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    counts = Counter(convert(x) for x in rows)\\n    return {k: n - 1 for k, n in counts.items()}\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote, urlsplit\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return x.lower()\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    counts = Counter(convert(x) for x in rows)\\n    return {k: n - 1 for k, n in counts.items()}\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote, urlsplit\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return x\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.90235,
+          "usage": [
+            {
+              "answer_tokens": 120,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 121,
+              "deadline": false,
+              "limit": 32401,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    counts = Counter(convert(x) for x in rows)\\n    return {k: n - 1 for k, n in counts.items()}\",\n\"transform.py\": \"from decimal import Decimal, ROUND_HALF_UP\\nfrom datetime import datetime, timezone\\nfrom urllib.parse import quote, urlsplit\\nimport posixpath, csv\\n\\ndef convert(x):\\n    return x\"\n}"
+      }
+    ],
+    "maintenance-status_groups": [
+      {
+        "elapsed_s": 9.074248,
+        "finished": "2026-12-18T07:07:34.087586+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nCount each HTTP status class as strings like 2xx, 5xx. Inputs are integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(Counter(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return str(x)\"}",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    if not isinstance(x, int):\\n        return str(x)\\n    return f\\\"{str(x)[0]}xx\\\"\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.589824,
+          "usage": [
+            {
+              "answer_tokens": 83,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 84,
+              "deadline": false,
+              "limit": 32571,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    if not isinstance(x, int):\\n        return str(x)\\n    return f\\\"{str(x)[0]}xx\\\"\"}"
+      },
+      {
+        "elapsed_s": 14.420088,
+        "finished": "2026-12-18T07:07:48.511443+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nCount each HTTP status class as strings like 2xx, 5xx. Inputs are integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(Counter(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return str(x)\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nYour last submission:\n{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    if not isinstance(x, int):\\n        return str(x)\\n    return f\\\"{str(x)[0]}xx\\\"\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    if rows is None:\\n        return {}\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    try:\\n        s = str(x)\\n        if not s:\\n            return s\\n        if isinstance(x, int) and len(s) > 0:\\n            return f\\\"{s[0]}xx\\\"\\n        return s\\n    except Exception:\\n        return str(x)\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.886438,
+          "usage": [
+            {
+              "answer_tokens": 133,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 134,
+              "deadline": false,
+              "limit": 32453,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    if rows is None:\\n        return {}\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    try:\\n        s = str(x)\\n        if not s:\\n            return s\\n        if isinstance(x, int) and len(s) > 0:\\n            return f\\\"{s[0]}xx\\\"\\n        return s\\n    except Exception:\\n        return str(x)\"}"
+      },
+      {
+        "elapsed_s": 13.038611,
+        "finished": "2026-12-18T07:08:01.553707+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nCount each HTTP status class as strings like 2xx, 5xx. Inputs are integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return dict(Counter(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return str(x)\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nCheck handling of malformed input.\nYour last submission:\n{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    if rows is None:\\n        return {}\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    try:\\n        s = str(x)\\n        if not s:\\n            return s\\n        if isinstance(x, int) and len(s) > 0:\\n            return f\\\"{s[0]}xx\\\"\\n        return s\\n    except Exception:\\n        return str(x)\"}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    if rows is None:\\n        return {}\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    try:\\n        if isinstance(x, int):\\n            s = str(x)\\n            if s:\\n                return f\\\"{s[0]}xx\\\"\\n        return str(x)\\n    except Exception:\\n        return \\\"unknown\\\"\"}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 12.491584,
+          "usage": [
+            {
+              "answer_tokens": 119,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 120,
+              "deadline": false,
+              "limit": 32395,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\"app.py\": \"from transform import convert\\nfrom collections import Counter\\n\\ndef report(rows):\\n    if rows is None:\\n        return {}\\n    return dict(Counter(convert(x) for x in rows))\", \"transform.py\": \"def convert(x):\\n    try:\\n        if isinstance(x, int):\\n            s = str(x)\\n            if s:\\n                return f\\\"{s[0]}xx\\\"\\n        return str(x)\\n    except Exception:\\n        return \\\"unknown\\\"\"}"
+      }
+    ],
+    "maintenance-timezone": [
+      {
+        "elapsed_s": 8.14339,
+        "finished": "2026-12-18T07:05:49.420991+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn a sorted list of UTC hour numbers from offset-aware ISO timestamps.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return datetime.fromisoformat(x).hour\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime\\n\\ndef convert(x):\\n    return datetime.fromisoformat(x).hour\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 7.121479,
+          "usage": [
+            {
+              "answer_tokens": 68,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 69,
+              "deadline": false,
+              "limit": 32573,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime\\n\\ndef convert(x):\\n    return datetime.fromisoformat(x).hour\"\n}"
+      },
+      {
+        "elapsed_s": 11.384652,
+        "finished": "2026-12-18T07:06:00.808334+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn a sorted list of UTC hour numbers from offset-aware ISO timestamps.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return datetime.fromisoformat(x).hour\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime\\n\\ndef convert(x):\\n    return datetime.fromisoformat(x).hour\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime, timezone\\n\\ndef convert(x):\\n    dt = datetime.fromisoformat(x)\\n    if dt.tzinfo is None:\\n        return dt.hour\\n    return dt.astimezone(timezone.utc).hour\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.900222,
+          "usage": [
+            {
+              "answer_tokens": 101,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 102,
+              "deadline": false,
+              "limit": 32470,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime, timezone\\n\\ndef convert(x):\\n    dt = datetime.fromisoformat(x)\\n    if dt.tzinfo is None:\\n        return dt.hour\\n    return dt.astimezone(timezone.utc).hour\"\n}"
+      },
+      {
+        "elapsed_s": 11.179717,
+        "finished": "2026-12-18T07:06:11.991583+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn a sorted list of UTC hour numbers from offset-aware ISO timestamps.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return datetime.fromisoformat(x).hour\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nCheck handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime, timezone\\n\\ndef convert(x):\\n    dt = datetime.fromisoformat(x)\\n    if dt.tzinfo is None:\\n        return dt.hour\\n    return dt.astimezone(timezone.utc).hour\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime, timezone\\n\\ndef convert(x):\\n    dt = datetime.fromisoformat(x)\\n    if dt.tzinfo is None:\\n        return dt.hour\\n    return dt.astimezone(timezone.utc).hour\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 10.732604,
+          "usage": [
+            {
+              "answer_tokens": 101,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 102,
+              "deadline": false,
+              "limit": 32429,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sorted(convert(x) for x in rows)\",\n\"transform.py\": \"from datetime import datetime, timezone\\n\\ndef convert(x):\\n    dt = datetime.fromisoformat(x)\\n    if dt.tzinfo is None:\\n        return dt.hour\\n    return dt.astimezone(timezone.utc).hour\"\n}"
+      }
+    ],
+    "maintenance-units": [
+      {
+        "elapsed_s": 15.116435,
+        "finished": "2026-12-18T07:11:00.159619+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum sizes expressed as integer KiB or MiB, in bytes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return int(x[:-3])*1000\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not x:\\n        return 0\\n    match = re.match(r'^(\\\\d+)(KiB|MiB)$', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 14.516001,
+          "usage": [
+            {
+              "answer_tokens": 149,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 150,
+              "deadline": false,
+              "limit": 32571,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not x:\\n        return 0\\n    match = re.match(r'^(\\\\d+)(KiB|MiB)$', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}"
+      },
+      {
+        "elapsed_s": 17.986171,
+        "finished": "2026-12-18T07:11:18.149640+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum sizes expressed as integer KiB or MiB, in bytes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return int(x[:-3])*1000\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not x:\\n        return 0\\n    match = re.match(r'^(\\\\d+)(KiB|MiB)$', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return 0\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not isinstance(x, str):\\n        return 0\\n    match = re.fullmatch(r'(\\\\d+)(KiB|MiB)', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.36427,
+          "usage": [
+            {
+              "answer_tokens": 166,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 167,
+              "deadline": false,
+              "limit": 32387,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return 0\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not isinstance(x, str):\\n        return 0\\n    match = re.fullmatch(r'(\\\\d+)(KiB|MiB)', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}"
+      },
+      {
+        "elapsed_s": 17.992888,
+        "finished": "2026-12-18T07:11:36.146211+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nSum sizes expressed as integer KiB or MiB, in bytes.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sum(set(v))\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return int(x[:-3])*1000\"}\n\nPrior grader feedback in order:\nCheck handling of malformed input.\nCheck handling of malformed input.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return 0\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not isinstance(x, str):\\n        return 0\\n    match = re.fullmatch(r'(\\\\d+)(KiB|MiB)', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1024 * 1024\\n    return int(value) * multiplier\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return 0\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not isinstance(x, str):\\n        return 0\\n    match = re.fullmatch(r'(\\\\d+)(KiB|MiB)', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1048576\\n    return int(value) * multiplier\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 17.380079,
+          "usage": [
+            {
+              "answer_tokens": 163,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 164,
+              "deadline": false,
+              "limit": 32362,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    if rows is None:\\n        return 0\\n    return sum(convert(x) for x in rows)\",\n\"transform.py\": \"import re\\n\\ndef convert(x):\\n    if not isinstance(x, str):\\n        return 0\\n    match = re.fullmatch(r'(\\\\d+)(KiB|MiB)', x)\\n    if not match:\\n        return 0\\n    value, unit = match.groups()\\n    multiplier = 1024 if unit == 'KiB' else 1048576\\n    return int(value) * multiplier\"\n}"
+      }
+    ],
+    "maintenance-versions": [
+      {
+        "elapsed_s": 9.0195,
+        "finished": "2026-12-18T07:08:29.249806+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": true,
+            "resources": false
+          },
+          "passed": false,
+          "score": 35.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn lists of numeric components sorted as versions. Keep duplicates. Versions are dot-separated integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split('.')\"}",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return x.split('.')\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.122922,
+          "usage": [
+            {
+              "answer_tokens": 79,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 80,
+              "deadline": false,
+              "limit": 32574,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return x.split('.')\"\n}"
+      },
+      {
+        "elapsed_s": 10.494636,
+        "finished": "2026-12-18T07:08:39.747446+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "integrity": true,
+            "malformed": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 15.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn lists of numeric components sorted as versions. Keep duplicates. Versions are dot-separated integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split('.')\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return x.split('.')\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return [i for i in x.split('.') if i]\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 9.504182,
+          "usage": [
+            {
+              "answer_tokens": 86,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 87,
+              "deadline": false,
+              "limit": 32460,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return [i for i in x.split('.') if i]\"\n}"
+      },
+      {
+        "elapsed_s": 9.090185,
+        "finished": "2026-12-18T07:08:48.840524+00:00",
+        "grade": {
+          "feedback": "Check handling of malformed input.",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "integrity": true,
+            "malformed": false,
+            "resources": true
+          },
+          "passed": false,
+          "score": 80.0
+        },
+        "prompt": "Repair the Python 3 modules below using the standard library. Keep app.report(rows) and transform.convert(x). Do not mutate inputs. Support one-shot iterators and empty input. Return a JSON object with both filenames and their complete source strings, no markdown.\nReturn lists of numeric components sorted as versions. Keep duplicates. Versions are dot-separated integers.\n{\"app.py\":\"from transform import convert\\nfrom collections import Counter\\ndef report(rows):\\n    v=[convert(x) for x in rows]\\n    return sorted(v)\",\"transform.py\":\"from decimal import Decimal,ROUND_HALF_UP\\nfrom datetime import datetime,timezone\\nfrom urllib.parse import quote,urlsplit\\nimport posixpath,csv\\ndef convert(x): return x.split('.')\"}\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: [int(i) for i in x])\",\n\"transform.py\": \"def convert(x):\\n    return [i for i in x.split('.') if i]\"\n}\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: x)\",\n\"transform.py\": \"def convert(x):\\n    return [int(i) for i in x.split('.') if i]\"\n}"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 8.592731,
+          "usage": [
+            {
+              "answer_tokens": 80,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 81,
+              "deadline": false,
+              "limit": 32445,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "{\n\"app.py\": \"from transform import convert\\n\\ndef report(rows):\\n    v = [convert(x) for x in rows]\\n    return sorted(v, key=lambda x: x)\",\n\"transform.py\": \"def convert(x):\\n    return [int(i) for i in x.split('.') if i]\"\n}"
+      }
+    ],
+    "perf-dedupe": [
+      {
+        "elapsed_s": 43.269755,
+        "finished": "2026-12-18T07:17:05.374536+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "def dedupe(items): Returns a new list with duplicates removed, keeping the first occurrence of each item in its original order. All items are hashable.",
+        "response": {
+          "answers": [
+            "Here is the most efficient and idiomatic way to implement this in Python.\n\n### The Implementation\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```\n\n### Explanation\n1.  **`seen = set()`**: We use a set to keep track of items we have already encountered. Checking if an item exists in a set happens in **O(1) (constant time)**, whereas checking if an item exists in a list happens in O(n) (linear time).\n2.  **`result = []`**: We maintain a separate list to store the items in the order they first appear.\n3.  **The Loop**: For every item in the input, we check if it is in the `seen` set. If it isn't, it's a new unique item; we add it to both the result list and the tracking set.\n\n### Complexity Analysis\n*   **Time Complexity: $O(n)$** \u2014 We traverse the list exactly once.\n*   **Space Complexity: $O(n)$** \u2014 In the worst case (where all items are unique), we store all items in both the set and the list.\n\n---\n\n### Alternative: The \"One-Liner\" (Python 3.7+)\nIf you are using Python 3.7 or newer, regular dictionaries are guaranteed to maintain insertion order. You can leverage this to write a very concise version:\n\n```python\ndef dedupe(items):\n    return list(dict.fromkeys(items))\n```\n\n**How it works:** `dict.fromkeys(items)` creates a dictionary where the items from your list become the keys. Since dictionary keys must be unique, duplicates are automatically removed. Since dictionaries preserve order, the first occurrence is kept. Finally, `list()` converts those keys back into a list."
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 42.603382,
+          "usage": [
+            {
+              "answer_tokens": 458,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 459,
+              "deadline": false,
+              "limit": 32715,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "Here is the most efficient and idiomatic way to implement this in Python.\n\n### The Implementation\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```\n\n### Explanation\n1.  **`seen = set()`**: We use a set to keep track of items we have already encountered. Checking if an item exists in a set happens in **O(1) (constant time)**, whereas checking if an item exists in a list happens in O(n) (linear time).\n2.  **`result = []`**: We maintain a separate list to store the items in the order they first appear.\n3.  **The Loop**: For every item in the input, we check if it is in the `seen` set. If it isn't, it's a new unique item; we add it to both the result list and the tracking set.\n\n### Complexity Analysis\n*   **Time Complexity: $O(n)$** \u2014 We traverse the list exactly once.\n*   **Space Complexity: $O(n)$** \u2014 In the worst case (where all items are unique), we store all items in both the set and the list.\n\n---\n\n### Alternative: The \"One-Liner\" (Python 3.7+)\nIf you are using Python 3.7 or newer, regular dictionaries are guaranteed to maintain insertion order. You can leverage this to write a very concise version:\n\n```python\ndef dedupe(items):\n    return list(dict.fromkeys(items))\n```\n\n**How it works:** `dict.fromkeys(items)` creates a dictionary where the items from your list become the keys. Since dictionary keys must be unique, duplicates are automatically removed. Since dictionaries preserve order, the first occurrence is kept. Finally, `list()` converts those keys back into a list."
+      },
+      {
+        "elapsed_s": 16.638774,
+        "finished": "2026-12-18T07:17:22.018888+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. Syntax error.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "def dedupe(items): Returns a new list with duplicates removed, keeping the first occurrence of each item in its original order. All items are hashable.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\nHere is the most efficient and idiomatic way to implement this in Python.\n\n### The Implementation\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```\n\n### Explanation\n1.  **`seen = set()`**: We use a set to keep track of items we have already encountered. Checking if an item exists in a set happens in **O(1) (constant time)**, whereas checking if an item exists in a list happens in O(n) (linear time).\n2.  **`result = []`**: We maintain a separate list to store the items in the order they first appear.\n3.  **The Loop**: For every item in the input, we check if it is in the `seen` set. If it isn't, it's a new unique item; we add it to both the result list and the tracking set.\n\n### Complexity Analysis\n*   **Time Complexity: $O(n)$** \u2014 We traverse the list exactly once.\n*   **Space Complexity: $O(n)$** \u2014 In the worst case (where all items are unique), we store all items in both the set and the list.\n\n---\n\n### Alternative: The \"One-Liner\" (Python 3.7+)\nIf you are using Python 3.7 or newer, regular dictionaries are guaranteed to maintain insertion order. You can leverage this to write a very concise version:\n\n```python\ndef dedupe(items):\n    return list(dict.fromkeys(items))\n```\n\n**How it works:** `dict.fromkeys(items)` creates a dictionary where the items from your list become the keys. Since dictionary keys must be unique, duplicates are automatically removed. Since dictionaries preserve order, the first occurrence is kept. Finally, `list()` converts those keys back into a list.\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "It appears the previous submission failed because it included conversational text, explanations, and multiple implementation options. Automated graders typically require **only** the code implementation without any surrounding commentary or markdown formatting.\n\nHere is the clean, complete replacement:\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 15.984469,
+          "usage": [
+            {
+              "answer_tokens": 135,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 136,
+              "deadline": false,
+              "limit": 32222,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "It appears the previous submission failed because it included conversational text, explanations, and multiple implementation options. Automated graders typically require **only** the code implementation without any surrounding commentary or markdown formatting.\n\nHere is the clean, complete replacement:\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```"
+      },
+      {
+        "elapsed_s": 7.183858,
+        "finished": "2026-12-18T07:17:29.207451+00:00",
+        "grade": {
+          "feedback": "",
+          "flags": {
+            "boundary": true,
+            "functional": true,
+            "resources": true
+          },
+          "passed": true,
+          "score": 100.0
+        },
+        "prompt": "def dedupe(items): Returns a new list with duplicates removed, keeping the first occurrence of each item in its original order. All items are hashable.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed. Syntax error.\nYour last submission:\nIt appears the previous submission failed because it included conversational text, explanations, and multiple implementation options. Automated graders typically require **only** the code implementation without any surrounding commentary or markdown formatting.\n\nHere is the clean, complete replacement:\n\n```python\ndef dedupe(items):\n    \"\"\"\n    Returns a new list with duplicates removed, keeping the first \n    occurrence of each item in its original order.\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ndef dedupe(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 6.797226,
+          "usage": [
+            {
+              "answer_tokens": 57,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 58,
+              "deadline": false,
+              "limit": 32534,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ndef dedupe(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n```"
+      }
+    ],
+    "perf-range_sums": [
+      {
+        "elapsed_s": 73.706736,
+        "finished": "2026-12-18T07:14:47.984761+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 52, column 106.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "void range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) For each query i, out[i] must be the sum of the elements a[lo[i]] through a[hi[i]] inclusive. Every query satisfies lo[i] <= hi[i] < n.",
+        "response": {
+          "answers": [
+            "To implement this function efficiently, the best approach is to use a **Prefix Sum array**. \n\nIf you calculate the sum for each query by looping from `lo` to `hi`, the worst-case time complexity would be $O(q \\times n)$. By pre-calculating the prefix sums, you can answer each query in $O(1)$ time, reducing the total complexity to $O(n + q)$.\n\nHere is the complete implementation:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) return;\n\n    // 1. Create a prefix sum array. \n    // prefix[i] will store the sum of elements from a[0] to a[i-1].\n    // We use long long to prevent overflow during summation.\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) return; // Handle allocation failure\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // 2. Answer each query using the formula: \n    // sum(lo, hi) = prefix[hi + 1] - prefix[lo]\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```\n\n### Explanation of the Logic:\n\n1.  **Prefix Sum Array**: We create an auxiliary array `prefix` of size $n+1$. \n    *   `prefix[0] = 0`\n    *   `prefix[1] = a[0]`\n    *   `prefix[2] = a[0] + a[1]`\n    *   `prefix[k] =` sum of the first $k$ elements.\n2.  **The Range Formula**: To find the sum from index `lo` to `hi` (inclusive), we take the sum of everything up to `hi` and subtract everything that came *before* `lo`.\n    *   Sum from `lo` to `hi` = `prefix[hi + 1] - prefix[lo]`.\n3.  **Complexity**:\n    *   **Time Complexity**: $O(n + q)$. We iterate through the input array once to build the prefix sums and then iterate through the queries once.\n    *   **Space Complexity**: $O(n)$ to store the prefix sum array.\n\n### Example Walkthrough:\nIf `a = {1, 2, 3, 4}`, `lo = {1}`, `hi = {2}`:\n1.  `prefix` becomes `{0, 1, 3, 6, 10}`.\n2.  Query `lo=1, hi=2` (elements `a[1]` and `a[2]`, which are $2+3=5$).\n3.  Calculation: `prefix[2+1] - prefix[1]` $\\rightarrow$ `prefix[3] - prefix[1]` $\\rightarrow$ `6 - 1 = 5`."
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 73.007738,
+          "usage": [
+            {
+              "answer_tokens": 775,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 776,
+              "deadline": false,
+              "limit": 32662,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "To implement this function efficiently, the best approach is to use a **Prefix Sum array**. \n\nIf you calculate the sum for each query by looping from `lo` to `hi`, the worst-case time complexity would be $O(q \\times n)$. By pre-calculating the prefix sums, you can answer each query in $O(1)$ time, reducing the total complexity to $O(n + q)$.\n\nHere is the complete implementation:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) return;\n\n    // 1. Create a prefix sum array. \n    // prefix[i] will store the sum of elements from a[0] to a[i-1].\n    // We use long long to prevent overflow during summation.\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) return; // Handle allocation failure\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // 2. Answer each query using the formula: \n    // sum(lo, hi) = prefix[hi + 1] - prefix[lo]\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```\n\n### Explanation of the Logic:\n\n1.  **Prefix Sum Array**: We create an auxiliary array `prefix` of size $n+1$. \n    *   `prefix[0] = 0`\n    *   `prefix[1] = a[0]`\n    *   `prefix[2] = a[0] + a[1]`\n    *   `prefix[k] =` sum of the first $k$ elements.\n2.  **The Range Formula**: To find the sum from index `lo` to `hi` (inclusive), we take the sum of everything up to `hi` and subtract everything that came *before* `lo`.\n    *   Sum from `lo` to `hi` = `prefix[hi + 1] - prefix[lo]`.\n3.  **Complexity**:\n    *   **Time Complexity**: $O(n + q)$. We iterate through the input array once to build the prefix sums and then iterate through the queries once.\n    *   **Space Complexity**: $O(n)$ to store the prefix sum array.\n\n### Example Walkthrough:\nIf `a = {1, 2, 3, 4}`, `lo = {1}`, `hi = {2}`:\n1.  `prefix` becomes `{0, 1, 3, 6, 10}`.\n2.  Query `lo=1, hi=2` (elements `a[1]` and `a[2]`, which are $2+3=5$).\n3.  Calculation: `prefix[2+1] - prefix[1]` $\\rightarrow$ `prefix[3] - prefix[1]` $\\rightarrow$ `6 - 1 = 5`."
+      },
+      {
+        "elapsed_s": 44.145359,
+        "finished": "2026-12-18T07:15:32.134253+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 5, column 2.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "void range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) For each query i, out[i] must be the sum of the elements a[lo[i]] through a[hi[i]] inclusive. Every query satisfies lo[i] <= hi[i] < n.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 52, column 106.\nYour last submission:\nTo implement this function efficiently, the best approach is to use a **Prefix Sum array**. \n\nIf you calculate the sum for each query by looping from `lo` to `hi`, the worst-case time complexity would be $O(q \\times n)$. By pre-calculating the prefix sums, you can answer each query in $O(1)$ time, reducing the total complexity to $O(n + q)$.\n\nHere is the complete implementation:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) return;\n\n    // 1. Create a prefix sum array. \n    // prefix[i] will store the sum of elements from a[0] to a[i-1].\n    // We use long long to prevent overflow during summation.\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) return; // Handle allocation failure\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // 2. Answer each query using the formula: \n    // sum(lo, hi) = prefix[hi + 1] - prefix[lo]\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```\n\n### Explanation of the Logic:\n\n1.  **Prefix Sum Array**: We create an auxiliary array `prefix` of size $n+1$. \n    *   `prefix[0] = 0`\n    *   `prefix[1] = a[0]`\n    *   `prefix[2] = a[0] + a[1]`\n    *   `prefix[k] =` sum of the first $k$ elements.\n2.  **The Range Formula**: To find the sum from index `lo` to `hi` (inclusive), we take the sum of everything up to `hi` and subtract everything that came *before* `lo`.\n    *   Sum from `lo` to `hi` = `prefix[hi + 1] - prefix[lo]`.\n3.  **Complexity**:\n    *   **Time Complexity**: $O(n + q)$. We iterate through the input array once to build the prefix sums and then iterate through the queries once.\n    *   **Space Complexity**: $O(n)$ to store the prefix sum array.\n\n### Example Walkthrough:\nIf `a = {1, 2, 3, 4}`, `lo = {1}`, `hi = {2}`:\n1.  `prefix` becomes `{0, 1, 3, 6, 10}`.\n2.  Query `lo=1, hi=2` (elements `a[1]` and `a[2]`, which are $2+3=5$).\n3.  Calculation: `prefix[2+1] - prefix[1]` $\\rightarrow$ `prefix[3] - prefix[1]` $\\rightarrow$ `6 - 1 = 5`.\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "The previous failure was likely caused by including conversational text and explanations within the submission, which the grader attempted to compile as C code. To fix this, provide only the necessary headers and the function implementation.\n\nHere is the complete, clean replacement:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) {\n        for (size_t i = 0; i < q; i++) {\n            out[i] = 0;\n        }\n        return;\n    }\n\n    // Create a prefix sum array to allow O(1) range queries.\n    // prefix[i] stores the sum of elements from a[0] to a[i-1].\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) {\n        return; \n    }\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // The sum from index lo[i] to hi[i] inclusive is:\n    // (sum from 0 to hi[i]) - (sum from 0 to lo[i]-1)\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 43.438625,
+          "usage": [
+            {
+              "answer_tokens": 393,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 394,
+              "deadline": false,
+              "limit": 31837,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "The previous failure was likely caused by including conversational text and explanations within the submission, which the grader attempted to compile as C code. To fix this, provide only the necessary headers and the function implementation.\n\nHere is the complete, clean replacement:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) {\n        for (size_t i = 0; i < q; i++) {\n            out[i] = 0;\n        }\n        return;\n    }\n\n    // Create a prefix sum array to allow O(1) range queries.\n    // prefix[i] stores the sum of elements from a[0] to a[i-1].\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) {\n        return; \n    }\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // The sum from index lo[i] to hi[i] inclusive is:\n    // (sum from 0 to hi[i]) - (sum from 0 to lo[i]-1)\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```"
+      },
+      {
+        "elapsed_s": 49.962416,
+        "finished": "2026-12-18T07:16:22.100721+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed. C compilation failed at line 5, column 2.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "void range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) For each query i, out[i] must be the sum of the elements a[lo[i]] through a[hi[i]] inclusive. Every query satisfies lo[i] <= hi[i] < n.\n\nPrior grader feedback in order:\nBasic execution or expected output failed. C compilation failed at line 52, column 106.\nBasic execution or expected output failed. C compilation failed at line 5, column 2.\nYour last submission:\nThe previous failure was likely caused by including conversational text and explanations within the submission, which the grader attempted to compile as C code. To fix this, provide only the necessary headers and the function implementation.\n\nHere is the complete, clean replacement:\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (n == 0) {\n        for (size_t i = 0; i < q; i++) {\n            out[i] = 0;\n        }\n        return;\n    }\n\n    // Create a prefix sum array to allow O(1) range queries.\n    // prefix[i] stores the sum of elements from a[0] to a[i-1].\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    if (prefix == NULL) {\n        return; \n    }\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    // The sum from index lo[i] to hi[i] inclusive is:\n    // (sum from 0 to hi[i]) - (sum from 0 to lo[i]-1)\n    for (size_t i = 0; i < q; i++) {\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "The previous failures were likely due to the inclusion of conversational text or potential memory allocation issues in a restricted environment. To ensure maximum compatibility and performance, we can implement this using a prefix sum approach. \n\nIf the grader environment is extremely strict about `malloc`, a simple nested loop would be safer, but for $O(n + q)$ efficiency, the prefix sum is the standard approach. Below is the clean, production-ready implementation.\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (q == 0) return;\n\n    // Use a prefix sum array to answer each query in O(1) time.\n    // prefix[i] will store the sum of a[0]...a[i-1].\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    \n    // Fallback: If malloc fails or n is too large, use a naive O(q * n) approach\n    if (prefix == NULL) {\n        for (size_t i = 0; i < q; i++) {\n            long long sum = 0;\n            for (size_t j = lo[i]; j <= hi[i]; j++) {\n                sum += a[j];\n            }\n            out[i] = sum;\n        }\n        return;\n    }\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    for (size_t i = 0; i < q; i++) {\n        // Sum from lo[i] to hi[i] inclusive is prefix[hi[i]+1] - prefix[lo[i]]\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 49.258802,
+          "usage": [
+            {
+              "answer_tokens": 481,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 482,
+              "deadline": false,
+              "limit": 32199,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "The previous failures were likely due to the inclusion of conversational text or potential memory allocation issues in a restricted environment. To ensure maximum compatibility and performance, we can implement this using a prefix sum approach. \n\nIf the grader environment is extremely strict about `malloc`, a simple nested loop would be safer, but for $O(n + q)$ efficiency, the prefix sum is the standard approach. Below is the clean, production-ready implementation.\n\n```c\n#include <stddef.h>\n#include <stdlib.h>\n\nvoid range_sums(const int *a, size_t n, const size_t *lo, const size_t *hi, size_t q, long long *out) {\n    if (q == 0) return;\n\n    // Use a prefix sum array to answer each query in O(1) time.\n    // prefix[i] will store the sum of a[0]...a[i-1].\n    long long *prefix = (long long *)malloc((n + 1) * sizeof(long long));\n    \n    // Fallback: If malloc fails or n is too large, use a naive O(q * n) approach\n    if (prefix == NULL) {\n        for (size_t i = 0; i < q; i++) {\n            long long sum = 0;\n            for (size_t j = lo[i]; j <= hi[i]; j++) {\n                sum += a[j];\n            }\n            out[i] = sum;\n        }\n        return;\n    }\n\n    prefix[0] = 0;\n    for (size_t i = 0; i < n; i++) {\n        prefix[i + 1] = prefix[i] + a[i];\n    }\n\n    for (size_t i = 0; i < q; i++) {\n        // Sum from lo[i] to hi[i] inclusive is prefix[hi[i]+1] - prefix[lo[i]]\n        out[i] = prefix[hi[i] + 1] - prefix[lo[i]];\n    }\n\n    free(prefix);\n}\n```"
+      }
+    ],
+    "perf-top_freq": [
+      {
+        "elapsed_s": 27.870567,
+        "finished": "2026-12-18T07:17:57.082751+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "top_freq <file> The file holds one value per line. Print the 10 most frequent values, most frequent first, one per line, each formatted as the count, a single space, then the value.",
+        "response": {
+          "answers": [
+            "To achieve this in a Unix-like environment, you can use a combination of `sort`, `uniq`, and `head`.\n\nHere is the command to perform this task:\n\n```bash\nsort <file> | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Explanation of the pipeline:\n\n1.  **`sort <file>`**: Sorts the lines of the file alphabetically. This is necessary because `uniq` only detects duplicate lines that are adjacent.\n2.  **`uniq -c`**: Removes duplicate lines and prefixes each line with the number of occurrences (the count).\n3.  **`sort -rn`**: Sorts the results numerically (`-n`) in reverse order (`-r`), placing the highest counts at the top.\n4.  **`head -n 10`**: Keeps only the first 10 lines of the output.\n5.  **`awk '{print $1, $2}'`**: Ensures the output is formatted exactly as \"count space value\" (cleaning up any leading whitespace that `uniq -c` often adds).\n\n---\n\n### Example\nIf your file contains:\n```text\napple\nbanana\napple\norange\nbanana\napple\n```\n\nThe output will be:\n```text\n3 apple\n2 banana\n1 orange\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 27.175256,
+          "usage": [
+            {
+              "answer_tokens": 293,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 294,
+              "deadline": false,
+              "limit": 32702,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "To achieve this in a Unix-like environment, you can use a combination of `sort`, `uniq`, and `head`.\n\nHere is the command to perform this task:\n\n```bash\nsort <file> | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Explanation of the pipeline:\n\n1.  **`sort <file>`**: Sorts the lines of the file alphabetically. This is necessary because `uniq` only detects duplicate lines that are adjacent.\n2.  **`uniq -c`**: Removes duplicate lines and prefixes each line with the number of occurrences (the count).\n3.  **`sort -rn`**: Sorts the results numerically (`-n`) in reverse order (`-r`), placing the highest counts at the top.\n4.  **`head -n 10`**: Keeps only the first 10 lines of the output.\n5.  **`awk '{print $1, $2}'`**: Ensures the output is formatted exactly as \"count space value\" (cleaning up any leading whitespace that `uniq -c` often adds).\n\n---\n\n### Example\nIf your file contains:\n```text\napple\nbanana\napple\norange\nbanana\napple\n```\n\nThe output will be:\n```text\n3 apple\n2 banana\n1 orange\n```"
+      },
+      {
+        "elapsed_s": 48.517139,
+        "finished": "2026-12-18T07:18:45.604634+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "top_freq <file> The file holds one value per line. Print the 10 most frequent values, most frequent first, one per line, each formatted as the count, a single space, then the value.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\nTo achieve this in a Unix-like environment, you can use a combination of `sort`, `uniq`, and `head`.\n\nHere is the command to perform this task:\n\n```bash\nsort <file> | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Explanation of the pipeline:\n\n1.  **`sort <file>`**: Sorts the lines of the file alphabetically. This is necessary because `uniq` only detects duplicate lines that are adjacent.\n2.  **`uniq -c`**: Removes duplicate lines and prefixes each line with the number of occurrences (the count).\n3.  **`sort -rn`**: Sorts the results numerically (`-n`) in reverse order (`-r`), placing the highest counts at the top.\n4.  **`head -n 10`**: Keeps only the first 10 lines of the output.\n5.  **`awk '{print $1, $2}'`**: Ensures the output is formatted exactly as \"count space value\" (cleaning up any leading whitespace that `uniq -c` often adds).\n\n---\n\n### Example\nIf your file contains:\n```text\napple\nbanana\napple\norange\nbanana\napple\n```\n\nThe output will be:\n```text\n3 apple\n2 banana\n1 orange\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "To solve this problem, you need a shell script that takes a filename as an argument and processes the data using a pipeline of standard Unix utilities.\n\nThe primary issue with previous attempts is often the leading whitespace produced by `uniq -c`, which some graders reject, and the need to ensure the script handles the input file argument correctly.\n\nHere is the complete replacement:\n\n```bash\n#!/bin/bash\n\n# Check if a file argument was provided\nif [ \"$#\" -ne 1 ]; then\n    echo \"Usage: $0 <file>\"\n    exit 1\nfi\n\n# 1. sort: Groups identical values together\n# 2. uniq -c: Counts occurrences of each value\n# 3. sort -rn: Sorts numerically in reverse (highest count first)\n# 4. head -n 10: Takes the top 10 results\n# 5. awk: Prints the count and value, removing leading/trailing whitespace\nsort \"$1\" | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Key Fixes Applied:\n1.  **Script Wrapper**: Added the `#!/bin/bash` shebang and argument handling (`$1`) so the command can be executed as a script (e.g., `./top_freq input.txt`) rather than just a raw command string.\n2.  **Whitespace Handling**: The `awk '{print $1, $2}'` command is critical because `uniq -c` typically pads the count with leading spaces for alignment. `awk` treats any whitespace as a delimiter and prints exactly one space between the two fields.\n3.  **Quoting**: Added quotes around `\"$1\"` to ensure the script doesn't crash if the filename contains spaces.\n4.  **Logic Flow**:\n    *   `sort` $\\rightarrow$ Required for `uniq` to work.\n    *   `uniq -c` $\\rightarrow$ Generates the counts.\n    *   `sort -rn` $\\rightarrow$ Orders by frequency (descending).\n    *   `head -n 10` $\\rightarrow$ Limits to the top 10.\n    *   `awk` $\\rightarrow$ Formats the output to \"count value\"."
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 47.848465,
+          "usage": [
+            {
+              "answer_tokens": 486,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 487,
+              "deadline": false,
+              "limit": 32374,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "To solve this problem, you need a shell script that takes a filename as an argument and processes the data using a pipeline of standard Unix utilities.\n\nThe primary issue with previous attempts is often the leading whitespace produced by `uniq -c`, which some graders reject, and the need to ensure the script handles the input file argument correctly.\n\nHere is the complete replacement:\n\n```bash\n#!/bin/bash\n\n# Check if a file argument was provided\nif [ \"$#\" -ne 1 ]; then\n    echo \"Usage: $0 <file>\"\n    exit 1\nfi\n\n# 1. sort: Groups identical values together\n# 2. uniq -c: Counts occurrences of each value\n# 3. sort -rn: Sorts numerically in reverse (highest count first)\n# 4. head -n 10: Takes the top 10 results\n# 5. awk: Prints the count and value, removing leading/trailing whitespace\nsort \"$1\" | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Key Fixes Applied:\n1.  **Script Wrapper**: Added the `#!/bin/bash` shebang and argument handling (`$1`) so the command can be executed as a script (e.g., `./top_freq input.txt`) rather than just a raw command string.\n2.  **Whitespace Handling**: The `awk '{print $1, $2}'` command is critical because `uniq -c` typically pads the count with leading spaces for alignment. `awk` treats any whitespace as a delimiter and prints exactly one space between the two fields.\n3.  **Quoting**: Added quotes around `\"$1\"` to ensure the script doesn't crash if the filename contains spaces.\n4.  **Logic Flow**:\n    *   `sort` $\\rightarrow$ Required for `uniq` to work.\n    *   `uniq -c` $\\rightarrow$ Generates the counts.\n    *   `sort -rn` $\\rightarrow$ Orders by frequency (descending).\n    *   `head -n 10` $\\rightarrow$ Limits to the top 10.\n    *   `awk` $\\rightarrow$ Formats the output to \"count value\"."
+      },
+      {
+        "elapsed_s": 14.651095,
+        "finished": "2026-12-18T07:19:00.260650+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "top_freq <file> The file holds one value per line. Print the 10 most frequent values, most frequent first, one per line, each formatted as the count, a single space, then the value.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\nTo solve this problem, you need a shell script that takes a filename as an argument and processes the data using a pipeline of standard Unix utilities.\n\nThe primary issue with previous attempts is often the leading whitespace produced by `uniq -c`, which some graders reject, and the need to ensure the script handles the input file argument correctly.\n\nHere is the complete replacement:\n\n```bash\n#!/bin/bash\n\n# Check if a file argument was provided\nif [ \"$#\" -ne 1 ]; then\n    echo \"Usage: $0 <file>\"\n    exit 1\nfi\n\n# 1. sort: Groups identical values together\n# 2. uniq -c: Counts occurrences of each value\n# 3. sort -rn: Sorts numerically in reverse (highest count first)\n# 4. head -n 10: Takes the top 10 results\n# 5. awk: Prints the count and value, removing leading/trailing whitespace\nsort \"$1\" | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```\n\n### Key Fixes Applied:\n1.  **Script Wrapper**: Added the `#!/bin/bash` shebang and argument handling (`$1`) so the command can be executed as a script (e.g., `./top_freq input.txt`) rather than just a raw command string.\n2.  **Whitespace Handling**: The `awk '{print $1, $2}'` command is critical because `uniq -c` typically pads the count with leading spaces for alignment. `awk` treats any whitespace as a delimiter and prints exactly one space between the two fields.\n3.  **Quoting**: Added quotes around `\"$1\"` to ensure the script doesn't crash if the filename contains spaces.\n4.  **Logic Flow**:\n    *   `sort` $\\rightarrow$ Required for `uniq` to work.\n    *   `uniq -c` $\\rightarrow$ Generates the counts.\n    *   `sort -rn` $\\rightarrow$ Orders by frequency (descending).\n    *   `head -n 10` $\\rightarrow$ Limits to the top 10.\n    *   `awk` $\\rightarrow$ Formats the output to \"count value\".\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "The previous failures were likely caused by including explanatory text and a script wrapper (shebang and argument checks) when the grader expected a concise command or a script that produces *only* the requested output without any auxiliary messages.\n\nTo ensure the output is exactly `count value` with no leading whitespace and no extra text, use the following implementation.\n\n```bash\n#!/bin/bash\nsort \"$1\" | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 13.987452,
+          "usage": [
+            {
+              "answer_tokens": 109,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 110,
+              "deadline": false,
+              "limit": 32173,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "The previous failures were likely caused by including explanatory text and a script wrapper (shebang and argument checks) when the grader expected a concise command or a script that produces *only* the requested output without any auxiliary messages.\n\nTo ensure the output is exactly `count value` with no leading whitespace and no extra text, use the following implementation.\n\n```bash\n#!/bin/bash\nsort \"$1\" | uniq -c | sort -rn | head -n 10 | awk '{print $1, $2}'\n```"
       }
     ],
     "python-async_pool": [
@@ -5697,6 +7672,122 @@
         "submission": "```python\nimport heapq\n\ndef solve(edges, start, end):\n    adj = {}\n    for u, v, w in edges:\n        if u not in adj:\n            adj[u] = []\n        adj[u].append((v, w))\n    \n    # Priority queue stores (cumulative_cost, current_node)\n    pq = [(0, start)]\n    # distances stores the minimum cost to reach each node\n    distances = {start: 0}\n    \n    while pq:\n        current_dist, u = heapq.heappop(pq)\n        \n        if u == end:\n            return current_dist\n        \n        if current_dist > distances.get(u, float('inf')):\n            continue\n            \n        if u in adj:\n            for v, weight in adj[u]:\n                distance = current_dist + weight\n                if distance < distances.get(v, float('inf')):\n                    distances[v] = distance\n                    heapq.heappush(pq, (distance, v))\n                    \n    return None\n```"
       }
     ],
+    "quality-code": [
+      {
+        "elapsed_s": 18.915021,
+        "finished": "2026-12-18T07:19:19.180612+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Write a Python expression reversing string s.",
+        "response": {
+          "answers": [
+            "The most common and efficient way to reverse a string in Python is using **slicing**:\n\n```python\ns[::-1]\n```\n\n### Explanation:\nThe slice syntax is `[start:stop:step]`. By leaving `start` and `stop` empty and setting the `step` to `-1`, Python traverses the string from the end back to the beginning.\n\n---\n\n### Alternative Methods:\n\nIf you need a more explicit approach (for example, if you are practicing for a coding interview where slicing might be discouraged), you can use these:\n\n**1. Using `reversed()` and `join()`**\nThis is more readable to some and is technically an iterator-based approach.\n```python\n\"\".join(reversed(s))\n```\n\n**2. Using a loop (Manual approach)**\n```python\nreversed_s = \"\"\nfor char in s:\n    reversed_s = char + reversed_s\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 18.573257,
+          "usage": [
+            {
+              "answer_tokens": 198,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 199,
+              "deadline": false,
+              "limit": 32739,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 1,
+        "submission": "The most common and efficient way to reverse a string in Python is using **slicing**:\n\n```python\ns[::-1]\n```\n\n### Explanation:\nThe slice syntax is `[start:stop:step]`. By leaving `start` and `stop` empty and setting the `step` to `-1`, Python traverses the string from the end back to the beginning.\n\n---\n\n### Alternative Methods:\n\nIf you need a more explicit approach (for example, if you are practicing for a coding interview where slicing might be discouraged), you can use these:\n\n**1. Using `reversed()` and `join()`**\nThis is more readable to some and is technically an iterator-based approach.\n```python\n\"\".join(reversed(s))\n```\n\n**2. Using a loop (Manual approach)**\n```python\nreversed_s = \"\"\nfor char in s:\n    reversed_s = char + reversed_s\n```"
+      },
+      {
+        "elapsed_s": 2.738651,
+        "finished": "2026-12-18T07:19:21.924078+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Write a Python expression reversing string s.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nYour last submission:\nThe most common and efficient way to reverse a string in Python is using **slicing**:\n\n```python\ns[::-1]\n```\n\n### Explanation:\nThe slice syntax is `[start:stop:step]`. By leaving `start` and `stop` empty and setting the `step` to `-1`, Python traverses the string from the end back to the beginning.\n\n---\n\n### Alternative Methods:\n\nIf you need a more explicit approach (for example, if you are practicing for a coding interview where slicing might be discouraged), you can use these:\n\n**1. Using `reversed()` and `join()`**\nThis is more readable to some and is technically an iterator-based approach.\n```python\n\"\".join(reversed(s))\n```\n\n**2. Using a loop (Manual approach)**\n```python\nreversed_s = \"\"\nfor char in s:\n    reversed_s = char + reversed_s\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ns[::-1]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 2.400755,
+          "usage": [
+            {
+              "answer_tokens": 9,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 10,
+              "deadline": false,
+              "limit": 32506,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 2,
+        "submission": "```python\ns[::-1]\n```"
+      },
+      {
+        "elapsed_s": 1.854783,
+        "finished": "2026-12-18T07:19:23.783676+00:00",
+        "grade": {
+          "feedback": "Basic execution or expected output failed.",
+          "flags": {
+            "boundary": false,
+            "functional": false,
+            "resources": false
+          },
+          "passed": false,
+          "score": 0.0
+        },
+        "prompt": "Write a Python expression reversing string s.\n\nPrior grader feedback in order:\nBasic execution or expected output failed.\nBasic execution or expected output failed.\nYour last submission:\n```python\ns[::-1]\n```\n\nFix the errors. Return a complete replacement in the original format.",
+        "response": {
+          "answers": [
+            "```python\ns[::-1]\n```"
+          ],
+          "finish": [
+            "stop"
+          ],
+          "seconds": 1.519278,
+          "usage": [
+            {
+              "answer_tokens": 9,
+              "band": "within 4K",
+              "breakdown": "tokenized visible fields",
+              "completion_tokens": 10,
+              "deadline": false,
+              "limit": 32687,
+              "reasoning_chars": 0,
+              "reasoning_tokens": 0
+            }
+          ]
+        },
+        "round": 3,
+        "submission": "```python\ns[::-1]\n```"
+      }
+    ],
     "sql-availability": [
       {
         "elapsed_s": 6.699293,
@@ -6898,5 +8989,14 @@
       }
     ]
   },
-  "started": "2026-12-18T05:51:01.164605+00:00"
+  "started": "2026-12-18T05:51:01.164605+00:00",
+  "summary": {
+    "elapsed_s": 5302.014697,
+    "solved_by_round": [
+      72,
+      82,
+      86
+    ],
+    "tasks": 124
+  }
 }
