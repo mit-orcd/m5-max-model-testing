@@ -78,3 +78,24 @@ class AgentProgress(unittest.TestCase):
         self.assertIn("No solves", html)
         self.assertIn("5.0 s", html)
         self.assertIn("100.0%", html)
+
+    def test_pause_replaces_running_status(self):
+        import tempfile
+        from v3.agent_pages import publish
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "v3").mkdir()
+            path = folder / "results.sqlite"
+            db = sqlite3.connect(path)
+            db.executescript((SCRIPTS / "results_schema.sql").read_text())
+            db.execute(
+                "INSERT INTO agent_models(model,machine,state) VALUES('sample','strix-halo','paused')"
+            )
+            db.commit()
+            db.close()
+            publish(path, folder)
+            html = (folder / "v3/agent.html").read_text()
+            self.assertIn("Campaign paused", html)
+            self.assertNotIn("Running at last update", html)
+            self.assertIn("december-2026.md", html)

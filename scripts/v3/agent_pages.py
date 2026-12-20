@@ -116,19 +116,25 @@ def publish(database, docs):
             ", ".join(escape(m["model"]) for m in models if m["state"] == "running")
             or "None"
         )
+        status = f"Running at last update · <b>{active}</b>"
+        if active == "None" and any(m["state"] == "paused" for m in models):
+            status = (
+                "<b>Campaign paused</b> · "
+                '<a href="https://github.com/mit-orcd/m5-max-model-testing/blob/main/docs/v3/december-2026.md">December checkpoint</a>'
+            )
         style = Path(__file__).with_name("agent.css").read_text()
         body = f"""<style>{style}</style>
         <div class="tag">AMD Radeon 8060S · V3</div><h1>Coding sessions</h1>
         <div class="facts"><span><b>{len(complete)} / {len(models)}</b> models complete</span>
         <span><b>{finished:,} / {total * len(models):,}</b> problems finished</span>
-        <span>Running at last update · <b>{active}</b></span></div>
+        <span>{status}</span></div>
         <small>Latest graded round · {escape(str(latest or "Pending"))}</small>
         <p><a href="#queue">Model queue and details</a> · <a href="agent-sessions.csv">Session CSV</a> · <a href="./#cases">Tasks and checks</a> · <a href="../results-data/">SQLite</a> · <a href="./">Historical replay</a></p>
         <p>Each problem starts fresh. After a failure the model sees its code and feedback, with up to two chances to revise it. A pass ends the session.</p>"""
         body += comparisons(db, complete)
         if partial:
             body += (
-                "<h2>In progress</h2><p>All suites combined. Only finished problems count. Time bars use a separate scale for partial runs.</p>"
+                "<h2>Partial suites</h2><p>All suites combined. Only finished problems count. Time bars use a separate scale for partial runs.</p>"
                 + chart(partial)
             )
         body += '<h2 id="queue">Model queue and details</h2><p>Expand a model to inspect its weights and results by suite. Status reflects the last published checkpoint.</p>'
